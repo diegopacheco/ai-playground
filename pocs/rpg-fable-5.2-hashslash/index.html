@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Mochi Ronin</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='36' r='22' fill='%23ffd9b3' stroke='%232b2233' stroke-width='4'/%3E%3Cpath d='M10 30a22 22 0 0 1 44 0z' fill='%232b2233'/%3E%3Crect x='9' y='26' width='46' height='7' rx='3' fill='%23e8413c'/%3E%3Ccircle cx='32' cy='8' r='6' fill='%232b2233'/%3E%3Ccircle cx='24' cy='42' r='4' fill='%232b2233'/%3E%3Ccircle cx='40' cy='42' r='4' fill='%232b2233'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+</head>
+<body>
+<canvas id="stage"></canvas>
+<div id="texts"></div>
+
+<div id="hud">
+  <div class="card" id="vitals">
+    <div class="badge"><span>Lv</span><b id="level">1</b></div>
+    <div class="bars">
+      <div class="bar hp"><i id="hp-fill"></i><span id="hp-text"></span></div>
+      <div class="bar xp"><i id="xp-fill"></i><span id="xp-text"></span></div>
+    </div>
+  </div>
+  <div class="card" id="progress">
+    <b id="wave">Wave 1</b><span id="left"></span>
+    <button id="mute" aria-label="Sound">&#9834;</button>
+    <button id="pause-button" aria-label="Pause">II</button>
+  </div>
+  <div id="boss" hidden><span>Oni King</span><div class="bar boss"><i id="boss-fill"></i></div></div>
+  <div class="card" id="gear">
+    <div><em class="icon blade"></em><b id="sword"></b><span id="atk"></span></div>
+    <div><em class="icon plate"></em><b id="armor"></b><span id="def"></span></div>
+  </div>
+  <div id="arrow" hidden></div>
+  <div id="banner"><b id="banner-title"></b><span id="banner-detail"></span></div>
+  <div id="touch">
+    <div id="pad"><div id="nub"></div></div>
+    <button id="dash">Dash</button>
+    <button id="attack">Slash</button>
+  </div>
+</div>
+
+<section class="screen" id="title">
+  <h1><small>The tiny samurai of Sakura Island</small>Mochi Ronin</h1>
+  <div class="panel">
+    <ul class="keys">
+      <li><kbd>W A S D</kbd> or arrows<span>Move</span></li>
+      <li><kbd>Space</kbd> <kbd>J</kbd> or click<span>Slash, tap three times for a combo</span></li>
+      <li>Hold then release<span>Spin slash</span></li>
+      <li><kbd>Shift</kbd> <kbd>K</kbd><span>Dash through danger</span></li>
+      <li><kbd>P</kbd> pause, <kbd>M</kbd> sound<span>Chests hide swords and armor</span></li>
+    </ul>
+    <button class="go" id="start" disabled>Loading</button>
+  </div>
+</section>
+
+<section class="screen" id="pause" hidden>
+  <div class="panel">
+    <h2>Tea Break</h2>
+    <button class="go" id="resume">Back to the fight</button>
+  </div>
+</section>
+
+<section class="screen" id="over" hidden>
+  <div class="panel">
+    <h2>Mochi needs a nap</h2>
+    <p id="over-stats"></p>
+    <button class="go" id="retry">Try again</button>
+  </div>
+</section>
+
+<section class="screen" id="won" hidden>
+  <div class="panel">
+    <h2>The Oni King is defeated!</h2>
+    <p id="won-stats"></p>
+    <button class="go" id="onward">Keep slashing</button>
+    <button class="go quiet" id="again">New adventure</button>
+  </div>
+</section>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
