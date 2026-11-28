@@ -6,7 +6,7 @@ log "tests started"
 
 require bun
 bun run typecheck || fail "typecheck failed"
-bun test || fail "tests failed"
-bun run build || fail "build failed"
+"$SCRIPTS/unit-test.sh" || fail "unit tests failed"
+"$SCRIPTS/build-all.sh" || fail "build failed"
 
 log "tests passed"

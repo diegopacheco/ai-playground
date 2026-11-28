@@ -153,9 +153,12 @@ All scripts live in `scripts/` and run from any directory of the repository.
 | Script | What it does |
 |---|---|
 | `./scripts/setup.sh` | Installs dependencies and prepares the app |
+| `./scripts/build-all.sh` | Builds every part of the app |
+| `./scripts/build-frontend.sh` | Typechecks and builds the game with Vite |
 | `./scripts/start-all.sh` | Starts every service and prints the full link of each one |
 | `./scripts/status.sh` | Shows every service port as UP or DOWN |
-| `./scripts/test-all.sh` | Runs every test suite |
+| `./scripts/test-all.sh` | Runs the typecheck, every test suite and the build |
+| `./scripts/unit-test.sh` | Runs the unit tests with `bun test` |
 | `./scripts/ui.sh` | Opens the UI in the browser |
 | `./scripts/stop-all.sh` | Stops every service |
 
@@ -163,8 +166,10 @@ Ports are declared in `scripts/ports.env`.
 
 ```bash
 ./scripts/setup.sh
+./scripts/build-all.sh
 ./scripts/start-all.sh
 ./scripts/status.sh
 ./scripts/ui.sh
 ./scripts/stop-all.sh
 ```
+
