@@ -44,7 +44,21 @@ function button(el, name) {
 export function bindPointer({ canvas, pad, nub, attack, dash, pause }) {
   canvas.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') press('attack'); });
   addEventListener('pointerup', e => { if (e.pointerType === 'mouse') release('attack'); });
-  canvas.addEventListener('contextmenu', e => e.preventDefault());
+  const block = e => e.preventDefault();
+  let lastTouchEnd = 0;
+  for (const type of ['gesturestart', 'gesturechange', 'gestureend', 'contextmenu', 'dblclick']) document.addEventListener(type, block);
+  document.addEventListener('touchmove', block, { passive: false });
+  document.addEventListener('touchstart', e => {
+    if (e.touches.length > 1 || e.target.closest('#touch, #stage')) e.preventDefault();
+  }, { passive: false });
+  document.addEventListener('touchend', e => {
+    const quick = e.timeStamp - lastTouchEnd < 350;
+    const tapped = e.target.closest('button');
+    lastTouchEnd = e.timeStamp;
+    if (!quick) return;
+    e.preventDefault();
+    if (tapped) tapped.click();
+  }, { passive: false });
   button(attack, 'attack');
   button(dash, 'dash');
   pause.addEventListener('click', () => taps.add('pause'));
@@ -67,6 +81,5 @@ export function bindPointer({ canvas, pad, nub, attack, dash, pause }) {
   };
   pad.addEventListener('pointerdown', e => { pad.setPointerCapture(e.pointerId); steer(e); });
   pad.addEventListener('pointermove', e => { if (pad.hasPointerCapture(e.pointerId)) steer(e); });
-  pad.addEventListener('pointerup', rest);
-  pad.addEventListener('pointercancel', rest);
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(type, rest);
 }
