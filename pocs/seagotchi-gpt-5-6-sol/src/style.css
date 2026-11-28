@@ -377,7 +377,21 @@ h1 {
 }
 
 .hat-options {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.hat-option {
+  aspect-ratio: 1;
+  min-height: 48px;
+  padding: 4px;
+  display: grid;
+  place-items: center;
+}
+
+.hat-option svg {
+  width: 100%;
+  max-width: 40px;
+  height: auto;
 }
 
 .costume-option {

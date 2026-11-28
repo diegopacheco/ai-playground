@@ -26,7 +26,8 @@ The five-second GIF records the running WebGL application. The ocean waves and n
 - Rival rock-climbing, pooping, and loud stinky burp events
 - Chonkers achievement for dedicated feeding
 - Cute smooth-shaded sea lion with big shiny eyes and rosy cheeks
-- Twelve head options: golden crown, blue hat, viking hat, blonde wig, party hat, chef hat, spinning propeller cap, pirate hat, cowboy hat, rubber duck and Santa hat
+- Sixteen head options shown as pixel icons of each hat (the name shows as a tooltip): no hat, golden crown, blue hat, viking hat, blonde wig, party hat, chef hat, spinning propeller cap, pirate hat, cowboy hat, rubber duck, Santa hat, top hat, wizard hat, flower crown and bunny ears
+- Swimming burns it off: each swim takes away exactly the weight one fish adds, down to SLEEK
 - Season picker behind the calendar button: Spring (flowers, a cherry blossom tree and falling petals), Summer (sunny cove), Fall (pumpkins and falling orange leaves) and Xmas (snow, a decorated tree with blinking lights, string lights on the rock and a Santa hat)
 - The season centerpiece is placed where it never covers the sea lion or the HUD panels, on desktop and on phones
 - Sea lion on a rock favicon

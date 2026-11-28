@@ -612,6 +612,51 @@ santaTip.add(
 );
 santaHat.add(santaTip);
 
+const topHat = new THREE.Group();
+topHat.position.set(0, 0.48, 0);
+topHat.rotation.z = -0.1;
+topHat.add(
+  makeMesh(new THREE.CylinderGeometry(0.5, 0.5, 0.04, 28), blackHatMaterial, [0, 0.02, 0], [1, 1, 0.9], [0, 0, 0]),
+  makeMesh(new THREE.CylinderGeometry(0.29, 0.3, 0.52, 24), blackHatMaterial, [0, 0.28, 0], [1, 1, 0.9], [0, 0, 0]),
+  makeMesh(new THREE.CylinderGeometry(0.305, 0.305, 0.09, 24), redHatMaterial, [0, 0.1, 0], [1, 1, 0.9], [0, 0, 0])
+);
+
+const wizardMaterial = hatMat("#6a3fd1");
+const starMaterial = new THREE.MeshBasicMaterial({ color: "#ffe14d" });
+const wizardHat = new THREE.Group();
+wizardHat.position.set(0, 0.48, 0);
+wizardHat.rotation.z = 0.14;
+wizardHat.add(
+  makeMesh(new THREE.CylinderGeometry(0.56, 0.56, 0.04, 28), hatMat("#4b2a9e"), [0, 0.02, 0], [1, 1, 0.9], [0, 0, 0]),
+  makeMesh(new THREE.ConeGeometry(0.34, 0.95, 24), wizardMaterial, [0, 0.5, 0], [1, 1, 1], [0, 0, 0])
+);
+[[0.1, 0.32, 0.25, 0.07], [-0.12, 0.55, 0.18, 0.055], [0.05, 0.76, 0.1, 0.045]].forEach(([x, y, z, size]) => {
+  wizardHat.add(makeMesh(new THREE.OctahedronGeometry(size, 0), starMaterial, [x, y, z], [1, 1, 0.4], [0, 0, 0]));
+});
+
+const flowerCrown = new THREE.Group();
+flowerCrown.position.set(0, 0.44, 0);
+flowerCrown.add(makeMesh(new THREE.TorusGeometry(0.38, 0.035, 8, 32), hatMat("#4f9a3a"), [0, 0, 0], [1, 1, 1], [Math.PI / 2, 0, 0]));
+["#ff7eb6", "#ffd23d", "#b58cff", "#ff9e6b", "#fdfbf4", "#ff7eb6", "#ffd23d", "#b58cff"].forEach((color, index) => {
+  const angle = (index / 8) * Math.PI * 2;
+  const x = Math.cos(angle) * 0.38;
+  const z = Math.sin(angle) * 0.38;
+  flowerCrown.add(
+    makeMesh(new THREE.SphereGeometry(0.1, 12, 8), hatMat(color), [x, 0.03, z], [1, 0.6, 1], [0, 0, 0]),
+    makeMesh(new THREE.SphereGeometry(0.045, 10, 8), hatMat("#ffd23d"), [x, 0.08, z], [1, 1, 1], [0, 0, 0])
+  );
+});
+
+const bunnyEars = new THREE.Group();
+bunnyEars.position.set(0, 0.42, 0);
+bunnyEars.add(makeMesh(new THREE.TorusGeometry(0.36, 0.035, 8, 24, Math.PI), hatMat("#ff7eb6"), [0, 0, 0], [1, 1, 1], [0, 0, 0]));
+[-1, 1].forEach((side) => {
+  bunnyEars.add(
+    makeMesh(new THREE.SphereGeometry(1, 16, 12), whiteHatMaterial, [side * 0.19, 0.55, 0], [0.14, 0.48, 0.08], [0, 0, side * -0.22]),
+    makeMesh(new THREE.SphereGeometry(1, 16, 12), hatMat("#ffa8c8"), [side * 0.19, 0.55, 0.05], [0.075, 0.36, 0.04], [0, 0, side * -0.22])
+  );
+});
+
 const hats = {
   none: null,
   crown: crownHat,
@@ -624,7 +669,11 @@ const hats = {
   pirate: pirateHat,
   cowboy: cowboyHat,
   duck: duckHat,
-  santa: santaHat
+  santa: santaHat,
+  top: topHat,
+  wizard: wizardHat,
+  flower: flowerCrown,
+  bunny: bunnyEars
 };
 
 Object.values(hats).forEach((hat) => {
@@ -1373,6 +1422,10 @@ const applyHat = (hat, announce = false) => {
       pirate: "ARRR! THIS ROCK BE MINE!",
       cowboy: "YEEHAW, PARTNER!",
       duck: "QUACK? I MEAN... BORK!",
+      top: "VERY FANCY. MUCH BORK.",
+      wizard: "ABRA-CA-BORK!",
+      flower: "SMELLS LIKE SPRING!",
+      bunny: "HOP HOP... FLOP!",
       santa: "HO HO HO! BORK BORK BORK!"
     };
     setSpeech(names[selected]);
@@ -1613,8 +1666,10 @@ const finishAmbientEvent = (seconds) => {
   setSpeech("BORK! THE TIDE IS NICE.");
 };
 
+const maxFeeds = 12;
+
 const updateSize = () => {
-  const growth = Math.min(state.feeds, 12);
+  const growth = state.feeds;
   sealMorph.scale.set(
     1 + growth * 0.055,
     1 + growth * 0.042,
@@ -1682,7 +1737,7 @@ const feed = () => {
   playSealSound("bark");
   updateBars();
   window.setTimeout(() => {
-    state.feeds += 1;
+    state.feeds = Math.min(maxFeeds, state.feeds + 1);
     updateSize();
     fishGroup.visible = false;
     fishGroup.scale.setScalar(1);
@@ -1765,7 +1820,10 @@ const swim = () => {
     shareButton.disabled = false;
     swimButton.removeAttribute("aria-busy");
     swimLabel.textContent = "GO SWIM";
-    setSpeech("BEST LAP YET. BORK!");
+    const slimmed = state.feeds > 0;
+    state.feeds = Math.max(0, state.feeds - 1);
+    updateSize();
+    setSpeech(slimmed ? "BEST LAP YET. FEELING LIGHTER!" : "BEST LAP YET. BORK!");
     playSealSound("bark");
   }, state.swimDuration);
 };
