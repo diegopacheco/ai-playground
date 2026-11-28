@@ -4,6 +4,8 @@ Mochi Ronin is a cute cartoon hack and slash game that runs in the browser. A ti
 waves of slimes, oni and tengu crows, levels up with every kill, and opens treasure chests to find better swords and
 armor until the Oni King shows up.
 
+Play it: https://diegopacheco.github.io/ai-playground/games/mochi-ronin/
+
 It is built with plain HTML, CSS and JavaScript. three.js draws the 3D world and every model in the game is generated
 by a Blender script.
 
@@ -36,7 +38,7 @@ by a Blender script.
 * **Oni King boss**: jumps and slams a wide area, and calls slimes when below half health.
 * **Juice**: hit stop, camera shake, sparks, floating damage numbers, critical hits, heart drops and sakura petals.
 * **Sound**: effects and a small looping tune are synthesized with Web Audio, there are no audio files.
-* **Touch controls**: a virtual stick with slash and dash buttons appears on touch devices.
+* **Touch controls**: a virtual stick with slash and dash buttons appears on touch devices, with a lighter render setup and layouts for portrait, landscape and small phones.
 
 ## Controls
 
@@ -139,9 +141,13 @@ Rebuild the models after editing `tools/build_models.py` (needs Blender, without
 
 ![Victory](printscreens/08-victory.png)
 
-**Mobile**: portrait layout with the touch stick, dash and slash buttons.
+**Mobile portrait**: compact HUD at the top, touch stick on the left, dash and slash buttons on the right.
 
-![Mobile](printscreens/09-mobile.png)
+![Mobile portrait](printscreens/09-mobile.png)
+
+**Mobile landscape**: the same controls on a phone held sideways.
+
+![Mobile landscape](printscreens/10-mobile-landscape.png)
 
 ## Scripts
 

@@ -48,7 +48,7 @@ export function summary(id, player, wave) {
 export function pointer(angle) {
   const arrow = el('arrow');
   arrow.hidden = angle === null;
-  if (angle !== null) arrow.style.transform = 'rotate(' + angle + 'rad) translateY(-130px)';
+  if (angle !== null) arrow.style.transform = 'rotate(' + angle + 'rad) translateY(calc(var(--orbit, 130px) * -1))';
 }
 
 export function bossBar(ratio) {

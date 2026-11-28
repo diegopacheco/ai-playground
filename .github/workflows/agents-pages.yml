@@ -59,6 +59,7 @@ jobs:
           cp -R games/popup-book-ali-baba _site/games/popup-book-ali-baba
           cp -R games/popup-book-alice _site/games/popup-book-alice
           cp -R games/machine-claw-game _site/games/machine-claw-game
+          cp -R games/mochi-ronin _site/games/mochi-ronin
           grep -oE '\.\./pocs/[^"]+\.(png|jpg|jpeg|gif|svg|mp4|webm)' games/index.html | sort -u | sed 's#^\.\./##' | while read -r f; do
             mkdir -p "_site/$(dirname "$f")"
             cp "$f" "_site/$f"

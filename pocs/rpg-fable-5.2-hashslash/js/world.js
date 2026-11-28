@@ -25,8 +25,9 @@ function disc(radius, color, y) {
 }
 
 export function createWorld(canvas) {
+  const touch = matchMedia('(pointer: coarse)').matches;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, touch ? 1.5 : 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -38,7 +39,7 @@ export function createWorld(canvas) {
   scene.add(new THREE.HemisphereLight(0xffffff, 0xbfe8a8, 1.7));
   const sun = new THREE.DirectionalLight(0xfff2d6, 2.3);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.setScalar(touch ? 1024 : 2048);
   sun.shadow.camera.left = sun.shadow.camera.bottom = -26;
   sun.shadow.camera.right = sun.shadow.camera.top = 26;
   sun.shadow.camera.far = 90;
@@ -102,7 +103,7 @@ export function createWorld(canvas) {
   for (let i = 0; i < PETALS * 3; i++) petalSpots[i] = (Math.random() - 0.5) * (i % 3 === 1 ? 14 : 50) + (i % 3 === 1 ? 7 : 0);
   const petalGeometry = new THREE.BufferGeometry();
   petalGeometry.setAttribute('position', new THREE.BufferAttribute(petalSpots, 3));
-  const petals = new THREE.Points(petalGeometry, new THREE.PointsMaterial({ color: 0xffc2dc, size: 0.22, transparent: true, opacity: 0.95 }));
+  const petals = new THREE.Points(petalGeometry, new THREE.PointsMaterial({ color: 0xffc2dc, size: 0.16, transparent: true, opacity: 0.95 }));
   petals.frustumCulled = false;
   scene.add(petals);
 
