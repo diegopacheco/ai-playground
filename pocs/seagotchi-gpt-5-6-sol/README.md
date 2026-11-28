@@ -27,7 +27,9 @@ The five-second GIF records the running WebGL application. The ocean waves and n
 - Chonkers achievement for dedicated feeding
 - Cute smooth-shaded sea lion with big shiny eyes and rosy cheeks
 - Twelve head options: golden crown, blue hat, viking hat, blonde wig, party hat, chef hat, spinning propeller cap, pirate hat, cowboy hat, rubber duck and Santa hat
-- XMAS mode toggle with falling snow, a decorated Christmas tree with blinking lights, a ring of string lights on the rock and a Santa hat
+- Season picker behind the calendar button: Spring (flowers, a cherry blossom tree and falling petals), Summer (sunny cove), Fall (pumpkins and falling orange leaves) and Xmas (snow, a decorated tree with blinking lights, string lights on the rock and a Santa hat)
+- The season centerpiece is placed where it never covers the sea lion or the HUD panels, on desktop and on phones
+- Sea lion on a rock favicon
 - Mouse and touch scene rotation
 - Responsive handheld-console interface
 

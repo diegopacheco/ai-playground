@@ -9,7 +9,9 @@ const petButton = document.querySelector("#pet-button");
 const swimButton = document.querySelector("#swim-button");
 const shareButton = document.querySelector("#share-button");
 const soundToggle = document.querySelector("#sound-toggle");
-const xmasToggle = document.querySelector("#xmas-toggle");
+const seasonButton = document.querySelector("#season-button");
+const seasonMenu = document.querySelector("#season-menu");
+const seasonBadge = document.querySelector("#season-badge");
 const sleepLabel = document.querySelector("#sleep-label");
 const swimLabel = document.querySelector("#swim-label");
 const shareLabel = document.querySelector("#share-label");
@@ -59,7 +61,7 @@ const state = {
   shareKickStarted: 0,
   coat: localStorage.getItem("seagotchi-coat") ?? "brown",
   hat: localStorage.getItem("seagotchi-hat") ?? "none",
-  xmas: localStorage.getItem("seagotchi-xmas") === "on",
+  season: localStorage.getItem("seagotchi-season") ?? (localStorage.getItem("seagotchi-xmas") === "on" ? "xmas" : "summer"),
   hatBeforeXmas: localStorage.getItem("seagotchi-hat-before-xmas") ?? "none",
   nextAmbientAt: performance.now() / 1000 + 12 + Math.random() * 8
 };
@@ -938,9 +940,17 @@ for (let lineIndex = 0; lineIndex < 5; lineIndex += 1) {
   foamLines.push(line);
 }
 
-const xmasGroup = new THREE.Group();
-xmasGroup.visible = false;
-world.add(xmasGroup);
+const seasonGroups = {
+  spring: new THREE.Group(),
+  summer: new THREE.Group(),
+  fall: new THREE.Group(),
+  xmas: new THREE.Group()
+};
+Object.values(seasonGroups).forEach((group) => {
+  group.visible = false;
+  world.add(group);
+});
+const xmasGroup = seasonGroups.xmas;
 
 const lightColors = ["#ff3b4e", "#ffd23d", "#3df07a", "#4fb4ff", "#ff7de9"];
 const xmasBulbs = [];
@@ -956,7 +966,6 @@ const addBulb = (parent, position, index) => {
 };
 
 const xmasTree = new THREE.Group();
-xmasGroup.add(xmasTree);
 const treeMaterial = new THREE.MeshStandardMaterial({ color: "#1f8a4c", roughness: 0.8 });
 const treeDarkMaterial = new THREE.MeshStandardMaterial({ color: "#16673a", roughness: 0.85 });
 xmasTree.add(makeMesh(new THREE.CylinderGeometry(0.14, 0.18, 0.4, 12), new THREE.MeshStandardMaterial({ color: "#6b3f22", roughness: 1 }), [0, 0.2, 0], [1, 1, 1], [0, 0, 0]));
@@ -984,42 +993,120 @@ xmasTree.add(treeStar);
   );
 });
 
-const snowCount = 700;
-const snowArea = { width: 26, height: 12, depth: 20, floor: -1.2 };
-const snowPositions = new Float32Array(snowCount * 3);
-for (let index = 0; index < snowCount; index += 1) {
-  snowPositions[index * 3] = (Math.random() - 0.5) * snowArea.width;
-  snowPositions[index * 3 + 1] = snowArea.floor + Math.random() * snowArea.height;
-  snowPositions[index * 3 + 2] = (Math.random() - 0.5) * snowArea.depth;
+const blossomTree = new THREE.Group();
+blossomTree.add(makeMesh(new THREE.CylinderGeometry(0.1, 0.16, 1.1, 10), new THREE.MeshStandardMaterial({ color: "#7a4a2e", roughness: 1 }), [0, 0.55, 0], [1, 1, 1], [0, 0, 0]));
+[[0, 1.45, 0, 0.62, "#ffb3d1"], [-0.42, 1.2, 0.1, 0.45, "#ffc8de"], [0.42, 1.22, -0.05, 0.46, "#ff9cc4"], [0.05, 1.15, 0.4, 0.42, "#ffd6e8"], [0, 1.85, 0, 0.36, "#ffc8de"]].forEach(([x, y, z, r, color]) => {
+  blossomTree.add(makeMesh(new THREE.IcosahedronGeometry(r, 1), new THREE.MeshStandardMaterial({ color, roughness: 0.7, flatShading: true }), [x, y, z], [1, 0.85, 1], [0, 0, 0]));
+});
+
+const pumpkinMaterial = new THREE.MeshStandardMaterial({ color: "#ff8a1f", roughness: 0.6 });
+const pumpkinStemMaterial = new THREE.MeshStandardMaterial({ color: "#4f7a2a", roughness: 0.9 });
+const makePumpkin = (size) => {
+  const pumpkin = new THREE.Group();
+  for (let index = 0; index < 6; index += 1) {
+    const angle = (index / 6) * Math.PI * 2;
+    pumpkin.add(makeMesh(new THREE.SphereGeometry(size * 0.55, 14, 10), pumpkinMaterial, [Math.cos(angle) * size * 0.35, size * 0.5, Math.sin(angle) * size * 0.35], [0.8, 0.95, 0.8], [0, -angle, 0]));
+  }
+  pumpkin.add(makeMesh(new THREE.CylinderGeometry(size * 0.08, size * 0.12, size * 0.4, 8), pumpkinStemMaterial, [0, size * 1.05, 0], [1, 1, 1], [0.2, 0, 0.15]));
+  return pumpkin;
+};
+const pumpkinPile = new THREE.Group();
+[[0, 0, 0, 0.7], [-0.62, 0, 0.32, 0.45], [0.55, 0, 0.38, 0.38], [0.05, 0.62, 0.02, 0.36]].forEach(([x, y, z, size]) => {
+  const pumpkin = makePumpkin(size);
+  pumpkin.position.set(x, y, z);
+  pumpkinPile.add(pumpkin);
+});
+
+const centerpieces = { spring: blossomTree, fall: pumpkinPile, xmas: xmasTree };
+Object.entries(centerpieces).forEach(([season, piece]) => seasonGroups[season].add(piece));
+
+const makeFlower = (color) => {
+  const flower = new THREE.Group();
+  flower.add(makeMesh(new THREE.CylinderGeometry(0.015, 0.015, 0.16, 5), pumpkinStemMaterial, [0, 0.08, 0], [1, 1, 1], [0, 0, 0]));
+  const petalMaterial = new THREE.MeshStandardMaterial({ color, roughness: 0.7 });
+  for (let index = 0; index < 5; index += 1) {
+    const angle = (index / 5) * Math.PI * 2;
+    flower.add(makeMesh(new THREE.SphereGeometry(0.05, 8, 6), petalMaterial, [Math.cos(angle) * 0.06, 0.17, Math.sin(angle) * 0.06], [1, 0.5, 1], [0, 0, 0]));
+  }
+  flower.add(makeMesh(new THREE.SphereGeometry(0.035, 8, 6), new THREE.MeshStandardMaterial({ color: "#ffd23d" }), [0, 0.19, 0], [1, 1, 1], [0, 0, 0]));
+  return flower;
+};
+const flowerColors = ["#ff7eb6", "#ffffff", "#b58cff", "#ffd23d", "#ff9e6b"];
+const leafColors = ["#ff7a1a", "#e0442b", "#ffb21f", "#a5541c"];
+
+const fallerCount = 700;
+const fallerArea = { width: 26, height: 12, depth: 20, floor: -1.2 };
+const fallerPositions = new Float32Array(fallerCount * 3);
+const fallerColors = new Float32Array(fallerCount * 3);
+for (let index = 0; index < fallerCount; index += 1) {
+  fallerPositions[index * 3] = (Math.random() - 0.5) * fallerArea.width;
+  fallerPositions[index * 3 + 1] = fallerArea.floor + Math.random() * fallerArea.height;
+  fallerPositions[index * 3 + 2] = (Math.random() - 0.5) * fallerArea.depth;
 }
-const snowGeometry = new THREE.BufferGeometry();
-snowGeometry.setAttribute("position", new THREE.BufferAttribute(snowPositions, 3));
-const flakeCanvas = document.createElement("canvas");
-flakeCanvas.width = 32;
-flakeCanvas.height = 32;
-const flakeContext = flakeCanvas.getContext("2d");
-const flakeGradient = flakeContext.createRadialGradient(16, 16, 0, 16, 16, 16);
-flakeGradient.addColorStop(0, "rgba(255,255,255,1)");
-flakeGradient.addColorStop(0.5, "rgba(255,255,255,0.8)");
-flakeGradient.addColorStop(1, "rgba(255,255,255,0)");
-flakeContext.fillStyle = flakeGradient;
-flakeContext.fillRect(0, 0, 32, 32);
-const snowMaterial = new THREE.PointsMaterial({
+const fallerGeometry = new THREE.BufferGeometry();
+fallerGeometry.setAttribute("position", new THREE.BufferAttribute(fallerPositions, 3));
+fallerGeometry.setAttribute("color", new THREE.BufferAttribute(fallerColors, 3));
+
+const paintSprite = (draw) => {
+  const spriteCanvas = document.createElement("canvas");
+  spriteCanvas.width = 32;
+  spriteCanvas.height = 32;
+  const context = spriteCanvas.getContext("2d");
+  context.fillStyle = "#ffffff";
+  draw(context);
+  return new THREE.CanvasTexture(spriteCanvas);
+};
+const fallerTextures = {
+  snow: paintSprite((context) => {
+    const gradient = context.createRadialGradient(16, 16, 0, 16, 16, 16);
+    gradient.addColorStop(0, "rgba(255,255,255,1)");
+    gradient.addColorStop(0.5, "rgba(255,255,255,0.8)");
+    gradient.addColorStop(1, "rgba(255,255,255,0)");
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, 32, 32);
+  }),
+  petal: paintSprite((context) => {
+    context.beginPath();
+    context.ellipse(16, 16, 9, 13, 0.6, 0, Math.PI * 2);
+    context.fill();
+  }),
+  leaf: paintSprite((context) => {
+    context.beginPath();
+    context.moveTo(4, 28);
+    context.quadraticCurveTo(4, 4, 28, 4);
+    context.quadraticCurveTo(28, 28, 4, 28);
+    context.fill();
+  })
+};
+const fallerMaterial = new THREE.PointsMaterial({
   size: 6,
-  map: new THREE.CanvasTexture(flakeCanvas),
+  map: fallerTextures.snow,
+  vertexColors: true,
   transparent: true,
   depthWrite: false,
   sizeAttenuation: false
 });
-const snow = new THREE.Points(snowGeometry, snowMaterial);
-snow.frustumCulled = false;
-xmasGroup.add(snow);
+const fallers = new THREE.Points(fallerGeometry, fallerMaterial);
+fallers.frustumCulled = false;
+fallers.visible = false;
+world.add(fallers);
 
-const placeXmasDecor = () => {
+const seasons = {
+  spring: { emoji: "🌸", sky: "#bfe4f2", faller: { texture: "petal", colors: ["#ffb3d1", "#ffd6e8", "#ffffff", "#ff8fbf"], speed: 0.35, sway: 0.7, size: 7 }, speech: "PETALS! ACHOO... BORK!" },
+  summer: { emoji: "☀️", sky: "#7bd1df", faller: null, speech: "SUN'S OUT, FLIPPERS OUT!" },
+  fall: { emoji: "🎃", sky: "#f3c08f", faller: { texture: "leaf", colors: leafColors, speed: 0.45, sway: 0.9, size: 8 }, speech: "CRUNCHY LEAVES! PUMPKIN BORK!" },
+  xmas: { emoji: "🎄", sky: "#a9c7e8", faller: { texture: "snow", colors: ["#ffffff"], speed: 0.7, sway: 0.25, size: 5 }, speech: "HO HO BORK! MERRY XMAS!" }
+};
+
+const rimSpots = [];
+const centerpieceSpots = [];
+const sealScreenBox = new THREE.Box3();
+const pieceScreenBox = new THREE.Box3();
+const projectedCorner = new THREE.Vector3();
+const homeView = new THREE.Matrix4();
+
+const placeSeasonDecor = () => {
   world.updateMatrixWorld(true);
-  const treeSpot = new THREE.Vector3(-2.2, 0, -1.2);
-  groundOnRock(treeSpot, -0.05);
-  xmasTree.position.copy(treeSpot);
   const rimCount = 22;
   for (let index = 0; index < rimCount; index += 1) {
     const angle = Math.PI * 0.05 + (index / (rimCount - 1)) * Math.PI * 0.9;
@@ -1027,26 +1114,127 @@ const placeXmasDecor = () => {
     const height = rockSurfaceHeight(spot.x, spot.z);
     if (height === null) continue;
     spot.y = height + 0.05;
+    rimSpots.push(spot);
     addBulb(xmasGroup, spot, index);
+    if (index % 2 === 0) {
+      const flower = makeFlower(flowerColors[(index / 2) % flowerColors.length]);
+      flower.position.copy(spot).setY(height - 0.02);
+      seasonGroups.spring.add(flower);
+    }
+    if (index % 4 === 1) {
+      const pumpkin = makePumpkin(0.22);
+      pumpkin.position.copy(spot).setY(height - 0.03);
+      seasonGroups.fall.add(pumpkin);
+    } else if (index % 4 === 3) {
+      const leaf = makeMesh(new THREE.BoxGeometry(0.2, 0.02, 0.12), new THREE.MeshStandardMaterial({ color: leafColors[index % leafColors.length] }), [spot.x, height, spot.z], [1, 1, 1], [0, index, 0]);
+      seasonGroups.fall.add(leaf);
+    }
+  }
+  for (let x = -3.4; x <= 3.4; x += 0.2) {
+    for (let z = -2.2; z <= 2.2; z += 0.2) {
+      const height = rockSurfaceHeight(x, z);
+      if (height !== null && height > -0.2) centerpieceSpots.push(new THREE.Vector3(x, height - 0.05, z));
+    }
   }
 };
 
-const updateXmas = (seconds, delta) => {
-  if (!state.xmas) return;
-  const positions = snowGeometry.attributes.position;
-  for (let index = 0; index < snowCount; index += 1) {
-    let y = positions.getY(index) - delta * (0.7 + (index % 7) * 0.12);
-    if (y < snowArea.floor) y += snowArea.height;
-    positions.setY(index, y);
-    positions.setX(index, positions.getX(index) + Math.sin(seconds * 0.8 + index) * delta * 0.25);
+const screenBoxOf = (localBox, offset, scale, target) => {
+  target.makeEmpty();
+  for (let corner = 0; corner < 8; corner += 1) {
+    projectedCorner.set(
+      corner & 1 ? localBox.max.x : localBox.min.x,
+      corner & 2 ? localBox.max.y : localBox.min.y,
+      corner & 4 ? localBox.max.z : localBox.min.z
+    ).multiplyScalar(scale).add(offset).applyMatrix4(homeView);
+    target.expandByPoint(projectedCorner);
   }
-  positions.needsUpdate = true;
-  xmasBulbs.forEach((bulb) => {
-    const glow = 0.35 + 0.65 * (Math.sin(seconds * 3 + bulb.userData.phase) > -0.2 ? 1 : 0);
-    bulb.material.color.copy(bulb.userData.base).multiplyScalar(glow);
+  return target;
+};
+
+const overlapArea = (a, b) => Math.max(0, Math.min(a.max.x, b.max.x) - Math.max(a.min.x, b.min.x)) *
+  Math.max(0, Math.min(a.max.y, b.max.y) - Math.max(a.min.y, b.min.y));
+
+const uiScreenBoxes = () => {
+  const wrap = sceneWrap.getBoundingClientRect();
+  return [...sceneWrap.querySelectorAll(".stats-panel, .actions-panel, .speech, .costume-button, .weight-tag, .sun-label")]
+    .map((element) => element.getBoundingClientRect())
+    .filter((rect) => rect.width > 0 && rect.height > 0)
+    .map((rect) => new THREE.Box3(
+      new THREE.Vector3(((rect.left - wrap.left) / wrap.width) * 2 - 1, 1 - ((rect.bottom - wrap.top) / wrap.height) * 2, 0),
+      new THREE.Vector3(((rect.right - wrap.left) / wrap.width) * 2 - 1, 1 - ((rect.top - wrap.top) / wrap.height) * 2, 0)
+    ));
+};
+
+const localBoxes = {};
+
+const worldLocalBox = (object) => {
+  world.updateMatrixWorld(true);
+  const box = new THREE.Box3();
+  const part = new THREE.Box3();
+  object.traverseVisible((child) => {
+    if (!child.isMesh) return;
+    child.geometry.computeBoundingBox();
+    box.union(part.copy(child.geometry.boundingBox).applyMatrix4(child.matrixWorld));
   });
-  treeStar.rotation.y = seconds * 1.2;
-  treeStar.scale.setScalar(1 + Math.sin(seconds * 4) * 0.08);
+  world.worldToLocal(box.min);
+  world.worldToLocal(box.max);
+  return box;
+};
+
+const measureDecor = () => {
+  localBoxes.seal = worldLocalBox(sealRoot);
+  Object.entries(centerpieces).forEach(([season, piece]) => {
+    localBoxes[season] = worldLocalBox(piece);
+  });
+};
+
+const placeCenterpieces = () => {
+  if (!centerpieceSpots.length || !localBoxes.seal) return;
+  camera.updateMatrixWorld(true);
+  homeView.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+  const sealBox = screenBoxOf(localBoxes.seal, new THREE.Vector3(), 1, sealScreenBox).expandByScalar(0.03);
+  const sealCenter = sealBox.getCenter(new THREE.Vector3());
+  const panels = uiScreenBoxes();
+  Object.entries(centerpieces).forEach(([season, piece]) => {
+    const pieceLocal = localBoxes[season];
+    let best = null;
+    [1, 0.8, 0.65, 0.5].forEach((scale) => {
+      centerpieceSpots.forEach((spot) => {
+        const box = screenBoxOf(pieceLocal, spot, scale, pieceScreenBox);
+        const outside = Math.max(0, -0.96 - box.min.x) + Math.max(0, box.max.x - 0.96) + Math.max(0, -0.96 - box.min.y) + Math.max(0, box.max.y - 0.96);
+        const area = (box.max.x - box.min.x) * (box.max.y - box.min.y);
+        const sealHit = overlapArea(box, sealBox) / area;
+        const panelHit = panels.reduce((sum, panel) => sum + overlapArea(box, panel), 0) / area;
+        const center = box.getCenter(projectedCorner);
+        const score = outside * 40 + sealHit * 30 + panelHit * 6 + (1 - scale) * 3 + Math.hypot(center.x - sealCenter.x, (center.y - sealCenter.y) * 0.6) * 0.25;
+        if (!best || score < best.score) best = { score, spot: spot.clone(), scale };
+      });
+    });
+    piece.position.copy(best.spot);
+    piece.scale.setScalar(best.scale);
+  });
+};
+
+const updateSeason = (seconds, delta) => {
+  const faller = seasons[state.season].faller;
+  if (faller) {
+    const positions = fallerGeometry.attributes.position;
+    for (let index = 0; index < fallerCount; index += 1) {
+      let y = positions.getY(index) - delta * faller.speed * (1 + (index % 7) * 0.17);
+      if (y < fallerArea.floor) y += fallerArea.height;
+      positions.setY(index, y);
+      positions.setX(index, positions.getX(index) + Math.sin(seconds * 0.8 + index) * delta * faller.sway);
+    }
+    positions.needsUpdate = true;
+  }
+  if (state.season === "xmas") {
+    xmasBulbs.forEach((bulb) => {
+      const glow = 0.35 + 0.65 * (Math.sin(seconds * 3 + bulb.userData.phase) > -0.2 ? 1 : 0);
+      bulb.material.color.copy(bulb.userData.base).multiplyScalar(glow);
+    });
+    treeStar.rotation.y = seconds * 1.2;
+    treeStar.scale.setScalar(1 + Math.sin(seconds * 4) * 0.08);
+  }
 };
 
 const clamp = (value) => Math.max(0, Math.min(100, value));
@@ -1191,33 +1379,53 @@ const applyHat = (hat, announce = false) => {
   }
 };
 
-const skyColors = {
-  normal: new THREE.Color("#7bd1df"),
-  xmas: new THREE.Color("#a9c7e8")
+const setSeasonMenu = (open) => {
+  seasonMenu.hidden = !open;
+  seasonButton.setAttribute("aria-expanded", String(open));
 };
 
-const applyXmas = (enabled, announce = false) => {
-  state.xmas = enabled;
-  xmasGroup.visible = enabled;
-  const sky = enabled ? skyColors.xmas : skyColors.normal;
+const applySeason = (season, announce = false) => {
+  const selected = seasons[season] ? season : "summer";
+  const leavingXmas = state.season === "xmas" && selected !== "xmas";
+  state.season = selected;
+  const config = seasons[selected];
+  Object.entries(seasonGroups).forEach(([name, group]) => {
+    group.visible = name === selected;
+  });
+  const sky = new THREE.Color(config.sky);
   scene.background.copy(sky);
   scene.fog.color.copy(sky);
-  xmasToggle.textContent = enabled ? "XMAS ON" : "XMAS OFF";
-  xmasToggle.setAttribute("aria-pressed", String(enabled));
-  localStorage.setItem("seagotchi-xmas", enabled ? "on" : "off");
+  fallers.visible = Boolean(config.faller);
+  if (config.faller) {
+    fallerMaterial.map = fallerTextures[config.faller.texture];
+    fallerMaterial.userData.size = config.faller.size;
+    fallerMaterial.needsUpdate = true;
+    const tint = new THREE.Color();
+    for (let index = 0; index < fallerCount; index += 1) {
+      tint.set(config.faller.colors[index % config.faller.colors.length]);
+      fallerColors.set([tint.r, tint.g, tint.b], index * 3);
+    }
+    fallerGeometry.attributes.color.needsUpdate = true;
+    resize();
+  }
+  seasonBadge.textContent = config.emoji;
+  seasonButton.setAttribute("aria-label", `Choose season, now ${selected}`);
+  seasonMenu.querySelectorAll("[data-season]").forEach((option) => {
+    option.setAttribute("aria-checked", String(option.dataset.season === selected));
+  });
+  localStorage.setItem("seagotchi-season", selected);
   if (!announce) return;
-  if (enabled) {
+  if (selected === "xmas") {
     if (state.hat !== "santa") {
       state.hatBeforeXmas = state.hat;
       localStorage.setItem("seagotchi-hat-before-xmas", state.hat);
     }
     applyHat("santa");
-    setSpeech("HO HO BORK! MERRY XMAS!");
     playSealSound("song");
-  } else {
-    if (state.hat === "santa") applyHat(state.hatBeforeXmas);
-    setSpeech("BYE SNOW. HELLO SUN!");
+  } else if (leavingXmas && state.hat === "santa") {
+    applyHat(state.hatBeforeXmas);
   }
+  setSpeech(config.speech);
 };
 
 const updateShareButton = () => {
@@ -1568,7 +1776,21 @@ petButton.addEventListener("click", pet);
 swimButton.addEventListener("click", swim);
 shareButton.addEventListener("click", toggleShare);
 soundToggle.addEventListener("click", toggleSound);
-xmasToggle.addEventListener("click", () => applyXmas(!state.xmas, true));
+seasonButton.addEventListener("click", (event) => {
+  event.stopPropagation();
+  setSeasonMenu(seasonMenu.hidden);
+});
+seasonMenu.addEventListener("click", (event) => {
+  event.stopPropagation();
+  const option = event.target.closest("[data-season]");
+  if (!option) return;
+  applySeason(option.dataset.season, true);
+  setSeasonMenu(false);
+});
+document.addEventListener("click", () => setSeasonMenu(false));
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") setSeasonMenu(false);
+});
 
 costumeButton.addEventListener("click", () => {
   setCostumePanel(costumePanel.hidden);
@@ -1633,7 +1855,8 @@ const resize = () => {
   camera.updateProjectionMatrix();
   const renderScale = Math.min(window.devicePixelRatio || 1, 2) * 0.8;
   renderer.setSize(Math.max(1, Math.floor(width * renderScale)), Math.max(1, Math.floor(height * renderScale)), false);
-  snowMaterial.size = Math.max(3, Math.round(5 * renderScale));
+  fallerMaterial.size = Math.max(3, Math.round((fallerMaterial.userData.size ?? 5) * renderScale));
+  placeCenterpieces();
 };
 
 const syncViewport = () => {
@@ -1686,7 +1909,7 @@ const animate = (time) => {
   });
 
   updateGuests(seconds);
-  updateXmas(seconds, delta);
+  updateSeason(seconds, delta);
   propellerBlades.rotation.y += delta * 14;
   santaTip.rotation.x = Math.sin(seconds * 2.4) * 0.12;
 
@@ -1911,8 +2134,9 @@ updateSoundToggle();
 updateShareButton();
 applyCoat(state.coat);
 applyHat(state.hat);
-placeXmasDecor();
-applyXmas(state.xmas);
+placeSeasonDecor();
+measureDecor();
+applySeason(state.season);
 window.setInterval(updateClock, 30000);
 syncViewport();
 requestAnimationFrame(animate);

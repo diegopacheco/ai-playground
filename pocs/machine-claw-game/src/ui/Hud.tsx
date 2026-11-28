@@ -43,11 +43,7 @@ export function Hud({ engine }: HudProps) {
         <button type="button" className="stat stuffies" onClick={() => setShowing(true)} aria-label="Open my stuffies">
           <span>STUFFIES</span>
           <strong>{totalWon(hud.collection)}</strong>
-        </button>
-        <button type="button" className="view" onClick={engine.toggleView} aria-label="Switch camera">
-          VIEW
-        </button>
-      </header>
+        </button>      </header>
       <div className={`banner banner-${hud.banner}`} role="status">
         {BANNERS[hud.banner]}
       </div>

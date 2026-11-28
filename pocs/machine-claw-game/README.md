@@ -39,9 +39,10 @@ Play it: https://diegopacheco.github.io/ai-playground/games/machine-claw-game/
 * Forty stuffies in fourteen kinds - bear, bunny, cat, panda, frog, chick, koala, pig, penguin, octopus, dino,
   unicorn, fox and whale, built in code with shiny eyes and blush cheeks. Every kind is always in the pile.
 * My Stuffies - every win is saved in localStorage. The STUFFIES tile in the stats row shows the total and opens a pastel
-  3D showcase with each kind on a pedestal, its name and how many were won; drag or swipe to spin them.
+  3D showcase with each kind on a pedestal, its name and how many were won; swipe up and down to scroll the shelf, drag sideways to spin,
+  and close with the big CLOSE button pinned at the top or Back to the claw at the bottom.
 * Restock - every prize is replaced by a new toy falling from the top.
-* Free camera - drag to orbit around the machine, scroll or pinch to zoom, VIEW jumps between front and side.
+* Free camera - drag to orbit around the machine, scroll or pinch to zoom, the `V` key jumps between front and side.
 * Arcade hall - neon signs, rows of game cabinets, a prize wall, string lights and a patterned carpet.
 * Web and mobile - keyboard on desktop, touch joystick and big buttons on phones, portrait or landscape.
 * Arcade feel - animated LEDs, marquee, coin toss, confetti and soft synthesized sounds, with a smooth motor whir while the claw moves.
@@ -66,11 +67,12 @@ There is no backend and no REST API. The app is one web page.
 | Insert coin | `C` | COIN button |
 | Move claw | Arrows or `WASD` | Joystick |
 | Drop claw | `Space` | DROP button |
-| Switch camera | `V` | VIEW button |
+| Switch camera | `V` | - |
 | Look around | Drag with the mouse | Drag with one finger |
 | Zoom | Scroll wheel | Pinch |
-| Open / close My Stuffies | STUFFIES tile / `Esc` | Tap STUFFIES / tap × |
-| Spin stuffies | Drag in the showcase | Swipe in the showcase |
+| Open / close My Stuffies | STUFFIES tile / `Esc` | Tap STUFFIES / tap CLOSE or Back to the claw |
+| Scroll stuffies | Mouse wheel | Swipe up and down |
+| Spin stuffies | Drag in the showcase | Swipe sideways in the showcase |
 
 ## Key data structures and design decisions
 
@@ -106,7 +108,7 @@ There is no backend and no REST API. The app is one web page.
 ./scripts/test-all.sh
 ```
 
-It runs the typecheck, the 27 tests (round rules, headless physics rounds, the bigger pile and the stuffies collection) and the production build.
+It runs the typecheck, the 31 tests (round rules, headless physics rounds, the bigger pile, the stuffies collection and the showcase grid) and the production build.
 
 ## Printscreens
 

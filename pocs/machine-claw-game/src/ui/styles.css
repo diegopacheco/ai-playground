@@ -90,18 +90,6 @@ body,
   animation: pulse 0.5s infinite alternate;
 }
 
-.view {
-  padding: 0 14px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  background: rgba(122, 45, 255, 0.75);
-  color: #fff;
-  font: inherit;
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  cursor: pointer;
-}
-
 .stuffies {
   font: inherit;
   color: #fff;
@@ -130,12 +118,7 @@ body,
   .stat span {
     font-size: 8px;
     letter-spacing: 0.03em;
-  }
-
-  .view {
-    padding: 0 10px;
-  }
-}
+  }}
 
 .collection {
   position: fixed;
@@ -145,6 +128,9 @@ body,
   flex-direction: column;
   padding: calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 14px)
     calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 14px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   background: radial-gradient(circle at 30% 15%, #fff4fb, #ffd9ec 45%, #d9d2ff 100%);
   color: #6b3fa0;
   pointer-events: auto;
@@ -152,6 +138,13 @@ body,
 }
 
 .collection-top {
+  position: sticky;
+  top: calc(-12px - env(safe-area-inset-top));
+  z-index: 1;
+  margin: calc(-12px - env(safe-area-inset-top)) -14px 0;
+  padding: calc(env(safe-area-inset-top) + 12px) 14px 10px;
+  background: rgba(255, 238, 247, 0.92);
+  backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -174,30 +167,49 @@ body,
 
 .collection-close {
   flex: none;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  border: 2px solid #fff;
+  min-width: 56px;
+  height: 56px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 3px solid #fff;
   background: #ff7fb2;
   color: #fff;
   font: inherit;
-  font-size: 26px;
+  font-size: 16px;
+  letter-spacing: 0.08em;
+  touch-action: manipulation;
   line-height: 1;
   box-shadow: 0 4px 12px rgba(210, 63, 134, 0.35);
   cursor: pointer;
 }
 
 .collection-stage {
-  flex: 1;
-  min-height: 0;
+  flex: none;
   width: 100%;
   display: block;
   cursor: grab;
-  touch-action: none;
+  touch-action: pan-y;
 }
 
 .collection-stage:active {
   cursor: grabbing;
+}
+
+.collection-back {
+  align-self: center;
+  flex: none;
+  margin: 14px 0 6px;
+  padding: 14px 28px;
+  border-radius: 999px;
+  border: 3px solid #fff;
+  background: linear-gradient(135deg, #ff7fb2, #a06eff);
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  box-shadow: 0 4px 12px rgba(210, 63, 134, 0.35);
+  cursor: pointer;
+  touch-action: manipulation;
 }
 
 .collection-hint {

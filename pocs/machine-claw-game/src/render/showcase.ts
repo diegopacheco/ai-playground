@@ -11,8 +11,18 @@ const CELL_Y = 1.6;
 const PASTELS = [0xffd6e8, 0xd7ecff, 0xdff7d8, 0xfff0c7, 0xeadcff, 0xffe1d1] as const;
 const PEDESTAL = new THREE.CylinderGeometry(0.46, 0.5, 0.14, 40);
 
-export function gridColumns(count: number, aspect: number): number {
-  return Math.max(1, Math.min(count, Math.round(Math.sqrt(count * aspect * (CELL_Y / CELL_X)))));
+const CELL_PIXELS = 150;
+
+function gridSlots(width: number): number {
+  return Math.max(1, Math.min(5, Math.floor(width / CELL_PIXELS)));
+}
+
+export function gridColumns(count: number, width: number): number {
+  return Math.max(1, Math.min(count, gridSlots(width)));
+}
+
+export function gridHeight(count: number, width: number): number {
+  return Math.ceil(count / gridColumns(count, width)) * (width / gridSlots(width)) * (CELL_Y / CELL_X);
 }
 
 function label(entry: CollectionEntry): THREE.Sprite {
@@ -78,11 +88,12 @@ export function createShowcase(canvas: HTMLCanvasElement, entries: readonly Coll
 
   function layout(): void {
     const width = canvas.clientWidth;
-    const height = canvas.clientHeight;
+    const height = Math.round(gridHeight(stands.length, width));
+    canvas.style.height = `${height}px`;
     renderer.setSize(width, height, false);
     const aspect = width / Math.max(1, height);
     camera.aspect = aspect;
-    const columns = gridColumns(stands.length, aspect);
+    const columns = gridColumns(stands.length, width);
     const rows = Math.ceil(stands.length / columns);
     stands.forEach(({ cell }, index) => {
       const column = index % columns;
@@ -90,6 +101,7 @@ export function createShowcase(canvas: HTMLCanvasElement, entries: readonly Coll
       const inRow = Math.min(columns, stands.length - row * columns);
       cell.position.set((column - (inRow - 1) / 2) * CELL_X, ((rows - 1) / 2 - row) * CELL_Y + 0.12, 0);
     });
+    camera.fov = THREE.MathUtils.clamp(32 / rows, 8, 32);
     const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const distance = Math.max((rows * CELL_Y) / 2 / half, (columns * CELL_X) / 2 / (half * aspect)) * 1.08 + 0.6;
     camera.position.set(0, 0.35, distance);
@@ -114,7 +126,7 @@ export function createShowcase(canvas: HTMLCanvasElement, entries: readonly Coll
   }
 
   function down(event: PointerEvent): void {
-    canvas.setPointerCapture(event.pointerId);
+    if (event.pointerType === "mouse") canvas.setPointerCapture(event.pointerId);
     dragging = { id: event.pointerId, x: event.clientX, y: event.clientY };
   }
 
@@ -126,7 +138,7 @@ export function createShowcase(canvas: HTMLCanvasElement, entries: readonly Coll
     dragging.y = event.clientY;
     spin += dx * 0.012;
     spinSpeed = dx * 0.6;
-    tilt = THREE.MathUtils.clamp(tilt + dy * 0.008, -0.6, 0.6);
+    if (event.pointerType === "mouse") tilt = THREE.MathUtils.clamp(tilt + dy * 0.008, -0.6, 0.6);
   }
 
   function up(event: PointerEvent): void {

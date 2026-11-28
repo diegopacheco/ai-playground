@@ -2,6 +2,21 @@
 
 Records what changed for the player and the operator of machine-claw-game.
 
+## 0.3.0 - 2026-11-28
+
+### Added
+- Cute claw machine favicon: pink cabinet, star marquee, claw over three plushies.
+- Back to the claw button at the end of My Stuffies.
+
+### Changed
+- The VIEW button is gone; the `V` key still switches the camera. The stats row has room so STUFFIES no longer clips on phones.
+- My Stuffies is a scrolling shelf: up to two stuffies per row on a phone, up to five on a wide screen, and the shelf grows taller instead of shrinking the toys. Vertical swipes scroll, sideways drags spin.
+- The close button is a big CLOSE pill pinned at the top while scrolling.
+
+### Verified
+- `bun test`: 31 passed, 0 failed, 0 skipped. `bun run build`: typecheck clean, build succeeded.
+- Headless Chromium at 390x844 (iPhone touch) and 844x390: the 14-kind shelf scrolls from 0 to 843 px, CLOSE closes it, no VIEW button, no page errors.
+
 ## 0.2.0 - 2026-11-27
 
 ### Added

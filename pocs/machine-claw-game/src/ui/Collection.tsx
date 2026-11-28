@@ -38,13 +38,16 @@ export function CollectionView({ collection, onClose }: CollectionProps) {
           </p>
         </div>
         <button type="button" className="collection-close" onClick={onClose} aria-label="Close">
-          ×
+          ✕ CLOSE
         </button>
       </header>
       {entries.length > 0 ? (
         <>
           <canvas ref={canvasRef} className="collection-stage" />
-          <p className="collection-hint">Drag to spin your stuffies</p>
+          <p className="collection-hint">Swipe up and down to scroll - drag sideways to spin</p>
+          <button type="button" className="collection-back" onClick={onClose}>
+            Back to the claw
+          </button>
         </>
       ) : (
         <div className="collection-empty">

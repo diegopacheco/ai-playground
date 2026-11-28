@@ -221,14 +221,101 @@ h1 {
   box-shadow: 7px 7px 0 var(--ink);
 }
 
-.xmas-toggle[aria-pressed="false"] {
-  color: var(--cream);
-  background: var(--deep);
+.season-picker {
+  position: relative;
 }
 
-.xmas-toggle[aria-pressed="true"] {
+.season-button {
+  position: relative;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
+}
+
+.season-button[aria-expanded="true"] {
+  color: var(--ink);
+  background: var(--sun);
+}
+
+.season-badge {
+  position: absolute;
+  right: -9px;
+  bottom: -9px;
+  font-size: 15px;
+  font-style: normal;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.season-menu {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: -60px;
+  z-index: 30;
+  width: 230px;
+  padding: 10px;
+  display: grid;
+  gap: 7px;
+  border: 3px solid var(--foam);
+  background: rgba(5, 23, 48, 0.97);
+  box-shadow: 7px 7px 0 var(--ink);
+}
+
+.season-menu[hidden] {
+  display: none;
+}
+
+.season-title {
+  color: var(--sun);
+  font-size: 9px;
+  text-align: center;
+}
+
+.season-option {
+  min-height: 48px;
+  padding: 6px 9px;
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 8px;
+  align-items: center;
+  text-align: left;
   color: var(--cream);
-  background: #c8213a;
+  border: 2px solid var(--foam);
+  background: var(--deep);
+  cursor: pointer;
+  font: inherit;
+}
+
+.season-option b {
+  grid-row: span 2;
+  font-size: 24px;
+  line-height: 1;
+  text-align: center;
+}
+
+.season-option span {
+  font-size: 10px;
+}
+
+.season-option small {
+  color: var(--mint);
+  font-size: 7px;
+}
+
+.season-option:hover,
+.season-option:focus-visible {
+  border-color: var(--sun);
+  outline: none;
+}
+
+.season-option[aria-checked="true"] {
+  color: var(--ink);
+  background: var(--sun);
+}
+
+.season-option[aria-checked="true"] small {
+  color: var(--ink);
 }
 
 .costume-panel[hidden] {
@@ -795,6 +882,18 @@ h1 {
 }
 
 @media (max-width: 570px) {
+  .season-menu {
+    position: fixed;
+    top: calc(max(6px, env(safe-area-inset-top)) + 46px);
+    right: max(8px, env(safe-area-inset-right));
+  }
+
+  .season-badge {
+    right: -7px;
+    bottom: -7px;
+    font-size: 11px;
+  }
+
   .shell {
     padding:
       max(6px, env(safe-area-inset-top))

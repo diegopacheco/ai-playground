@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#08182f">
     <meta name="description" content="Care for a tiny sea lion on a living WebGL coast.">
     <title>Seagotchi</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237bd1df'/%3E%3Cpath d='M0 48q8-4 16 0t16 0 16 0 16 0v16H0z' fill='%231f6f9a'/%3E%3Cellipse cx='32' cy='49' rx='27' ry='9' fill='%237d6d5a'/%3E%3Cellipse cx='30' cy='45' rx='22' ry='6' fill='%23b3a28a'/%3E%3Cpath d='M8 44q-5-7 1-10 7 1 8 8z' fill='%236e4226'/%3E%3Cellipse cx='27' cy='38' rx='17' ry='8' fill='%238b5a35'/%3E%3Cpath d='M22 43q5 5 11 1' fill='%236e4226'/%3E%3Ccircle cx='42' cy='27' r='12' fill='%239a6640'/%3E%3Cellipse cx='47' cy='32' rx='6.5' ry='4.6' fill='%23d2a074'/%3E%3Ccircle cx='37.5' cy='24.5' r='4' fill='%23fff'/%3E%3Ccircle cx='46.5' cy='24.5' r='4' fill='%23fff'/%3E%3Ccircle cx='38.2' cy='25.2' r='2.7' fill='%231a1410'/%3E%3Ccircle cx='47.2' cy='25.2' r='2.7' fill='%231a1410'/%3E%3Ccircle cx='39.2' cy='24' r='1' fill='%23fff'/%3E%3Ccircle cx='48.2' cy='24' r='1' fill='%23fff'/%3E%3Cellipse cx='48' cy='30.4' rx='2.3' ry='1.6' fill='%232a1a10'/%3E%3Ccircle cx='34' cy='30' r='2.3' fill='%23ff8fa8' opacity='.75'/%3E%3Ccircle cx='53.5' cy='29.5' r='1.8' fill='%23ff8fa8' opacity='.75'/%3E%3Cpath d='M46 34q2 1.6 4 0' fill='none' stroke='%232a1a10' stroke-width='1' stroke-linecap='round'/%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Micro+5&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
@@ -24,7 +25,21 @@
             </svg>
           </a>
           <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="true">SOUND ON</button>
-          <button class="sound-toggle xmas-toggle" id="xmas-toggle" type="button" aria-pressed="false">XMAS OFF</button>
+          <div class="season-picker">
+            <button class="github-link season-button" id="season-button" type="button" aria-expanded="false" aria-controls="season-menu" aria-label="Choose season">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 1h3v3h6V1h3v3h4v19H2V4h4V1Zm-1 9v10h14V10H5Zm2 2h3v3H7v-3Zm5 0h3v3h-3v-3Zm-5 4h3v3H7v-3Z"/>
+              </svg>
+              <i class="season-badge" id="season-badge" aria-hidden="true">☀️</i>
+            </button>
+            <div class="season-menu" id="season-menu" role="radiogroup" aria-label="Season" hidden>
+              <strong class="season-title">PICK A SEASON</strong>
+              <button class="season-option" type="button" role="radio" data-season="spring" aria-checked="false"><b aria-hidden="true">🌸</b><span>SPRING</span><small>FLOWERS &amp; PETALS</small></button>
+              <button class="season-option" type="button" role="radio" data-season="summer" aria-checked="true"><b aria-hidden="true">☀️</b><span>SUMMER</span><small>SUNNY COVE</small></button>
+              <button class="season-option" type="button" role="radio" data-season="fall" aria-checked="false"><b aria-hidden="true">🎃</b><span>FALL</span><small>PUMPKINS &amp; LEAVES</small></button>
+              <button class="season-option" type="button" role="radio" data-season="xmas" aria-checked="false"><b aria-hidden="true">🎄</b><span>XMAS</span><small>SNOW &amp; LIGHTS</small></button>
+            </div>
+          </div>
           <div class="day-box">
             <span>DAY</span>
             <strong id="day-number">01</strong>
