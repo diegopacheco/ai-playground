@@ -6,11 +6,12 @@
     <meta name="theme-color" content="#08182f">
     <meta name="description" content="Care for a tiny sea lion on a living WebGL coast.">
     <title>Seagotchi</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237bd1df'/%3E%3Cpath d='M0 48q8-4 16 0t16 0 16 0 16 0v16H0z' fill='%231f6f9a'/%3E%3Cellipse cx='32' cy='49' rx='27' ry='9' fill='%237d6d5a'/%3E%3Cellipse cx='30' cy='45' rx='22' ry='6' fill='%23b3a28a'/%3E%3Cpath d='M8 44q-5-7 1-10 7 1 8 8z' fill='%236e4226'/%3E%3Cellipse cx='27' cy='38' rx='17' ry='8' fill='%238b5a35'/%3E%3Cpath d='M22 43q5 5 11 1' fill='%236e4226'/%3E%3Ccircle cx='42' cy='27' r='12' fill='%239a6640'/%3E%3Cellipse cx='47' cy='32' rx='6.5' ry='4.6' fill='%23d2a074'/%3E%3Ccircle cx='37.5' cy='24.5' r='4' fill='%23fff'/%3E%3Ccircle cx='46.5' cy='24.5' r='4' fill='%23fff'/%3E%3Ccircle cx='38.2' cy='25.2' r='2.7' fill='%231a1410'/%3E%3Ccircle cx='47.2' cy='25.2' r='2.7' fill='%231a1410'/%3E%3Ccircle cx='39.2' cy='24' r='1' fill='%23fff'/%3E%3Ccircle cx='48.2' cy='24' r='1' fill='%23fff'/%3E%3Cellipse cx='48' cy='30.4' rx='2.3' ry='1.6' fill='%232a1a10'/%3E%3Ccircle cx='34' cy='30' r='2.3' fill='%23ff8fa8' opacity='.75'/%3E%3Ccircle cx='53.5' cy='29.5' r='1.8' fill='%23ff8fa8' opacity='.75'/%3E%3Cpath d='M46 34q2 1.6 4 0' fill='none' stroke='%232a1a10' stroke-width='1' stroke-linecap='round'/%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Micro+5&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
-    <script type="module" crossorigin src="/ai-playground/games/seagotchi/assets/index-tNviKRXW.js"></script>
-    <link rel="stylesheet" crossorigin href="/ai-playground/games/seagotchi/assets/index-ahFVUR0S.css">
+    <script type="module" crossorigin src="/ai-playground/games/seagotchi/assets/index-DemoTTBl.js"></script>
+    <link rel="stylesheet" crossorigin href="/ai-playground/games/seagotchi/assets/index-BMYycwwL.css">
   </head>
   <body>
     <main class="shell">
@@ -26,7 +27,21 @@
             </svg>
           </a>
           <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="true">SOUND ON</button>
-          <button class="sound-toggle xmas-toggle" id="xmas-toggle" type="button" aria-pressed="false">XMAS OFF</button>
+          <div class="season-picker">
+            <button class="github-link season-button" id="season-button" type="button" aria-expanded="false" aria-controls="season-menu" aria-label="Choose season">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 1h3v3h6V1h3v3h4v19H2V4h4V1Zm-1 9v10h14V10H5Zm2 2h3v3H7v-3Zm5 0h3v3h-3v-3Zm-5 4h3v3H7v-3Z"/>
+              </svg>
+              <i class="season-badge" id="season-badge" aria-hidden="true">☀️</i>
+            </button>
+            <div class="season-menu" id="season-menu" role="radiogroup" aria-label="Season" hidden>
+              <strong class="season-title">PICK A SEASON</strong>
+              <button class="season-option" type="button" role="radio" data-season="spring" aria-checked="false"><b aria-hidden="true">🌸</b><span>SPRING</span><small>FLOWERS &amp; PETALS</small></button>
+              <button class="season-option" type="button" role="radio" data-season="summer" aria-checked="true"><b aria-hidden="true">☀️</b><span>SUMMER</span><small>SUNNY COVE</small></button>
+              <button class="season-option" type="button" role="radio" data-season="fall" aria-checked="false"><b aria-hidden="true">🎃</b><span>FALL</span><small>PUMPKINS &amp; LEAVES</small></button>
+              <button class="season-option" type="button" role="radio" data-season="xmas" aria-checked="false"><b aria-hidden="true">🎄</b><span>XMAS</span><small>SNOW &amp; LIGHTS</small></button>
+            </div>
+          </div>
           <div class="day-box">
             <span>DAY</span>
             <strong id="day-number">01</strong>
@@ -63,18 +78,22 @@
             <fieldset>
               <legend>HEAD</legend>
               <div class="costume-options hat-options" role="radiogroup" aria-label="Hat">
-                <button class="costume-option" type="button" data-hat="none" role="radio" aria-checked="true">NO HAT</button>
-                <button class="costume-option" type="button" data-hat="crown" role="radio" aria-checked="false">GOLDEN CROWN</button>
-                <button class="costume-option" type="button" data-hat="blue" role="radio" aria-checked="false">BLUE HAT</button>
-                <button class="costume-option" type="button" data-hat="viking" role="radio" aria-checked="false">VIKING HAT</button>
-                <button class="costume-option" type="button" data-hat="wig" role="radio" aria-checked="false">BLONDE WIG</button>
-                <button class="costume-option" type="button" data-hat="party" role="radio" aria-checked="false">PARTY HAT</button>
-                <button class="costume-option" type="button" data-hat="chef" role="radio" aria-checked="false">CHEF HAT</button>
-                <button class="costume-option" type="button" data-hat="propeller" role="radio" aria-checked="false">PROPELLER CAP</button>
-                <button class="costume-option" type="button" data-hat="pirate" role="radio" aria-checked="false">PIRATE HAT</button>
-                <button class="costume-option" type="button" data-hat="cowboy" role="radio" aria-checked="false">COWBOY HAT</button>
-                <button class="costume-option" type="button" data-hat="duck" role="radio" aria-checked="false">RUBBER DUCK</button>
-                <button class="costume-option" type="button" data-hat="santa" role="radio" aria-checked="false">SANTA HAT</button>
+                <button class="costume-option hat-option" type="button" data-hat="none" role="radio" aria-checked="true" aria-label="NO HAT" title="NO HAT"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="none" stroke="#fff3d6" stroke-width="3"/><path d="M8 24 24 8" stroke="#ff654f" stroke-width="3"/></svg></button>
+                <button class="costume-option hat-option" type="button" data-hat="crown" role="radio" aria-checked="false" aria-label="GOLDEN CROWN" title="GOLDEN CROWN"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 24 6 9l6 7 4-10 4 10 6-7 2 15Z" fill="#f6c945" stroke="#8a6a10" stroke-width="1.5"/><circle cx="16" cy="19" r="2" fill="#ff654f"/></svg></button>
+                <button class="costume-option hat-option" type="button" data-hat="blue" role="radio" aria-checked="false" aria-label="BLUE HAT" title="BLUE HAT"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 23a11 11 0 0 1 22 0Z" fill="#165984"/><rect x="4" y="21" width="24" height="5" fill="#49b9cf"/><circle cx="16" cy="9" r="3.5" fill="#49b9cf"/></svg></button>
+                <button class="costume-option hat-option" type="button" data-hat="viking" role="radio" aria-checked="false" aria-label="VIKING HAT" title="VIKING HAT"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 24a9 9 0 0 1 18 0Z" fill="#798892"/><path d="M7 19 2 8l8 9Zm18 0 5-11-8 9Z" fill="#fff0c7"/></svg></button>
+                <button class="costume-option hat-option" type="button" data-hat="wig" role="radio" aria-checked="false" aria-label="BLONDE WIG" title="BLONDE WIG"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="10" cy="14" r="6" fill="#f3d45b"/><circle cx="17" cy="10" r="7" fill="#f3d45b"/><circle cx="23" cy="15" r="6" fill="#f3d45b"/><circle cx="8" cy="22" r="5" fill="#f3d45b"/><circle cx="24" cy="22" r="5" fill="#f3d45b"/></svg></button>
+                <button class="costume-option hat-option" type="button" data-hat="party" role="radio" aria-checked="false" aria-label="PARTY HAT" title="PARTY HAT"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 5 8 27h16Z" fill="#ff5fa2"/><path d="M11 19h10M13 13h6" stroke="#ffe14d" stroke-width="2.5"/><circle cx="16" cy="5" r="3" fill="#ffe14d"/></svg></button>
+                <button class="costume-option hat-option" type="button" data-hat="chef" role="radio" aria-checked="false" aria-label="CHEF HAT" title="CHEF HAT"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="9" y="17" width="14" height="9" fill="#fdfbf4" stroke="#b9b4a5"/><circle cx="10" cy="13" r="5" fill="#fdfbf4"/><circle cx="16" cy="10" r="6" fill="#fdfbf4"/><circle cx="22" cy="13" r="5" fill="#fdfbf4"/></svg></button>
+                <button class="costume-option hat-option" type="button" data-hat="propeller" role="radio" aria-checked="false" aria-label="PROPELLER CAP" title="PROPELLER CAP"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 25a10 10 0 0 1 10-10v10Z" fill="#ff4d4d"/><path d="M16 15a10 10 0 0 1 10 10H16Z" fill="#3d7bff"/><path d="M16 15v-5" stroke="#d9dde3" stroke-width="2"/><path d="M8 9h16" stroke="#ffd23d" stroke-width="3" stroke-linecap="round"/></svg></button>
+                <button class="costume-option hat-option" type="button" data-hat="pirate" role="radio" aria-checked="false" aria-label="PIRATE HAT" title="PIRATE HAT"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 22c4-12 22-12 26 0-8-3-18-3-26 0Z" fill="#1b1c22" stroke="#f6c945" stroke-width="1.5"/><circle cx="16" cy="15" r="2.5" fill="#fdfbf4"/></svg></button>
+                <button class="costume-option hat-option" type="button" data-hat="cowboy" role="radio" aria-checked="false" aria-label="COWBOY HAT" title="COWBOY HAT"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 21c4 4 24 4 28 0-3 1-6 1-7 0v-8c0-4-3-3-7-1-4-2-7-3-7 1v8c-1 1-4 1-7 0Z" fill="#a8662f"/><rect x="9" y="17" width="14" height="3" fill="#3a2416"/></svg></button>
+                <button class="costume-option hat-option" type="button" data-hat="duck" role="radio" aria-checked="false" aria-label="RUBBER DUCK" title="RUBBER DUCK"><svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="14" cy="22" rx="10" ry="6" fill="#ffd93b"/><circle cx="20" cy="12" r="6" fill="#ffd93b"/><path d="M25 12h5l-5 3Z" fill="#ff8a1f"/><circle cx="21" cy="10" r="1.3" fill="#1b1c22"/></svg></button>
+                <button class="costume-option hat-option" type="button" data-hat="santa" role="radio" aria-checked="false" aria-label="SANTA HAT" title="SANTA HAT"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 23C9 11 17 5 26 9l-4 4c3 4 3 7 3 10Z" fill="#d8243a"/><rect x="5" y="22" width="22" height="5" rx="2.5" fill="#fdfbf4"/><circle cx="26" cy="9" r="3" fill="#fdfbf4"/></svg></button>
+                <button class="costume-option hat-option" type="button" data-hat="top" role="radio" aria-checked="false" aria-label="TOP HAT" title="TOP HAT"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="24" width="26" height="3" rx="1.5" fill="#1b1c22"/><rect x="9" y="6" width="14" height="19" fill="#1b1c22"/><rect x="9" y="19" width="14" height="3" fill="#d8243a"/></svg></button>
+                <button class="costume-option hat-option" type="button" data-hat="wizard" role="radio" aria-checked="false" aria-label="WIZARD HAT" title="WIZARD HAT"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M17 3 8 25h16Z" fill="#6a3fd1"/><ellipse cx="16" cy="25" rx="13" ry="3" fill="#4b2a9e"/><path d="m15 12 1-2 1 2 2 .3-1.5 1.4.4 2-1.9-1-1.9 1 .4-2-1.5-1.4Zm-2 7 .7-1.4.7 1.4 1.5.2-1.1 1 .3 1.5-1.4-.7-1.4.7.3-1.5-1.1-1Z" fill="#ffe14d"/></svg></button>
+                <button class="costume-option hat-option" type="button" data-hat="flower" role="radio" aria-checked="false" aria-label="FLOWER CROWN" title="FLOWER CROWN"><svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="20" rx="12" ry="5" fill="none" stroke="#4f9a3a" stroke-width="2.5"/><circle cx="6" cy="18" r="3.5" fill="#ff7eb6"/><circle cx="12" cy="14" r="3.5" fill="#ffd23d"/><circle cx="20" cy="14" r="3.5" fill="#b58cff"/><circle cx="26" cy="18" r="3.5" fill="#ff9e6b"/><circle cx="16" cy="24" r="3.5" fill="#fdfbf4"/></svg></button>
+                <button class="costume-option hat-option" type="button" data-hat="bunny" role="radio" aria-checked="false" aria-label="BUNNY EARS" title="BUNNY EARS"><svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="11" cy="12" rx="4" ry="10" fill="#fdfbf4" transform="rotate(-12 11 12)"/><ellipse cx="21" cy="12" rx="4" ry="10" fill="#fdfbf4" transform="rotate(12 21 12)"/><ellipse cx="11" cy="13" rx="2" ry="7" fill="#ffa8c8" transform="rotate(-12 11 13)"/><ellipse cx="21" cy="13" rx="2" ry="7" fill="#ffa8c8" transform="rotate(12 21 13)"/><path d="M5 27a11 6 0 0 1 22 0" fill="none" stroke="#ff7eb6" stroke-width="3"/></svg></button>
               </div>
             </fieldset>
           </section>
