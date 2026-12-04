@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000">
+<defs>
+<filter id="wobble"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5"/></filter>
+<marker id="head" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto"><path d="M 1 1 L 10 6 L 1 11" fill="none" stroke="#2b2b2b" stroke-width="2"/></marker>
+</defs>
+<rect width="1000" height="1000" fill="#fffdf7"/>
+<g font-family="Caveat, 'Bradley Hand', 'Marker Felt', cursive" fill="#2b2b2b">
+<g filter="url(#wobble)">
+<rect x="330" y="40" width="340" height="90" rx="16" fill="#ffe3b3" stroke="#2b2b2b" stroke-width="3"/><text x="500" y="79" text-anchor="middle" font-size="28">Controls</text><text x="500" y="109" text-anchor="middle" font-size="23">React toggle buttons</text>
+<rect x="280" y="190" width="440" height="90" rx="16" fill="#fff3b0" stroke="#2b2b2b" stroke-width="3"/><text x="500" y="229" text-anchor="middle" font-size="28">Settings</text><text x="500" y="259" text-anchor="middle" font-size="23">gait, jump, time, weather, landscape</text>
+<rect x="300" y="340" width="400" height="90" rx="16" fill="#d3f0d0" stroke="#2b2b2b" stroke-width="3"/><text x="500" y="379" text-anchor="middle" font-size="28">Scene loop</text><text x="500" y="409" text-anchor="middle" font-size="23">one tick per animation frame</text>
+<rect x="30" y="500" width="220" height="100" rx="16" fill="#ffd6d6" stroke="#2b2b2b" stroke-width="3"/><text x="140" y="544" text-anchor="middle" font-size="28">Gait + Pose</text><text x="140" y="574" text-anchor="middle" font-size="23">2-bone IK per leg</text>
+<rect x="270" y="500" width="220" height="100" rx="16" fill="#e3d9ff" stroke="#2b2b2b" stroke-width="3"/><text x="380" y="544" text-anchor="middle" font-size="28">Terrain</text><text x="380" y="574" text-anchor="middle" font-size="23">height + colour</text>
+<rect x="510" y="500" width="220" height="100" rx="16" fill="#cfe8ff" stroke="#2b2b2b" stroke-width="3"/><text x="620" y="544" text-anchor="middle" font-size="28">Sky</text><text x="620" y="574" text-anchor="middle" font-size="23">day / night light</text>
+<rect x="750" y="500" width="220" height="100" rx="16" fill="#d9f2f2" stroke="#2b2b2b" stroke-width="3"/><text x="860" y="544" text-anchor="middle" font-size="28">Weather</text><text x="860" y="574" text-anchor="middle" font-size="23">rain / snow</text>
+<rect x="30" y="670" width="220" height="100" rx="16" fill="#ffd6d6" stroke="#2b2b2b" stroke-width="3"/><text x="140" y="714" text-anchor="middle" font-size="28">Horse rig</text><text x="140" y="744" text-anchor="middle" font-size="23">38 bones</text>
+<rect x="270" y="670" width="220" height="100" rx="16" fill="#e3d9ff" stroke="#2b2b2b" stroke-width="3"/><text x="380" y="714" text-anchor="middle" font-size="28">Ground + props</text><text x="380" y="744" text-anchor="middle" font-size="23">trees, cacti, rocks</text>
+<rect x="300" y="850" width="400" height="100" rx="16" fill="#ffe3b3" stroke="#2b2b2b" stroke-width="3"/><text x="500" y="894" text-anchor="middle" font-size="28">three.js renderer</text><text x="500" y="924" text-anchor="middle" font-size="23">WebGL canvas</text>
+<path d="M 500 130 Q 510 164 500 186" fill="none" stroke="#2b2b2b" stroke-width="3" marker-end="url(#head)"/>
+<path d="M 500 280 Q 510 314 500 336" fill="none" stroke="#2b2b2b" stroke-width="3" marker-end="url(#head)"/>
+<path d="M 400 430 Q 285 469 150 496" fill="none" stroke="#2b2b2b" stroke-width="3" marker-end="url(#head)"/>
+<path d="M 460 430 Q 432.5 469 385 496" fill="none" stroke="#2b2b2b" stroke-width="3" marker-end="url(#head)"/>
+<path d="M 540 430 Q 587.5 469 615 496" fill="none" stroke="#2b2b2b" stroke-width="3" marker-end="url(#head)"/>
+<path d="M 600 430 Q 737.5 469 855 496" fill="none" stroke="#2b2b2b" stroke-width="3" marker-end="url(#head)"/>
+<path d="M 140 600 Q 150 639 140 666" fill="none" stroke="#2b2b2b" stroke-width="3" marker-end="url(#head)"/>
+<path d="M 380 600 Q 390 639 380 666" fill="none" stroke="#2b2b2b" stroke-width="3" marker-end="url(#head)"/>
+<path d="M 270 560 Q 272 566 254 560" fill="none" stroke="#2b2b2b" stroke-width="3" marker-end="url(#head)"/>
+<path d="M 140 770 Q 270 814 380 846" fill="none" stroke="#2b2b2b" stroke-width="3" marker-end="url(#head)"/>
+<path d="M 380 770 Q 430 814 460 846" fill="none" stroke="#2b2b2b" stroke-width="3" marker-end="url(#head)"/>
+<path d="M 620 600 Q 600 729 560 846" fill="none" stroke="#2b2b2b" stroke-width="3" marker-end="url(#head)"/>
+<path d="M 860 600 Q 760 729 640 846" fill="none" stroke="#2b2b2b" stroke-width="3" marker-end="url(#head)"/>
+</g>
+</g>
+</svg>

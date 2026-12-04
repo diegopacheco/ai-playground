@@ -1,0 +1,114 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+  background: #0d1220;
+  color: #f6efe2;
+  font-family: ui-rounded, "Avenir Next", "Trebuchet MS", system-ui, sans-serif;
+}
+
+.app,
+.scene {
+  position: fixed;
+  inset: 0;
+}
+
+.scene canvas {
+  display: block;
+}
+
+.panel {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  width: 268px;
+  padding: 16px;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 18px;
+  background: rgb(24 18 14 / 62%);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 35%);
+}
+
+.panel h1 {
+  margin: 0 0 10px;
+  font-size: 22px;
+  letter-spacing: 0.02em;
+}
+
+.group + .group {
+  margin-top: 12px;
+}
+
+.group h2 {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #d9c7a8;
+}
+
+.row {
+  display: flex;
+  gap: 6px;
+}
+
+.toggle {
+  flex: 1;
+  padding: 9px 4px;
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-radius: 11px;
+  background: rgb(255 255 255 / 8%);
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  text-transform: capitalize;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.15s;
+}
+
+.toggle:hover {
+  background: rgb(255 255 255 / 18%);
+}
+
+.toggle:focus-visible {
+  outline: 2px solid #ffd27a;
+  outline-offset: 2px;
+}
+
+.toggle[aria-pressed="true"] {
+  border-color: #ffb648;
+  background: #e8912a;
+  color: #24160a;
+  font-weight: 700;
+  transform: translateY(-1px);
+}
+
+@media (max-width: 640px) {
+  .panel {
+    top: auto;
+    bottom: 12px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    padding: 12px;
+  }
+
+  .panel h1 {
+    display: none;
+  }
+
+  .group + .group {
+    margin-top: 8px;
+  }
+}

@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/common.sh"
+
+require bun
+log "starting"
+
+port="$(service_port frontend)"
+if port_up "$port"; then
+  log "frontend already listening on $port"
+else
+  FRONTEND_PORT="$port" start_bg frontend "$ROOT" bun run dev
+  wait_port_up "$port" 60 || fail "frontend did not open port $port, see $LOGS/frontend.log"
+fi
+log "frontend up on $(service_url frontend)"
+
+"$SCRIPTS/status.sh"
+
+log "links"
+for name in $(service_names); do
+  printf "%-14s %s\n" "$name" "$(service_url "$name")"
+done
