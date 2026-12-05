@@ -114,6 +114,7 @@ tools/word_count
 ./scripts/build-all.sh
 ./scripts/start-all.sh
 ./scripts/cli.sh /mnt/mcp/tools/word_count --text "files are tools"
+./scripts/show-usage.sh
 ./scripts/stop-all.sh
 ```
 
@@ -136,6 +137,7 @@ All scripts live in `scripts/` and run from any directory of the repository.
 | `./scripts/build-all.sh` | Builds every part of the app |
 | `./scripts/build-backend.sh` | Builds the container image with mcpfs and the server |
 | `./scripts/cli.sh` | Runs a command inside the container, next to the mount |
+| `./scripts/show-usage.sh` | Walks through 9 steps that show resources, skills, tools, search and pipelines working on the live mount |
 | `./scripts/start-all.sh` | Starts the container and waits until `/mnt/mcp` is mounted |
 | `./scripts/status.sh` | Shows the mount as UP or DOWN |
 | `./scripts/test-all.sh` | Runs every test suite |
