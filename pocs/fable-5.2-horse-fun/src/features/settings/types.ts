@@ -13,6 +13,7 @@ export type Settings = {
   readonly time: TimeOfDay;
   readonly weather: Weather;
   readonly landscape: Landscape;
+  readonly xray: boolean;
 };
 
 export const INITIAL_SETTINGS: Settings = {
@@ -21,4 +22,5 @@ export const INITIAL_SETTINGS: Settings = {
   time: "day",
   weather: "sunny",
   landscape: "colorado",
+  xray: false,
 };

@@ -42,6 +42,7 @@ export function createScene(container: HTMLElement, initial: Settings): SceneHan
   scene.add(ground.mesh, props.group, weather.group, horse.group);
 
   let settings = initial;
+  horse.setXray(initial.xray);
   let gait: GaitParams = GAIT_PARAMS[initial.gait];
   let phase = 0;
   let distance = 0;
@@ -101,6 +102,7 @@ export function createScene(container: HTMLElement, initial: Settings): SceneHan
   return {
     setSettings: (next) => {
       settings = next;
+      horse.setXray(next.xray);
     },
     dispose: () => {
       cancelAnimationFrame(frame);

@@ -58,6 +58,12 @@ export function Controls({ settings, onChange }: ControlsProps) {
       <Choice title="Time" options={TIMES} value={settings.time} onPick={(time) => onChange({ ...settings, time })} />
       <Choice title="Weather" options={WEATHERS} value={settings.weather} onPick={(weather) => onChange({ ...settings, weather })} />
       <Choice title="Landscape" options={LANDSCAPES} value={settings.landscape} onPick={(landscape) => onChange({ ...settings, landscape })} />
+      <section className="group">
+        <h2>View</h2>
+        <div className="row">
+          <Toggle label="x-ray bones" active={settings.xray} onClick={() => onChange({ ...settings, xray: !settings.xray })} />
+        </div>
+      </section>
     </aside>
   );
 }

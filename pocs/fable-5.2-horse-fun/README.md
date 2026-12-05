@@ -30,6 +30,7 @@ The terrain feeds two consumers: the ground mesh that is drawn, and the pose sol
 * **Day and night** - sun or moon light, sky colour and stars.
 * **Sunny, rain and snow** - rain streaks lean with the speed of the horse, snow drifts and slowly covers the ground.
 * **Three landscapes** - Colorado with pines and snow capped mountains, Arizona with mesas and saguaros, Texas with prairie, oaks and bluebonnets.
+* **X-ray bones** - a toggle fades the body and draws all 38 bones and joints on top, so the skeleton and the IK can be watched while the horse moves.
 * **Orbit camera** - drag to look around the horse, scroll to zoom.
 
 ## Stack
@@ -53,6 +54,7 @@ There is no backend and no REST API. The one contract is the `Settings` value pa
 | `time` | `day`, `night` | Light, sky colour and stars |
 | `weather` | `sunny`, `rain`, `snow` | Particles, fog and snow cover |
 | `landscape` | `colorado`, `arizona`, `texas` | Terrain shape, colours and props |
+| `xray` | `true`, `false` | See-through body with the bones drawn on top |
 
 ## Key data structures and design decisions
 
@@ -62,7 +64,8 @@ There is no backend and no REST API. The one contract is the `Settings` value pa
 * **Legs are solved in two steps.** The cannon, pastern and hoof angles come from the gait. That fixes where the hock or knee must be, and the upper two bones are solved to reach it. Front legs bend backward at the elbow, hind legs forward at the stifle.
 * **A planted hoof never slides.** During stance the hoof target moves backward exactly as fast as the body moves forward. A test pins this.
 * **The horse stays at the origin and the world scrolls.** The ground mesh snaps to its grid and is only rebuilt when the horse crosses a grid cell, so the trail is endless without moving the camera.
-* **The horse is built from rigid capsules attached to the bones**, not a skinned mesh. It keeps the code small and has no model file to load.
+* **The horse is built from rigid tapered segments attached to the bones**, not a skinned mesh. Each bone carries a cone shaped shaft with a ball at each joint, thick at the shoulder and haunch and slim at the cannon. It keeps the code small and has no model file to load.
+* **The X-ray bones hang on the same bones as the body.** They need no update code of their own, they move because the skeleton moves.
 
 ## How to run
 
@@ -78,7 +81,7 @@ Tests:
 ./scripts/test-all.sh
 ```
 
-The 22 unit tests cover the skeleton (38 bones, parent order, leg chains), the IK solver (reach, bend side, out of reach), the gaits (no sliding, footfall pattern), the pose (planted hooves on flat and sloped ground, jump) and the terrain (gentle trail, distinct landscapes, snow cover).
+The 25 unit tests cover the skeleton (38 bones, parent order, leg chains), the IK solver (reach, bend side, out of reach), the gaits (no sliding, footfall pattern), the pose (planted hooves on flat and sloped ground, jump), the rig (one three.js bone per skeleton bone, X-ray on and off) and the terrain (gentle trail, distinct landscapes, snow cover).
 
 ## Printscreens
 
@@ -86,19 +89,19 @@ The 22 unit tests cover the skeleton (38 bones, parent order, leg chains), the I
 
 ![Run in Colorado](printscreens/01-colorado-run-day.png)
 
-The gallop. The hind legs push off together while the front legs reach forward, and the tail streams back with the speed. Pines and grey boulders scroll past, with snow on the far ridge.
+The gallop, with the tail streaming back with the speed. Pines and grey boulders scroll past, with snow on the far ridge.
 
 ### Walk, Arizona
 
 ![Walk in Arizona](printscreens/02-arizona-walk.png)
 
-The four beat walk on red sand. Three hooves are planted and one is swinging forward. Mesas with banded cliffs and saguaros fill the background.
+The four beat walk on red sand. Mesas with banded cliffs and saguaros fill the background.
 
 ### Jump, Texas
 
 ![Jump in Texas](printscreens/03-texas-jump.png)
 
-Run and jump are both on. The horse is in the air with the front legs tucked and the hind legs trailing, and its shadow is on the prairie below. The blue cones are bluebonnets.
+Run and jump are both on. The horse is in the air and its shadow is on the prairie below. The blue cones are bluebonnets.
 
 ### Night
 
@@ -116,7 +119,13 @@ Rain greys the sky, pulls the fog in and draws streaks that lean backward becaus
 
 ![Snow in Colorado](printscreens/06-colorado-snow.png)
 
-Snow falls slowly and the ground turns white over a few seconds. The horse is mid walk.
+Snow falls slowly and the ground turns white over a few seconds.
+
+### X-ray bones
+
+![X-ray bones](printscreens/07-xray-bones.png)
+
+The X-ray toggle is on during a gallop. The body is see-through, the white shafts are the 38 bones and the blue dots are their joints. The leg chains show the IK result: shoulder, elbow, knee, fetlock and hoof.
 
 ## Scripts
 

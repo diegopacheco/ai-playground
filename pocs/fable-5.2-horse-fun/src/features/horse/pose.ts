@@ -2,7 +2,7 @@ import { BONES, LEGS, boneLength, legBone, type BoneName, type LegName } from ".
 import { footStep, type GaitParams } from "./gait";
 import { direction, solveTwoBone, type Point } from "./ik";
 
-export const ROOT_X = -0.5;
+export const ROOT_X = -0.62;
 export const STAND_HEIGHT = 1.3;
 export const JUMP_HEIGHT = 1.15;
 
@@ -136,7 +136,7 @@ type LegShape = {
 function legShape(input: PoseInput, leg: LegName, joint: Point, air: number): LegShape {
   const step = footStep(input.gait, leg, input.phase);
   const front = isFront(leg);
-  const neutral = front ? SHOULDER_X : HIP_X;
+  const neutral = front ? SHOULDER_X - 0.12 : HIP_X - 0.06;
   const x = neutral + step.forward;
   const ground: Point = { x, y: input.groundAt(x) + step.lift };
   const tuck: Point = front

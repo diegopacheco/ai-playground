@@ -43,7 +43,7 @@ type LegSpec = {
   readonly lengths: readonly [number, number, number, number, number];
 };
 
-const FRONT_LENGTHS = [0.32, 0.44, 0.26, 0.1, 0.07] as const;
+const FRONT_LENGTHS = [0.32, 0.48, 0.26, 0.1, 0.07] as const;
 const HIND_LENGTHS = [0.4, 0.52, 0.34, 0.1, 0.07] as const;
 const SCAPULA_TIP: Vec3 = [0.08, -0.28, 0];
 
@@ -70,10 +70,10 @@ function legChain(spec: LegSpec): BoneDef[] {
 const CORE_BONES: readonly BoneDef[] = [
   { name: "root", parent: null, offset: [0, 0, 0], tip: [0, 0, 0] },
   { name: "pelvis", parent: "root", offset: [0, 0, 0], tip: [-0.16, -0.04, 0] },
-  { name: "spine1", parent: "root", offset: [0, 0, 0], tip: [0.3, 0, 0] },
-  { name: "spine2", parent: "spine1", offset: [0.3, 0, 0], tip: [0.3, 0, 0] },
-  { name: "chest", parent: "spine2", offset: [0.3, 0, 0], tip: [0.3, 0, 0] },
-  { name: "neck1", parent: "chest", offset: [0.3, 0.1, 0], tip: [0.2, 0.22, 0] },
+  { name: "spine1", parent: "root", offset: [0, 0, 0], tip: [0.38, 0, 0] },
+  { name: "spine2", parent: "spine1", offset: [0.38, 0, 0], tip: [0.38, 0, 0] },
+  { name: "chest", parent: "spine2", offset: [0.38, 0, 0], tip: [0.38, 0, 0] },
+  { name: "neck1", parent: "chest", offset: [0.38, 0.1, 0], tip: [0.2, 0.22, 0] },
   { name: "neck2", parent: "neck1", offset: [0.2, 0.22, 0], tip: [0.18, 0.22, 0] },
   { name: "neck3", parent: "neck2", offset: [0.18, 0.22, 0], tip: [0.14, 0.2, 0] },
   { name: "head", parent: "neck3", offset: [0.14, 0.2, 0], tip: [0.38, -0.3, 0] },
@@ -84,8 +84,8 @@ const CORE_BONES: readonly BoneDef[] = [
   { name: "tail2", parent: "tail1", offset: [-0.14, -0.12, 0], tip: [-0.1, -0.18, 0] },
   { name: "tail3", parent: "tail2", offset: [-0.1, -0.18, 0], tip: [-0.06, -0.22, 0] },
   { name: "tail4", parent: "tail3", offset: [-0.06, -0.22, 0], tip: [-0.03, -0.24, 0] },
-  { name: "scapulaLeft", parent: "chest", offset: [0.3, 0.05, 0.19], tip: SCAPULA_TIP },
-  { name: "scapulaRight", parent: "chest", offset: [0.3, 0.05, -0.19], tip: SCAPULA_TIP },
+  { name: "scapulaLeft", parent: "chest", offset: [0.38, 0.05, 0.19], tip: SCAPULA_TIP },
+  { name: "scapulaRight", parent: "chest", offset: [0.38, 0.05, -0.19], tip: SCAPULA_TIP },
 ];
 
 export const BONES: readonly BoneDef[] = [...CORE_BONES, ...LEG_SPECS.flatMap(legChain)];
