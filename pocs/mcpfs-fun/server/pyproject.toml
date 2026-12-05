@@ -1,0 +1,16 @@
+[project]
+name = "notes-mcp"
+version = "0.1.0"
+description = "A stdio MCP server with notes, a skill and tools, mounted as files by openai/mcpfs"
+requires-python = ">=3.15"
+dependencies = []
+
+[dependency-groups]
+dev = ["ty"]
+
+[project.scripts]
+notes-mcp = "notes_mcp.main:main"
+
+[build-system]
+requires = ["uv_build>=0.10,<0.11"]
+build-backend = "uv_build"

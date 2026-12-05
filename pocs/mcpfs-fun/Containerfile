@@ -1,0 +1,13 @@
+FROM docker.io/library/rust:latest AS build
+ARG MCPFS_COMMIT=48b359f59fb58b7d679594d42dadaa205fd2e62c
+RUN apt-get update && apt-get install -y --no-install-recommends pkg-config libssl-dev libfuse3-dev git && rm -rf /var/lib/apt/lists/*
+RUN git clone https://github.com/openai/mcpfs /src && cd /src && git checkout "$MCPFS_COMMIT" && cargo build --locked --release -p mcpfs-fusefs --bin mcpfs-fusefs
+
+FROM docker.io/library/python:3.15-slim-trixie
+RUN apt-get update && apt-get install -y --no-install-recommends fuse3 libssl3t64 attr && rm -rf /var/lib/apt/lists/*
+COPY --from=build /src/target/release/mcpfs-fusefs /usr/local/bin/mcpfs-fusefs
+COPY server/src /app/src
+COPY container /app/container
+ENV PYTHONPATH=/app/src
+RUN mkdir -p /mnt/mcp && chmod +x /app/container/*.sh
+CMD ["/app/container/mount.sh"]

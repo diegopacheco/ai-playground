@@ -1,0 +1,3 @@
+.run/
+server/.venv/
+__pycache__/

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000">
+<defs>
+<filter id="w"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter>
+<marker id="a" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L10,6 L0,12" fill="none" stroke="#333" stroke-width="2"/></marker>
+<style>text{font-family:Caveat,'Bradley Hand','Comic Sans MS',cursive;fill:#222}.t{font-size:34px;font-weight:700}.s{font-size:24px}.l{font-size:22px;fill:#444}</style>
+</defs>
+<rect width="1000" height="1000" fill="#fffdf7"/>
+<text x="500" y="70" text-anchor="middle" style="font-size:46px;font-weight:700">mcpfs-fun</text>
+<g filter="url(#w)">
+<rect x="60" y="110" width="880" height="840" rx="24" fill="none" stroke="#8a8a8a" stroke-width="3" stroke-dasharray="14 10"/>
+<rect x="250" y="160" width="500" height="120" rx="18" fill="#d8ecff" stroke="#333" stroke-width="3"/>
+<rect x="250" y="360" width="500" height="120" rx="18" fill="#e6f7d9" stroke="#333" stroke-width="3"/>
+<rect x="250" y="560" width="500" height="120" rx="18" fill="#ffe4cc" stroke="#333" stroke-width="3"/>
+<rect x="250" y="760" width="500" height="140" rx="18" fill="#f3dcff" stroke="#333" stroke-width="3"/>
+<path d="M500,282 Q520,320 500,356" fill="none" stroke="#333" stroke-width="3" marker-end="url(#a)"/>
+<path d="M500,482 Q520,520 500,556" fill="none" stroke="#333" stroke-width="3" marker-end="url(#a)"/>
+<path d="M480,682 Q460,720 480,756" fill="none" stroke="#333" stroke-width="3" marker-end="url(#a)"/>
+<path d="M540,756 Q560,720 540,684" fill="none" stroke="#333" stroke-width="3" marker-end="url(#a)"/>
+</g>
+<text x="90" y="145" class="l">podman container (Linux, /dev/fuse)</text>
+<text x="500" y="212" text-anchor="middle" class="t">Your shell</text>
+<text x="500" y="250" text-anchor="middle" class="s">ls, cat, search, tools/add --a 2 --b 40</text>
+<text x="500" y="412" text-anchor="middle" class="t">Linux FUSE mount</text>
+<text x="500" y="450" text-anchor="middle" class="s">/mnt/mcp (read-only, tool ioctls)</text>
+<text x="500" y="612" text-anchor="middle" class="t">mcpfs-fusefs (Rust)</text>
+<text x="500" y="650" text-anchor="middle" class="s">openai/mcpfs, built from source</text>
+<text x="500" y="812" text-anchor="middle" class="t">notes-mcp (Python 3.15)</text>
+<text x="500" y="850" text-anchor="middle" class="s">2 notes, 1 skill, 3 tools</text>
+<text x="500" y="880" text-anchor="middle" class="s">no libraries</text>
+<text x="575" y="725" class="l">JSON-RPC over stdio</text>
+<text x="525" y="325" class="l">syscalls</text>
+<text x="525" y="525" class="l">FUSE requests</text>
+</svg>
