@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1400" viewBox="0 0 1400 1400">
+<defs>
+<filter id="wob"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter>
+<marker id="ah" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0 0 L12 6 L0 12 z" fill="#2d3436"/></marker>
+<style>@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600&amp;display=swap');
+.t{font-family:Caveat,'Comic Sans MS',cursive;font-size:30px;text-anchor:middle;fill:#2d3436;font-weight:600}
+.s{font-family:Caveat,'Comic Sans MS',cursive;font-size:22px;text-anchor:middle;fill:#555}
+.l{font-family:Caveat,'Comic Sans MS',cursive;font-size:22px;fill:#555}
+.h{font-family:Caveat,'Comic Sans MS',cursive;font-size:44px;text-anchor:middle;fill:#2d3436;font-weight:600}</style>
+</defs>
+<rect width="1400" height="1400" fill="#ffffff"/>
+<text x="700" y="80" class="h">Spring AI Agent 0.8.0 on claude -p</text>
+<g filter="url(#wob)"><rect x="500" y="130" width="400" height="90" rx="14" fill="#dfe6fd" stroke="#2d3436" stroke-width="2.5"/></g>
+<text x="700" y="169" class="t">Browser</text><text x="700" y="199" class="s">static index.html, 3 tabs</text>
+<g filter="url(#wob)"><path d="M700 220 Q712 255 700 290" fill="none" stroke="#2d3436" stroke-width="2.5" marker-end="url(#ah)"/></g><text x="726" y="255" class="l">POST /api/*</text>
+<g filter="url(#wob)"><rect x="450" y="290" width="500" height="90" rx="14" fill="#fde2e4" stroke="#2d3436" stroke-width="2.5"/></g>
+<text x="700" y="329" class="t">AgentController</text><text x="700" y="359" class="s">Spring MVC on virtual threads</text>
+<g filter="url(#wob)"><path d="M560 380 Q417 440 250 500" fill="none" stroke="#2d3436" stroke-width="2.5" marker-end="url(#ah)"/></g><g filter="url(#wob)"><path d="M700 380 Q712 440 700 500" fill="none" stroke="#2d3436" stroke-width="2.5" marker-end="url(#ah)"/></g><g filter="url(#wob)"><path d="M840 380 Q1007 440 1150 500" fill="none" stroke="#2d3436" stroke-width="2.5" marker-end="url(#ah)"/></g>
+<g filter="url(#wob)"><rect x="60" y="500" width="380" height="110" rx="14" fill="#e2f0cb" stroke="#2d3436" stroke-width="2.5"/></g>
+<text x="250" y="549" class="t">ChatClientAgent</text><text x="250" y="579" class="s">String to String</text>
+<g filter="url(#wob)"><rect x="510" y="500" width="380" height="110" rx="14" fill="#e2f0cb" stroke="#2d3436" stroke-width="2.5"/></g>
+<text x="700" y="549" class="t">GraphAgent</text><text x="700" y="579" class="s">rebooking</text>
+<g filter="url(#wob)"><rect x="960" y="500" width="380" height="110" rx="14" fill="#e2f0cb" stroke="#2d3436" stroke-width="2.5"/></g>
+<text x="1150" y="549" class="t">ModelGraphAgent</text><text x="1150" y="579" class="s">haiku approval</text>
+<g filter="url(#wob)"><rect x="510" y="680" width="180" height="100" rx="14" fill="#fff1c1" stroke="#2d3436" stroke-width="2.5"/></g>
+<text x="600" y="724" class="t">triage</text><text x="600" y="754" class="s">subAgent</text>
+<g filter="url(#wob)"><rect x="710" y="680" width="180" height="100" rx="14" fill="#fff1c1" stroke="#2d3436" stroke-width="2.5"/></g>
+<text x="800" y="724" class="t">parallel</text><text x="800" y="754" class="s">3 searches</text>
+<g filter="url(#wob)"><path d="M600 610 Q612 645 600 680" fill="none" stroke="#2d3436" stroke-width="2.5" marker-end="url(#ah)"/></g><g filter="url(#wob)"><path d="M800 610 Q812 645 800 680" fill="none" stroke="#2d3436" stroke-width="2.5" marker-end="url(#ah)"/></g>
+<g filter="url(#wob)"><path d="M690 730 Q712 730 710 730" fill="none" stroke="#2d3436" stroke-width="2.5" marker-end="url(#ah)"/></g>
+<g filter="url(#wob)"><rect x="630" y="830" width="240" height="90" rx="14" fill="#f1e3f3" stroke="#2d3436" stroke-width="2.5"/></g>
+<text x="750" y="869" class="t">TravelCatalog</text><text x="750" y="899" class="s">flights, partners, rail</text>
+<g filter="url(#wob)"><path d="M790 780 Q787 805 760 830" fill="none" stroke="#2d3436" stroke-width="2.5" marker-end="url(#ah)"/></g>
+<g filter="url(#wob)"><rect x="960" y="680" width="180" height="100" rx="14" fill="#fff1c1" stroke="#2d3436" stroke-width="2.5"/></g>
+<text x="1050" y="724" class="t">draft</text><text x="1050" y="754" class="s">callModel</text>
+<g filter="url(#wob)"><rect x="1160" y="680" width="180" height="100" rx="14" fill="#fff1c1" stroke="#2d3436" stroke-width="2.5"/></g>
+<text x="1250" y="724" class="t">approve</text><text x="1250" y="754" class="s">interrupt</text>
+<g filter="url(#wob)"><path d="M1140 730 Q1162 730 1160 730" fill="none" stroke="#2d3436" stroke-width="2.5" marker-end="url(#ah)"/></g>
+<g filter="url(#wob)"><rect x="1110" y="850" width="260" height="90" rx="14" fill="#f1e3f3" stroke="#2d3436" stroke-width="2.5"/></g>
+<text x="1240" y="889" class="t">CheckpointStore</text><text x="1240" y="919" class="s">in memory, resume run</text>
+<g filter="url(#wob)"><path d="M1250 780 Q1257 815 1240 850" fill="none" stroke="#2d3436" stroke-width="2.5" marker-end="url(#ah)"/></g>
+<g filter="url(#wob)"><rect x="300" y="1010" width="500" height="100" rx="14" fill="#cdeffd" stroke="#2d3436" stroke-width="2.5"/></g>
+<text x="550" y="1054" class="t">ClaudeCliChatModel</text><text x="550" y="1084" class="s">Spring AI ChatModel, call and stream</text>
+<g filter="url(#wob)"><path d="M250 610 Q347 810 420 1010" fill="none" stroke="#2d3436" stroke-width="2.5" marker-end="url(#ah)"/></g><g filter="url(#wob)"><path d="M600 780 Q572 895 520 1010" fill="none" stroke="#2d3436" stroke-width="2.5" marker-end="url(#ah)"/></g><g filter="url(#wob)"><path d="M990 780 Q907 910 800 1040" fill="none" stroke="#2d3436" stroke-width="2.5" marker-end="url(#ah)"/></g>
+<g filter="url(#wob)"><rect x="300" y="1170" width="500" height="90" rx="14" fill="#cdeffd" stroke="#2d3436" stroke-width="2.5"/></g>
+<text x="550" y="1209" class="t">ProcessCliRunner</text><text x="550" y="1239" class="s">stdin prompt, stdout answer, timeout</text>
+<g filter="url(#wob)"><path d="M550 1110 Q562 1140 550 1170" fill="none" stroke="#2d3436" stroke-width="2.5" marker-end="url(#ah)"/></g>
+<g filter="url(#wob)"><rect x="940" y="1170" width="420" height="90" rx="14" fill="#ffd6a5" stroke="#2d3436" stroke-width="2.5"/></g>
+<text x="1150" y="1209" class="t">claude -p --model haiku</text><text x="1150" y="1239" class="s">no tools, no MCP, empty dir</text>
+<g filter="url(#wob)"><path d="M800 1225 Q870 1255 938 1225" fill="none" stroke="#2d3436" stroke-width="2.5" marker-end="url(#ah)"/></g><text x="812" y="1198" class="l">child process</text>
+</svg>

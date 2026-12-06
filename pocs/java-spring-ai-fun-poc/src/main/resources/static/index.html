@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spring AI Agent on claude -p</title>
+<style>
+  :root { --ink: #1f2933; --muted: #616e7c; --line: #e4e7eb; --accent: #6db33f; --bg: #f8faf7; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+  header { padding: 24px 32px 0; }
+  h1 { margin: 0; font-size: 22px; }
+  header p { margin: 6px 0 0; color: var(--muted); }
+  nav { display: flex; gap: 8px; padding: 18px 32px 0; border-bottom: 1px solid var(--line); }
+  nav button { border: 1px solid var(--line); border-bottom: none; background: #fff; padding: 10px 18px; border-radius: 8px 8px 0 0; cursor: pointer; font-size: 14px; color: var(--muted); }
+  nav button.active { color: var(--ink); border-top: 3px solid var(--accent); font-weight: 600; }
+  main { padding: 24px 32px; max-width: 900px; }
+  section { display: none; }
+  section.active { display: block; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 18px; margin-bottom: 16px; }
+  .hint { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+  textarea, input { width: 100%; font: inherit; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
+  textarea { min-height: 70px; resize: vertical; }
+  .row { display: flex; gap: 8px; margin-top: 10px; }
+  .row button { background: var(--accent); color: #fff; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+  .row button.secondary { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+  .out { white-space: pre-wrap; line-height: 1.5; }
+  .best { border-left: 4px solid var(--accent); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  td, th { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); }
+  .error { color: #c62828; }
+  .muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Spring AI Agent on claude -p</h1>
+  <p>Spring AI Agent 0.8.0 agents with a ChatModel that runs the Claude Code CLI.</p>
+</header>
+<nav>
+  <button class="active" data-tab="chat">Chat</button>
+  <button data-tab="rebook">Rebook</button>
+  <button data-tab="haiku">Haiku approval</button>
+</nav>
+<main>
+  <section id="chat" class="active">
+    <div class="card">
+      <p class="hint">ChatClientAgent&lt;String, String&gt; over a ChatClient.</p>
+      <textarea id="chatIn">Why do virtual threads help a Java service that calls slow CLIs? One sentence.</textarea>
+      <div class="row"><button id="chatGo">Ask</button></div>
+    </div>
+    <div class="card out" id="chatOut"><span class="muted">The answer shows here.</span></div>
+  </section>
+  <section id="rebook">
+    <div class="card">
+      <p class="hint">GraphAgent: a triage ChatClientAgent with structured output, then flights, partners and rail searched in parallel.</p>
+      <textarea id="rebookIn">AF1234 to Montreal is cancelled, I must land before midnight</textarea>
+      <div class="row"><button id="rebookGo">Rebook</button></div>
+    </div>
+    <div id="rebookOut"></div>
+  </section>
+  <section id="haiku">
+    <div class="card">
+      <p class="hint">ModelGraphAgent: the model drafts, an interrupt node waits for you, a checkpoint resumes the run.</p>
+      <input id="haikuIn" value="virtual threads">
+      <div class="row"><button id="haikuGo">Draft</button></div>
+    </div>
+    <div id="haikuOut"></div>
+  </section>
+</main>
+<script>
+  const $ = id => document.getElementById(id);
+  document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('nav button, section').forEach(e => e.classList.remove('active'));
+    b.classList.add('active');
+    $(b.dataset.tab).classList.add('active');
+  });
+  async function post(path, body) {
+    const res = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.detail || res.statusText);
+    return json;
+  }
+  function busy(el, text) { el.innerHTML = '<div class="card muted">' + text + '</div>'; }
+  function fail(el, e) { el.innerHTML = '<div class="card error">' + e.message + '</div>'; }
+  const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  $('chatGo').onclick = async () => {
+    const out = $('chatOut');
+    out.textContent = 'claude -p is thinking...';
+    try { out.textContent = (await post('/api/chat', { message: $('chatIn').value })).answer; }
+    catch (e) { out.innerHTML = '<span class="error">' + esc(e.message) + '</span>'; }
+  };
+  const row = o => '<tr><td>' + o.mode + '</td><td>' + esc(o.carrier) + '</td><td>' + esc(o.route) + '</td><td>' + o.arrival + '</td></tr>';
+  $('rebookGo').onclick = async () => {
+    const out = $('rebookOut');
+    busy(out, 'Triage by claude -p, then 3 searches in parallel...');
+    try {
+      const r = await post('/api/rebook', { message: $('rebookIn').value });
+      out.innerHTML =
+        '<div class="card"><b>Triage</b><p class="out">Flight ' + esc(r.disruption.flight) + ' to ' + esc(r.disruption.destination) + ', arrive by ' + r.disruption.arriveBy + '</p></div>' +
+        '<div class="card best"><b>Best option</b><p class="out">' + esc(r.best.carrier) + ', ' + esc(r.best.route) + ', lands ' + r.best.arrival + ' (' + r.best.mode + ')</p></div>' +
+        '<div class="card"><b>Alternatives</b><table><tr><th>Mode</th><th>Carrier</th><th>Route</th><th>Arrival</th></tr>' + r.alternatives.map(row).join('') + '</table></div>';
+    } catch (e) { fail(out, e); }
+  };
+  $('haikuGo').onclick = async () => {
+    const out = $('haikuOut');
+    busy(out, 'claude -p is drafting...');
+    try {
+      const d = await post('/api/haiku', { topic: $('haikuIn').value });
+      out.innerHTML = '<div class="card"><b>Waiting for your approval</b><p class="muted">run ' + d.runId + '</p><p class="out">' + esc(d.haiku) + '</p>' +
+        '<input id="comment" placeholder="Comment"><div class="row"><button id="yes">Approve</button><button id="no" class="secondary">Reject</button></div></div>';
+      const review = async approved => {
+        try {
+          const r = await post('/api/haiku/' + d.sessionId + '/' + d.runId + '/review', { approved, comment: $('comment').value });
+          out.insertAdjacentHTML('beforeend', '<div class="card best"><b>Run resumed and finished</b><p class="out">' + (r.approved ? 'Approved' : 'Rejected') + (r.comment ? ': ' + esc(r.comment) : '') + '</p></div>');
+        } catch (e) { out.insertAdjacentHTML('beforeend', '<div class="card error">' + esc(e.message) + '</div>'); }
+      };
+      $('yes').onclick = () => review(true);
+      $('no').onclick = () => review(false);
+    } catch (e) { fail(out, e); }
+  };
+</script>
+</body>
+</html>
