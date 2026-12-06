@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 92" role="img" aria-label="PNG artwork is embedded into an offline HTML viewer">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 92" role="img" aria-label="Geometry and PNG textures feed the 3D viewer">
 <defs><filter id="w"><feTurbulence baseFrequency=".035" numOctaves="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2"/></filter></defs>
 <g filter="url(#w)" stroke="#424650" stroke-width="2"><rect x="12" y="15" width="200" height="60" rx="8" fill="#ffe0ac"/><path d="M216 45 Q313 43 410 45 l-10 -6 m10 6 -10 6" fill="none"/><rect x="418" y="15" width="210" height="60" rx="8" fill="#bfe2eb"/></g>
-<g fill="#202936" font-family="Caveat,cursive" font-size="23" text-anchor="middle"><text x="112" y="53">Night Block PNG</text><text x="523" y="53">Offline HTML viewer</text></g>
+<g fill="#202936" font-family="Caveat,cursive" font-size="23" text-anchor="middle"><text x="112" y="53">Mesh + artwork</text><text x="523" y="53">WebGL viewer</text></g>
 </svg>

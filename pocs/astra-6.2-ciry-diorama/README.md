@@ -8,23 +8,28 @@ The screenshot shows the whole block in a 1200 × 800 browser viewport. [Open th
 
 ## How it works
 
-The artwork is a fixed-view render. Both levels share one perspective and lighting composition.
-The build embeds the original PNG into a single HTML file.
-The browser scales the scene to fit the available space while preserving its proportions.
+The opening view displays the original PNG. Drag to orbit the textured 3D block. Shift-drag pans, and the scroll wheel zooms. On touch screens, drag with one finger or pinch with two. Select **Original view** to return to the photograph.
+
+With the canvas focused, arrow keys orbit, Shift and arrows pan, plus and minus zoom, and Home resets the view.
+
+![A rotated view of the street, platform, and train](printscreens/orbit.png)
+
+The rotated view exposes the thickness of the block. Details such as windows, signs, and clothing are baked into the surface textures. Hidden façades, roofs, and station surfaces are approximations reconstructed from the single reference.
 
 ## Architecture
 
-![The build embeds the PNG artwork into the offline HTML viewer](architecture.svg)
+![The geometry and artwork feed the offline browser viewer](architecture.svg)
 
 ## Stack
 
-- PNG preserves the fine detail in the masonry, tracks, and reflected light.
-- HTML and CSS display the artwork offline.
-- Bash assembles the viewer. Python's standard library checks the embedded image.
+- WebGL draws the triangle meshes with depth testing.
+- JavaScript handles the camera, pointer input, and keyboard controls.
+- HTML and CSS present the offline viewer and its camera controls.
+- Bash embeds the artwork and scene code. Python checks the embedded PNG.
 
 ## Contracts and design
 
-The build reads `night-block.png` and produces `index.html`. The viewer contains one image with an accessible description. A single raster keeps both levels aligned at every viewport size.
+`scene/model.js` builds triangles with position, texture coordinates, and material data. `scene/camera.js` uploads the mesh and artwork to WebGL. The build packs both into `index.html`, which opens directly from disk.
 
 ## Run
 
