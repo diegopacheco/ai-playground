@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Postmortem Agents</title>
+<style>
+:root{--ink:#1d2433;--muted:#5d6779;--line:#e3e6ec;--bg:#f7f6f2;--card:#fff;--accent:#d9480f;--ok:#2b8a3e;--run:#1971c2;--bad:#c92a2a}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.55 ui-sans-serif,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:28px 40px 18px;border-bottom:1px solid var(--line);background:#fff}
+h1{margin:0;font-size:26px;letter-spacing:-.02em}
+h1 span{color:var(--accent)}
+header p{margin:6px 0 0;color:var(--muted);max-width:820px}
+nav{display:flex;gap:6px;padding:0 40px;background:#fff;border-bottom:1px solid var(--line)}
+nav button{border:0;background:none;padding:12px 14px;font:inherit;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent}
+nav button.active{color:var(--ink);border-color:var(--accent);font-weight:600}
+main{padding:24px 40px 60px;max-width:1280px}
+.tab{display:none}.tab.active{display:block}
+.flow{display:grid;grid-template-columns:1fr 60px 1fr 60px 1fr;align-items:center;gap:0;margin:8px 0 24px}
+.box{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:14px 16px}
+.box h3{margin:0 0 4px;font-size:15px}
+.box small{color:var(--muted)}
+.stack{display:flex;flex-direction:column;gap:10px}
+.arrow{height:2px;background:var(--muted);position:relative;margin:0 8px}
+.arrow:after{content:"";position:absolute;right:-1px;top:-5px;border:6px solid transparent;border-left:8px solid var(--muted)}
+.tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:99px;background:#fff4e6;color:var(--accent);border:1px solid #ffd8a8;margin-left:6px;font-weight:600}
+ol.steps{padding-left:20px;max-width:900px}ol.steps li{margin:6px 0}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:22px}
+textarea{width:100%;min-height:360px;border:1px solid var(--line);border-radius:10px;padding:12px;font:13px/1.5 ui-monospace,Menlo,monospace;background:#fff;resize:vertical}
+.actions{display:flex;gap:10px;margin-top:10px;align-items:center}
+.btn{border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:8px;padding:9px 16px;font:inherit;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+#msg{color:var(--bad);font-size:13px}
+.agents{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.agent{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px}
+.agent .state{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.pending .state,.skipped .state{color:var(--muted)}.running{border-color:var(--run)}.running .state{color:var(--run)}
+.done{border-color:#b2f2bb}.done .state{color:var(--ok)}.failed{border-color:#ffc9c9}.failed .state{color:var(--bad)}
+.agent details{margin-top:6px;font-size:12px}.agent pre{white-space:pre-wrap;max-height:220px;overflow:auto;background:#f8f9fa;padding:8px;border-radius:6px}
+.doc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 24px;min-height:200px}
+.doc table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0}.doc th,.doc td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+.doc th{background:#f8f9fa}.doc h1{font-size:22px}.doc h2{font-size:17px;margin-top:20px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.empty{color:var(--muted)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--run);margin-right:6px;animation:p 1s infinite}
+@keyframes p{50%{opacity:.25}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Postmortem <span>Agents</span></h1>
+  <p>Paste raw incident notes, chat logs and alerts. Four Claude agents turn them into a blameless postmortem. Every agent runs through the local <code>claude -p</code> CLI on your Claude subscription, so no API key is used.</p>
+</header>
+<nav>
+  <button class="active" data-tab="write">Write postmortem</button>
+  <button data-tab="how">How it works</button>
+</nav>
+<main>
+<section id="write" class="tab active">
+  <div class="grid">
+    <div>
+      <textarea id="incident" placeholder="Paste incident notes, Slack messages, alerts and log lines here"></textarea>
+      <div class="actions">
+        <button class="btn" id="go">Run agents</button>
+        <button class="btn ghost" id="sample">Load sample incident</button>
+        <span id="msg"></span>
+      </div>
+    </div>
+    <div>
+      <div class="agents" id="agents"></div>
+      <div class="doc" id="doc"><p class="empty">The finished postmortem shows up here.</p></div>
+    </div>
+  </div>
+</section>
+<section id="how" class="tab">
+  <div class="flow">
+    <div class="box"><h3>Incident notes</h3><small>Raw text you paste: timestamps, alerts, chat, logs.</small></div>
+    <div class="arrow"></div>
+    <div class="stack" id="analysts"></div>
+    <div class="arrow"></div>
+    <div class="box" id="editorBox"></div>
+  </div>
+  <ol class="steps">
+    <li>The browser sends the notes to <code>POST /api/runs</code>. The server checks the size and answers at once with a run id.</li>
+    <li>A background thread starts the three analyst agents in parallel. Each one gets the same notes and its own system prompt.</li>
+    <li>Each agent is a <code>ClaudeCodeAgent</code> from the agents-sdk. It runs <code>claude -p --model ...</code> in an empty temp folder with tools, MCP servers and user settings turned off, so it acts as a plain model.</li>
+    <li><code>ANTHROPIC_API_KEY</code> is removed from the child process, so the CLI falls back to your logged in Claude subscription.</li>
+    <li>When the three reports are in, the editor agent reads the notes plus all reports and writes one postmortem. When notes and reports disagree, the notes win.</li>
+    <li>If any analyst fails, the editor is skipped and the run is marked failed, so you never get a postmortem built on a missing report.</li>
+    <li>The page polls <code>GET /api/runs/{id}</code> every second and shows each agent's state, time and raw output.</li>
+  </ol>
+</section>
+</main>
+<script>
+const SAMPLE = `Checkout outage, Tuesday
+14:02 deploy of cart-service v2.31 starts (change: redis pool size 50 -> 5, meant for staging config)
+14:09 PagerDuty: checkout p99 latency > 4s
+14:11 #inc-checkout opened by Ana (on call)
+14:14 Ana: errors "redis pool exhausted" in cart-service logs, 38% of checkout requests return 503
+14:20 Bruno: dashboards show redis CPU normal, connections capped at 5 per pod
+14:26 decision to roll back cart-service to v2.30
+14:33 rollback finished, error rate drops to 2%
+14:41 error rate back to baseline 0.1%, latency normal
+14:50 incident closed
+Notes: staging and prod share one values.yaml with an env override block, the override for prod was missing in the PR.
+No alert on redis pool saturation. Canary step was skipped because the deploy pipeline treats config-only changes as low risk.
+Estimated impact: 31 minutes, about 4200 failed checkouts.`;
+const $ = s => document.querySelector(s);
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let agents = [];
+
+function inline(s){return esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>")}
+function markdown(md){
+  const lines = md.split("\n"); let html = ""; let i = 0;
+  while(i < lines.length){
+    const l = lines[i];
+    if(/^\s*\|/.test(l)){
+      const rows = []; while(i < lines.length && /^\s*\|/.test(lines[i])) rows.push(lines[i++]);
+      const cells = r => r.trim().replace(/^\||\|$/g,"").split("|").map(c => c.trim());
+      const body = rows.filter((r,k) => k !== 1 || !/^[\s|:-]+$/.test(r));
+      html += "<table>" + body.map((r,k) => "<tr>" + cells(r).map(c => k ? "<td>"+inline(c)+"</td>" : "<th>"+inline(c)+"</th>").join("") + "</tr>").join("") + "</table>";
+      continue;
+    }
+    const h = l.match(/^(#{1,4})\s+(.*)/);
+    if(h){ html += "<h"+h[1].length+">"+inline(h[2])+"</h"+h[1].length+">"; i++; continue; }
+    if(/^\s*([-*]|\d+\.)\s+/.test(l)){
+      const ordered = /^\s*\d+\./.test(l); const items = [];
+      while(i < lines.length && /^\s*([-*]|\d+\.)\s+/.test(lines[i])) items.push(lines[i++].replace(/^\s*([-*]|\d+\.)\s+/,""));
+      const t = ordered ? "ol" : "ul"; html += "<"+t+">" + items.map(x => "<li>"+inline(x)+"</li>").join("") + "</"+t+">"; continue;
+    }
+    if(l.trim()) html += "<p>"+inline(l)+"</p>";
+    i++;
+  }
+  return html;
+}
+
+function renderAgents(steps){
+  $("#agents").innerHTML = agents.map(a => {
+    const s = steps ? steps.find(x => x.role === a.role) : null;
+    const state = s ? s.state : "pending";
+    const time = s && s.seconds ? " · " + s.seconds + "s" : "";
+    const dot = state === "running" ? '<span class="dot"></span>' : "";
+    const out = s && s.output ? '<details><summary>raw output</summary><pre>'+esc(s.output)+'</pre></details>' : "";
+    return '<div class="agent '+state+'"><b>'+a.title+'</b><div class="state">'+dot+state+time+'</div><small>'+a.model+'</small>'+out+'</div>';
+  }).join("");
+}
+
+function renderHow(){
+  const card = a => '<div class="box"><h3>'+a.title+'<span class="tag">'+a.model+'</span></h3><small>'+a.purpose+'</small></div>';
+  $("#analysts").innerHTML = agents.filter(a => a.role !== "editor").map(card).join("");
+  $("#editorBox").outerHTML = card(agents.find(a => a.role === "editor"));
+}
+
+async function poll(id){
+  const r = await fetch("/api/runs/" + id); const run = await r.json();
+  renderAgents(run.steps);
+  if(run.postmortem) $("#doc").innerHTML = markdown(run.postmortem);
+  if(run.state === "running") return setTimeout(() => poll(id), 1000);
+  $("#go").disabled = false;
+  if(run.state === "failed"){ $("#msg").textContent = "Run failed, open the raw output of the red agent."; $("#doc").innerHTML = '<p class="empty">No postmortem, a step failed.</p>'; }
+}
+
+$("#go").onclick = async () => {
+  $("#msg").textContent = ""; $("#go").disabled = true;
+  $("#doc").innerHTML = '<p class="empty"><span class="dot"></span>Agents are working. This takes about a minute.</p>';
+  const r = await fetch("/api/runs", {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({incident: $("#incident").value})});
+  const body = await r.json();
+  if(!r.ok){ $("#msg").textContent = body.error; $("#go").disabled = false; $("#doc").innerHTML = '<p class="empty">The finished postmortem shows up here.</p>'; return; }
+  poll(body.id);
+};
+$("#sample").onclick = () => { $("#incident").value = SAMPLE; };
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button, .tab").forEach(x => x.classList.remove("active"));
+  b.classList.add("active"); $("#" + b.dataset.tab).classList.add("active");
+});
+fetch("/api/agents").then(r => r.json()).then(list => { agents = list; renderAgents(null); renderHow(); });
+</script>
+</body>
+</html>

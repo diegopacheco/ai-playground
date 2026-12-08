@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620"><defs><filter id="w"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L9,5 L0,10" fill="none" stroke="#343a40" stroke-width="1.6"/></marker><style>@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;700');text{font-family:Caveat,'Comic Sans MS',cursive;fill:#212529}.t{font-size:24px;font-weight:700}.s{font-size:17px}.l{font-size:16px;fill:#495057}</style></defs><rect width="1200" height="620" fill="#fffdf8"/>
+<text class="t" x="600" y="34" text-anchor="middle" style="font-size:30px">Postmortem Agents</text>
+<g filter="url(#w)"><rect x="20" y="210" width="180" height="90" rx="14" fill="#e7f5ff" stroke="#343a40" stroke-width="2"/></g><text class="t" x="110" y="242" text-anchor="middle">Browser UI</text><text class="s" x="110" y="266" text-anchor="middle">index.html</text><text class="s" x="110" y="286" text-anchor="middle">polls every 1s</text>
+<g filter="url(#w)"><rect x="240" y="210" width="190" height="90" rx="14" fill="#fff3bf" stroke="#343a40" stroke-width="2"/></g><text class="t" x="335" y="242" text-anchor="middle">Granian ASGI</text><text class="s" x="335" y="266" text-anchor="middle">api.py</text><text class="s" x="335" y="286" text-anchor="middle">POST /api/runs</text>
+<g filter="url(#w)"><rect x="470" y="210" width="200" height="90" rx="14" fill="#ffe8cc" stroke="#343a40" stroke-width="2"/></g><text class="t" x="570" y="242" text-anchor="middle">PostmortemService</text><text class="s" x="570" y="266" text-anchor="middle">service.py</text><text class="s" x="570" y="286" text-anchor="middle">fan out, then merge</text>
+<g filter="url(#w)"><rect x="470" y="350" width="200" height="80" rx="14" fill="#f1f3f5" stroke="#343a40" stroke-width="2"/></g><text class="t" x="570" y="382" text-anchor="middle">Run repository</text><text class="s" x="570" y="406" text-anchor="middle">in memory, locked</text>
+<g filter="url(#w)"><rect x="720" y="70" width="200" height="90" rx="14" fill="#d3f9d8" stroke="#343a40" stroke-width="2"/></g><text class="t" x="820" y="102" text-anchor="middle">Timeline agent</text><text class="s" x="820" y="126" text-anchor="middle">haiku</text>
+<g filter="url(#w)"><rect x="720" y="210" width="200" height="90" rx="14" fill="#d3f9d8" stroke="#343a40" stroke-width="2"/></g><text class="t" x="820" y="242" text-anchor="middle">Root cause agent</text><text class="s" x="820" y="266" text-anchor="middle">sonnet, 5 whys</text>
+<g filter="url(#w)"><rect x="720" y="350" width="200" height="90" rx="14" fill="#d3f9d8" stroke="#343a40" stroke-width="2"/></g><text class="t" x="820" y="382" text-anchor="middle">Action items agent</text><text class="s" x="820" y="406" text-anchor="middle">haiku</text>
+<g filter="url(#w)"><rect x="970" y="210" width="200" height="90" rx="14" fill="#e5dbff" stroke="#343a40" stroke-width="2"/></g><text class="t" x="1070" y="242" text-anchor="middle">Editor agent</text><text class="s" x="1070" y="266" text-anchor="middle">sonnet</text><text class="s" x="1070" y="286" text-anchor="middle">merges 3 reports</text>
+<g filter="url(#w)"><rect x="420" y="500" width="760" height="90" rx="14" fill="#ffe3e3" stroke="#343a40" stroke-width="2"/></g><text class="t" x="800" y="532" text-anchor="middle">agents-sdk ClaudeCodeAgent + IsolatedRunner</text><text class="s" x="800" y="556" text-anchor="middle">claude -p in an empty temp dir, no tools, no MCP, API key env removed</text><text class="s" x="800" y="576" text-anchor="middle">your Claude subscription login pays for every call</text>
+<path d="M200,255 Q220,247 240,255" fill="none" stroke="#343a40" stroke-width="2" marker-end="url(#a)" filter="url(#w)"/>
+<path d="M430,255 Q450,247 470,255" fill="none" stroke="#343a40" stroke-width="2" marker-end="url(#a)" filter="url(#w)"/>
+<path d="M570,300 Q580,325 570,350" fill="none" stroke="#343a40" stroke-width="2" marker-end="url(#a)" filter="url(#w)"/>
+<path d="M670,240 Q680,175 720,120" fill="none" stroke="#343a40" stroke-width="2" marker-end="url(#a)" filter="url(#w)"/>
+<path d="M670,255 Q695,247 720,255" fill="none" stroke="#343a40" stroke-width="2" marker-end="url(#a)" filter="url(#w)"/>
+<path d="M670,270 Q680,335 720,390" fill="none" stroke="#343a40" stroke-width="2" marker-end="url(#a)" filter="url(#w)"/>
+<path d="M920,115 Q960,170 970,235" fill="none" stroke="#343a40" stroke-width="2" marker-end="url(#a)" filter="url(#w)"/>
+<path d="M920,255 Q945,247 970,255" fill="none" stroke="#343a40" stroke-width="2" marker-end="url(#a)" filter="url(#w)"/>
+<path d="M920,395 Q960,342.5 970,280" fill="none" stroke="#343a40" stroke-width="2" marker-end="url(#a)" filter="url(#w)"/>
+<path d="M820,440 Q830,470 820,500" fill="none" stroke="#343a40" stroke-width="2" marker-end="url(#a)" filter="url(#w)"/>
+<path d="M1070,300 Q1080,400 1070,500" fill="none" stroke="#343a40" stroke-width="2" marker-end="url(#a)" filter="url(#w)"/>
+<text class="l" x="680" y="185">parallel</text>
+<text class="l" x="925" y="185">reports</text>
+<text class="l" x="835" y="478">every agent call</text>
+<text class="l" x="205" y="240">JSON</text>
+</svg>
