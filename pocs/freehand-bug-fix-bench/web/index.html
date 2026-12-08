@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Freehand Bug Fix Bench</title>
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--ink:#1d1d1f;--mute:#6b6b70;--line:#e4e2dc;--accent:#e8590c;--ok:#2b8a3e;--bad:#c92a2a;--blue:#1971c2;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:22px 32px;border-bottom:1px solid var(--line);background:var(--card);display:flex;align-items:center;gap:16px}
+header h1{margin:0;font-size:22px}
+header .tag{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+nav{display:flex;gap:4px;padding:0 32px;background:var(--card);border-bottom:1px solid var(--line)}
+nav button{border:0;background:none;padding:12px 14px;font:inherit;color:var(--mute);cursor:pointer;border-bottom:2px solid transparent}
+nav button.on{color:var(--ink);border-color:var(--accent)}
+main{padding:24px 32px;max-width:1400px;margin:0 auto}
+.tab{display:none}.tab.on{display:block}
+.grid{display:grid;grid-template-columns:320px 1fr;gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.fixture{cursor:pointer;margin-bottom:12px;transition:border-color .15s}
+.fixture:hover{border-color:#c9c6bd}
+.fixture.on{border-color:var(--accent);box-shadow:0 0 0 3px #e8590c22}
+.fixture h3{margin:0 0 4px;font-size:15px}
+.fixture p{margin:0;color:var(--mute);font-size:13px}
+.run{width:100%;margin-top:4px;padding:12px;border:0;border-radius:10px;background:var(--accent);color:#fff;font:600 15px inherit;cursor:pointer}
+.run:disabled{background:#c9c6bd;cursor:default}
+.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:16px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px}
+.step b{display:block;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.step.running{border-color:var(--blue);box-shadow:0 0 0 3px #1971c222}
+.step.done{border-color:var(--ok)}
+.step.failed{border-color:var(--bad)}
+.step small{color:var(--mute);display:block;margin-top:4px;word-break:break-word}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+h2{font-size:15px;margin:0 0 10px}
+pre{margin:0;font:12.5px/1.45 var(--mono);white-space:pre-wrap;word-break:break-word;max-height:420px;overflow:auto}
+.feed{max-height:520px;overflow:auto;font:12.5px/1.45 var(--mono)}
+.ev{padding:4px 0;border-bottom:1px dashed var(--line)}
+.ev .k{display:inline-block;min-width:74px;font-size:11px;color:var(--mute)}
+.ev.command{color:var(--blue)}
+.ev.error{color:var(--bad)}
+.ev.output{color:#495057}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-weight:600;font-size:13px}
+.badge.fixed,.badge.approve{background:#d3f9d8;color:var(--ok)}
+.badge.not_fixed,.badge.reject,.badge.error{background:#ffe3e3;color:var(--bad)}
+.badge.running,.badge.unknown{background:#e7f5ff;color:var(--blue)}
+.diff .add{color:var(--ok)}.diff .del{color:var(--bad)}
+.how{max-width:960px}
+.how ol{padding-left:20px}
+.how li{margin:8px 0}
+.how code{font:13px var(--mono);background:#f1efe9;padding:1px 5px;border-radius:4px}
+.cmp{width:100%;border-collapse:collapse;margin-top:8px}
+.cmp td,.cmp th{border:1px solid var(--line);padding:8px;text-align:left;font-size:14px;vertical-align:top}
+.cmp th{background:#f1efe9}
+.muted{color:var(--mute)}
+</style>
+</head>
+<body>
+<header><h1>Freehand Bug Fix Bench</h1><span class="tag">Microsoft Freehand harness, ChatGPT plan</span><span class="tag">Claude review via agents-sdks</span></header>
+<nav><button class="on" data-tab="bench">Bench</button><button data-tab="how">How it works</button></nav>
+<main>
+<section id="bench" class="tab on">
+ <div class="grid">
+  <aside>
+   <div id="fixtures"></div>
+   <button id="run" class="run" disabled>Pick a broken project</button>
+   <div class="card" style="margin-top:12px">
+    <h2>What happens on Run</h2>
+    <p class="muted" style="margin:0;font-size:13px">The project is copied to a fresh git repo. Its tests run and fail. Freehand gets one sentence and one bash tool, and decides everything else. The bench then puts back the original tests and runs them itself, so an agent cannot pass by editing tests. Claude reads the diff and gives a verdict.</p>
+   </div>
+  </aside>
+  <div>
+   <div class="steps" id="steps"></div>
+   <div class="card"><h2>Result <span id="status"></span> <span id="verdict"></span></h2><div id="meter" class="muted" style="font-size:13px">No run yet.</div></div>
+   <div class="row">
+    <div class="card"><h2>Freehand live feed</h2><div class="feed" id="feed"></div></div>
+    <div class="card"><h2>Model reply</h2><pre id="text"></pre></div>
+   </div>
+   <div class="row">
+    <div class="card"><h2>Diff written by Freehand</h2><pre class="diff" id="diff"></pre></div>
+    <div class="card"><h2>Claude review</h2><pre id="review"></pre></div>
+   </div>
+   <div class="row">
+    <div class="card"><h2>Tests before</h2><pre id="before"></pre></div>
+    <div class="card"><h2>Tests after (original tests)</h2><pre id="after"></pre></div>
+   </div>
+  </div>
+ </div>
+</section>
+<section id="how" class="tab">
+ <div class="card how">
+  <h2>Freehand in one line</h2>
+  <p>Freehand is an agent harness from Microsoft Research. It gives a frontier model a runtime description of about 200 words, one <code>bash</code> tool, and control over its own context. It has no rules about how to work, no tool suite and no fixed timeouts: the model decides.</p>
+  <table class="cmp">
+   <tr><th>Decision</th><th>Typical harness</th><th>Freehand</th></tr>
+   <tr><td>How to approach the task</td><td>long system prompt with rules</td><td>short descriptive prompt, no rules</td></tr>
+   <tr><td>Which tools</td><td>20+ preset tools</td><td>one bash tool</td></tr>
+   <tr><td>How long a command runs</td><td>fixed timeouts</td><td>the model sets each timeout</td></tr>
+   <tr><td>What stays in context</td><td>auto compaction at a threshold</td><td>the model edits its own context</td></tr>
+  </table>
+  <h2 style="margin-top:20px">What this bench does</h2>
+  <ol>
+   <li><b>Workspace.</b> The chosen broken project is copied into a temp folder and committed as a git baseline.</li>
+   <li><b>Baseline.</b> The bench runs <code>python -m unittest</code>. The tests must fail, or the fixture proves nothing.</li>
+   <li><b>Harness.</b> The bench runs <code>freehand -p "&lt;task&gt;" --json</code> in the workspace. Each JSON line (commands, outputs, reply text, usage) streams to this page over Server-Sent Events. The model is GPT on your ChatGPT plan, no API key.</li>
+   <li><b>Verify.</b> The bench restores the original test files and runs them itself. If Freehand edited a test, the page says so and the edit is thrown away.</li>
+   <li><b>Diff.</b> <code>git diff</code> against the baseline shows what Freehand changed.</li>
+   <li><b>Review.</b> The diff goes to Claude through the Python agents-sdk <code>ClaudeCodeAgent</code>, which runs the <code>claude</code> CLI on your Claude subscription, with no tools and no MCP. Claude answers APPROVE or REJECT.</li>
+  </ol>
+  <p class="muted">Two models from two vendors: GPT fixes, Claude checks. The tests are the ground truth, the review is a second opinion.</p>
+ </div>
+</section>
+</main>
+<script>
+const STEPS = ["workspace","baseline","harness","verify","diff","review"];
+const LABELS = {workspace:"Workspace",baseline:"Baseline",harness:"Freehand",verify:"Verify",diff:"Diff",review:"Claude review"};
+const $ = id => document.getElementById(id);
+let picked = null, source = null;
+
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button, .tab").forEach(e => e.classList.remove("on"));
+  b.classList.add("on"); $(b.dataset.tab).classList.add("on");
+});
+
+function renderSteps(state) {
+  $("steps").innerHTML = STEPS.map(s => {
+    const st = state[s] || {};
+    const note = st.note || "waiting";
+    return '<div class="step ' + (st.cls || "") + '" title="' + esc(note) + '"><b>' + LABELS[s] + '</b>' + esc(note.length > 90 ? note.slice(0, 90) + "..." : note) + '</div>';
+  }).join("");
+}
+
+function esc(s) { return String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])); }
+
+function badge(el, value) { el.innerHTML = value ? '<span class="badge ' + value + '">' + value.replace("_", " ") + '</span>' : ""; }
+
+function diffHtml(text) {
+  return text.split("\n").map(l => {
+    const cls = l.startsWith("+") && !l.startsWith("+++") ? "add" : l.startsWith("-") && !l.startsWith("---") ? "del" : "";
+    return '<span class="' + cls + '">' + esc(l) + '</span>';
+  }).join("\n");
+}
+
+async function loadFixtures() {
+  const list = await (await fetch("/api/fixtures")).json();
+  $("fixtures").innerHTML = list.map(f =>
+    '<div class="card fixture" data-id="' + f.id + '"><h3>' + esc(f.title) + '</h3><p>' + esc(f.description) + '</p><p style="margin-top:6px"><b>Bug:</b> ' + esc(f.bug) + '</p></div>').join("");
+  document.querySelectorAll(".fixture").forEach(el => el.onclick = () => {
+    document.querySelectorAll(".fixture").forEach(e => e.classList.remove("on"));
+    el.classList.add("on"); picked = el.dataset.id;
+    $("run").disabled = false; $("run").textContent = "Run Freehand on " + picked;
+  });
+}
+
+function reset() {
+  ["feed","text","diff","review","before","after"].forEach(id => $(id).innerHTML = "");
+  $("meter").textContent = "Running..."; badge($("status"), "running"); badge($("verdict"), "");
+}
+
+function feed(kind, message) {
+  const div = document.createElement("div");
+  div.className = "ev " + kind;
+  div.innerHTML = '<span class="k">' + kind + '</span>' + esc(message);
+  $("feed").appendChild(div); $("feed").scrollTop = $("feed").scrollHeight;
+}
+
+function onEvent(e, state) {
+  const step = e.step, kind = e.kind;
+  if (kind === "step_start") { state[step] = {cls:"running", note:e.message}; feed("step", LABELS[step] + ": " + e.message); }
+  else if (kind === "step_end") {
+    const bad = (step === "verify" && e.message.includes("fail")) || (step === "review" && e.message !== "approve");
+    state[step] = {cls: bad ? "failed" : "done", note: e.message};
+    if (step === "review") badge($("verdict"), e.message);
+  }
+  else if (kind === "output") {
+    const target = {baseline:"before", verify:"after", review:"review"}[step];
+    if (step === "diff") $("diff").innerHTML = diffHtml(e.message);
+    else if (target) $(target).textContent = e.message;
+    else feed("output", e.message);
+  }
+  else if (kind === "text") $("text").textContent += e.message;
+  else if (kind === "meter") $("meter").textContent = "Usage: " + (e.message || "n/a");
+  else if (kind === "finished") { badge($("status"), e.message); $("run").disabled = false; source.close(); }
+  else if (kind === "error") { state[step] = {cls:"failed", note:e.message}; feed("error", e.message); }
+  else feed(kind, e.message);
+  renderSteps(state);
+}
+
+$("run").onclick = async () => {
+  if (!picked) return;
+  $("run").disabled = true; reset();
+  const state = {}; renderSteps(state);
+  const res = await fetch("/api/runs", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({fixture:picked})});
+  const run = await res.json();
+  if (!res.ok) { feed("error", run.error); $("run").disabled = false; return; }
+  source = new EventSource("/api/runs/" + run.id + "/events");
+  source.onmessage = m => onEvent(JSON.parse(m.data), state);
+  source.onerror = () => { source.close(); $("run").disabled = false; };
+};
+
+renderSteps({}); loadFixtures();
+</script>
+</body>
+</html>

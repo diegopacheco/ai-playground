@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="200" viewBox="0 0 720 200">
+<defs><filter id="w"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter></defs><style>@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;700');text{font-family:Caveat,'Bradley Hand',cursive;fill:#1d1d1f}</style>
+<rect width="720" height="200" fill="#fffdf8"/>
+<g filter="url(#w)"><circle cx="110" cy="100" r="70" fill="#ffe8cc" stroke="#1d1d1f" stroke-width="3"/>
+<path d="M75,120 Q100,60 140,75 M85,135 L130,90" stroke="#e8590c" stroke-width="7" fill="none" stroke-linecap="round"/>
+<circle cx="140" cy="128" r="12" fill="#2b8a3e"/></g>
+<text x="210" y="95" font-size="58" font-weight="700">Freehand Bug Fix Bench</text>
+<text x="212" y="140" font-size="28">one bash tool fixes it, the tests prove it, Claude reviews it</text>
+</svg>

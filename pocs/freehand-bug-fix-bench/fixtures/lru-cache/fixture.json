@@ -1,0 +1,6 @@
+{
+  "title": "LRU cache evicts the wrong key",
+  "description": "A small least recently used cache for API responses.",
+  "bug": "get() does not mark a key as recently used, so a key read a moment ago is evicted before a key nobody touched.",
+  "task": "The tests in tests/ fail. Find the bug in the code and fix it so all tests pass. Do not edit the tests."
+}

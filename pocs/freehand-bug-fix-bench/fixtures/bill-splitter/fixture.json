@@ -1,0 +1,6 @@
+{
+  "title": "Bill splitter loses cents",
+  "description": "Splits a restaurant bill between friends. Some splits do not add up to the total.",
+  "bug": "split(100.00, 3) gives three shares of 33.33, so one cent disappears. The shares must always sum to the total, and the first people pay the leftover cents.",
+  "task": "The tests in tests/ fail. Find the bug in the code and fix it so all tests pass. Do not edit the tests."
+}

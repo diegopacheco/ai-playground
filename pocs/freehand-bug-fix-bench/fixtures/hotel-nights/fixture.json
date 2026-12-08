@@ -1,0 +1,6 @@
+{
+  "title": "Hotel booking overlaps",
+  "description": "Counts hotel nights and checks if two bookings of the same room collide.",
+  "bug": "nights() counts the checkout day as a night, and overlaps() says a stay that checks out on the day the next one checks in is a collision, so back-to-back bookings are refused.",
+  "task": "The tests in tests/ fail. Find the bugs in the code and fix them so all tests pass. Do not edit the tests."
+}
