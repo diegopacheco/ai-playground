@@ -52,3 +52,7 @@ def test_index_page_is_served() -> None:
     status, headers, body = call("GET", "/")
     assert status == 200
     assert b"How it works" in body
+
+
+def test_engine_endpoint_tells_the_ui_that_oh_my_pi_is_running() -> None:
+    assert json.loads(call("GET", "/api/engine")[2]) == {"engine": "omp"}

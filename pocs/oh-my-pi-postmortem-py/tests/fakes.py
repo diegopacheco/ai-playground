@@ -1,12 +1,12 @@
 import threading
 from collections.abc import Callable
 
-from postmortem.config import Settings
+from postmortem.config import Engine, Settings
 from postmortem.errors import AgentFailed
 from postmortem.repo import InMemoryRunRepository
 from postmortem.service import PostmortemService
 
-SETTINGS = Settings(port=0, fast_model="fast-m", smart_model="smart-m", timeout_seconds=5)
+SETTINGS = Settings(port=0, engine=Engine.OMP, omp_binary="omp", fast_model="fast-m", smart_model="smart-m", timeout_seconds=5)
 INCIDENT = "14:02 deploy started, 14:09 latency alert fired, 14:33 rollback done, users saw 503 errors"
 
 

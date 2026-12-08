@@ -73,6 +73,8 @@ def create_app(service: PostmortemService, settings: Settings) -> ASGIApp:
         match (method, path):
             case ("GET", "/"):
                 return 200, "text/html; charset=utf-8", index
+            case ("GET", "/api/engine"):
+                return json_response(200, {"engine": settings.engine.value})
             case ("GET", "/api/agents"):
                 return json_response(200, [spec.to_json(settings) for spec in SPECS])
             case ("POST", "/api/runs"):

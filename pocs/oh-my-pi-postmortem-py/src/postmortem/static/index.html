@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Postmortem Agents</title>
+<title>oh-my-pi Postmortem</title>
 <style>
 :root{--ink:#1d2433;--muted:#5d6779;--line:#e3e6ec;--bg:#f7f6f2;--card:#fff;--accent:#d9480f;--ok:#2b8a3e;--run:#1971c2;--bad:#c92a2a}
 *{box-sizing:border-box}
@@ -29,7 +29,7 @@ ol.steps{padding-left:20px;max-width:900px}ol.steps li{margin:6px 0}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:22px}
 textarea{width:100%;min-height:360px;border:1px solid var(--line);border-radius:10px;padding:12px;font:13px/1.5 ui-monospace,Menlo,monospace;background:#fff;resize:vertical}
 .actions{display:flex;gap:10px;margin-top:10px;align-items:center}
-.btn{border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:8px;padding:9px 16px;font:inherit;cursor:pointer}
+.btn{white-space:nowrap;border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:8px;padding:9px 16px;font:inherit;cursor:pointer}
 .btn.ghost{background:#fff;color:var(--ink)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 #msg{color:var(--bad);font-size:13px}
@@ -49,8 +49,8 @@ textarea{width:100%;min-height:360px;border:1px solid var(--line);border-radius:
 </head>
 <body>
 <header>
-  <h1>Postmortem <span>Agents</span></h1>
-  <p>Paste raw incident notes, chat logs and alerts. Four Claude agents turn them into a blameless postmortem. Every agent runs through the local <code>claude -p</code> CLI on your Claude subscription, so no API key is used.</p>
+  <h1>oh-my-pi <span>Postmortem</span> <span class="tag" id="engine">engine</span></h1>
+  <p>Paste raw incident notes, chat logs and alerts. Four agents turn them into a blameless postmortem. Python drives oh-my-pi (<code>omp --mode rpc</code>) over stdin and stdout, and omp signs in to Anthropic with your Claude subscription, so no API key is used.</p>
 </header>
 <nav>
   <button class="active" data-tab="write">Write postmortem</button>
@@ -84,8 +84,10 @@ textarea{width:100%;min-height:360px;border:1px solid var(--line);border-radius:
   <ol class="steps">
     <li>The browser sends the notes to <code>POST /api/runs</code>. The server checks the size and answers at once with a run id.</li>
     <li>A background thread starts the three analyst agents in parallel. Each one gets the same notes and its own system prompt.</li>
-    <li>Each agent is a <code>ClaudeCodeAgent</code> from the agents-sdk. It runs <code>claude -p --model ...</code> in an empty temp folder with tools, MCP servers and user settings turned off, so it acts as a plain model.</li>
-    <li><code>ANTHROPIC_API_KEY</code> is removed from the child process, so the CLI falls back to your logged in Claude subscription.</li>
+    <li>Each agent starts its own <code>omp --mode rpc</code> process in an empty temp folder with <code>--no-tools --no-extensions --no-skills --no-rules --no-context-files</code> and its own <code>--system-prompt</code>, so omp acts as a plain model.</li>
+    <li>Python waits for omp's <code>ready</code> line, sends one <code>prompt</code> JSON line, reads events until the matching <code>prompt_result</code>, then asks <code>get_last_assistant_text</code> for the answer.</li>
+    <li>omp uses the Anthropic OAuth login you made with <code>/login</code> in omp. <code>ANTHROPIC_API_KEY</code> is removed from the child process, so no API key can be used by mistake.</li>
+    <li>Fallback engine: start with <code>ENGINE=claude</code> and the same agents run through your agents-sdk <code>ClaudeCodeAgent</code>, which calls <code>claude -p</code> on the same subscription.</li>
     <li>When the three reports are in, the editor agent reads the notes plus all reports and writes one postmortem. When notes and reports disagree, the notes win.</li>
     <li>If any analyst fails, the editor is skipped and the run is marked failed, so you never get a postmortem built on a missing report.</li>
     <li>The page polls <code>GET /api/runs/{id}</code> every second and shows each agent's state, time and raw output.</li>
@@ -174,6 +176,7 @@ document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
   document.querySelectorAll("nav button, .tab").forEach(x => x.classList.remove("active"));
   b.classList.add("active"); $("#" + b.dataset.tab).classList.add("active");
 });
+fetch("/api/engine").then(r => r.json()).then(e => { $("#engine").textContent = e.engine === "omp" ? "engine: oh-my-pi" : "engine: agents-sdk claude -p"; });
 fetch("/api/agents").then(r => r.json()).then(list => { agents = list; renderAgents(null); renderHow(); });
 </script>
 </body>

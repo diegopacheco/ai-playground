@@ -1,5 +1,5 @@
 [project]
-name = "postmortem-agents"
+name = "oh-my-pi-postmortem"
 version = "1.0.0"
 requires-python = ">=3.15"
 dependencies = ["granian", "diegopacheco-agent-sdk"]
