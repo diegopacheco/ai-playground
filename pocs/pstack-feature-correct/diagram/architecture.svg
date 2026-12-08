@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1400" viewBox="0 0 1400 1400">
+<defs>
+<style>@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;700');
+.t{font-family:Caveat,'Comic Sans MS',cursive;font-size:30px;font-weight:700;text-anchor:middle;fill:#1d1d1b}
+.s{font-family:Caveat,'Comic Sans MS',cursive;font-size:22px;text-anchor:middle;fill:#333}
+.l{font-family:Caveat,'Comic Sans MS',cursive;font-size:22px;text-anchor:middle;fill:#444}
+.h{font-family:Caveat,'Comic Sans MS',cursive;font-size:44px;font-weight:700;text-anchor:middle;fill:#1d1d1b}</style>
+<filter id="wob"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b2b2b"/></marker>
+</defs>
+<rect width="1400" height="1400" fill="#fffdf8"/>
+<text x="700" y="70" class="h">pstack-feature-correct</text>
+<g filter="url(#wob)"><rect x="80" y="130" width="520" height="190" rx="14" fill="#dbe7ff" stroke="#2b2b2b" stroke-width="2.2"/></g>
+<text x="340" y="164" class="t">React UI (Bun + Vite)</text><text x="340" y="192" class="s">TanStack Router, Query, Form, Table</text><text x="340" y="216" class="s">app pages: Books, Members, Loans</text><text x="340" y="240" class="s">pstack pages: Feature map, Correct, Evidence</text>
+<g filter="url(#wob)"><rect x="800" y="130" width="520" height="190" rx="14" fill="#fde2e4" stroke="#2b2b2b" stroke-width="2.2"/></g>
+<text x="1060" y="164" class="t">Spring Boot 4.2 API</text><text x="1060" y="192" class="s">features/books  BookCatalog</text><text x="1060" y="216" class="s">features/members  MemberDirectory</text><text x="1060" y="240" class="s">features/loans  LoanService + LoanPolicy</text>
+<g filter="url(#wob)"><rect x="800" y="470" width="520" height="150" rx="14" fill="#e2f0cb" stroke="#2b2b2b" stroke-width="2.2"/></g>
+<text x="1060" y="504" class="t">Postgres 17 (podman)</text><text x="1060" y="532" class="s">books, members, loans</text><text x="1060" y="556" class="s">index loans_one_active_per_book</text>
+<g filter="url(#wob)"><rect x="80" y="470" width="520" height="190" rx="14" fill="#fff1c1" stroke="#2b2b2b" stroke-width="2.2"/></g>
+<text x="340" y="504" class="t">features/&lt;feature&gt;/</text><text x="340" y="532" class="s">feature-map.md  (create-verification-skill)</text><text x="340" y="556" class="s">correct.md  (correct skill)</text><text x="340" y="580" class="s">one folder per feature + platform</text>
+<g filter="url(#wob)"><rect x="80" y="800" width="520" height="190" rx="14" fill="#e8dcff" stroke="#2b2b2b" stroke-width="2.2"/></g>
+<text x="340" y="834" class="t">.claude/skills/</text><text x="340" y="862" class="s">correct  (pstack, installed by script)</text><text x="340" y="886" class="s">create-verification-skill  (pstack)</text><text x="340" y="910" class="s">verify-library  (generated)</text>
+<g filter="url(#wob)"><rect x="800" y="800" width="520" height="190" rx="14" fill="#d7f3f0" stroke="#2b2b2b" stroke-width="2.2"/></g>
+<text x="1060" y="834" class="t">scripts/verify.sh</text><text x="1060" y="862" class="s">doctor, then books, members, loans</text><text x="1060" y="886" class="s">27 REST steps with expected status</text><text x="1060" y="910" class="s">writes artifacts/&lt;feature&gt;/evidence.json</text>
+<g filter="url(#wob)"><rect x="800" y="1110" width="520" height="170" rx="14" fill="#ffe0cc" stroke="#2b2b2b" stroke-width="2.2"/></g>
+<text x="1060" y="1144" class="t">correct checks</text><text x="1060" y="1172" class="s">ArchitectureTest, CorrectRulesTest</text><text x="1060" y="1196" class="s">frontend correct-lint + rule proofs</text><text x="1060" y="1220" class="s">scripts/correct-test.sh</text>
+<g filter="url(#wob)"><rect x="80" y="1110" width="520" height="170" rx="14" fill="#f1f1ef" stroke="#2b2b2b" stroke-width="2.2"/></g>
+<text x="340" y="1144" class="t">CLAUDE.md</text><text x="340" y="1172" class="s">rule table: rule, level,</text><text x="340" y="1196" class="s">what enforces it</text>
+<path d="M600,210 Q700,195 796,210" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#ah)" filter="url(#wob)"/><text x="700" y="185" class="l">/api via Vite proxy</text>
+<path d="M1060,320 Q1075,395 1060,466" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#ah)" filter="url(#wob)"/><text x="1170" y="400" class="l">Spring Data JDBC</text>
+<path d="M340,470 Q325,395 340,324" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#ah)" filter="url(#wob)"/><text x="480" y="390" class="l">import.meta.glob ?raw:</text><text x="480" y="414" class="l">md, evidence, CLAUDE.md</text>
+<path d="M340,800 Q325,730 340,664" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#ah)" filter="url(#wob)"/><text x="420" y="740" class="l">skills write</text>
+<path d="M1320,880 C1395,780 1395,320 1324,236" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#ah)" filter="url(#wob)"/><text x="1255" y="712" class="l">curl drives the API</text>
+<path d="M800,900 Q700,800 604,620" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#ah)" filter="url(#wob)" stroke-dasharray="8 6"/><text x="750" y="690" class="l">evidence</text><text x="750" y="712" class="l">next to</text><text x="750" y="734" class="l">features</text>
+<path d="M1060,1110 Q1075,1050 1060,994" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#ah)" filter="url(#wob)"/><text x="1140" y="1055" class="l">proves rules</text>
+<path d="M340,1110 Q325,1050 340,994" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#ah)" filter="url(#wob)"/><text x="425" y="1055" class="l">correct keeps</text>
+<path d="M800,1195 Q700,1210 604,1195" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#ah)" filter="url(#wob)" stroke-dasharray="8 6"/><text x="700" y="1160" class="l">adds rules</text>
+</svg>

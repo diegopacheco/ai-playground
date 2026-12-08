@@ -1,0 +1,9 @@
+@RestController
+public class OrderController {
+    private final JdbcTemplate jdbc;
+
+    @PostMapping("/orders")
+    public void create(@RequestBody Map<String, Object> body) {
+        jdbc.update("insert into orders(id, total) values (?, ?)", body.get("id"), body.get("total"));
+    }
+}

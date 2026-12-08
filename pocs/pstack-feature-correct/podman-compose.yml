@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: docker.io/library/postgres:17-alpine
+    container_name: pstack-library-postgres
+    environment:
+      POSTGRES_DB: library
+      POSTGRES_USER: library
+      POSTGRES_PASSWORD: library
+    ports:
+      - "${POSTGRES_PORT}:5432"
+    volumes:
+      - pstack-library-data:/var/lib/postgresql/data
+
+volumes:
+  pstack-library-data:

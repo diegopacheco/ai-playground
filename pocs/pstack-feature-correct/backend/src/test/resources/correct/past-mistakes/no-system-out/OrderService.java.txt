@@ -1,0 +1,6 @@
+public class OrderService {
+    public void save(Order order) {
+        repository.save(order);
+        System.out.println("order created " + order.id());
+    }
+}

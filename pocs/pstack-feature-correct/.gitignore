@@ -1,0 +1,6 @@
+.run/
+backend/target/
+frontend/node_modules/
+frontend/dist/
+.claude/skills/correct/
+.claude/skills/create-verification-skill/

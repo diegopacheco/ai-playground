@@ -1,0 +1,7 @@
+public class OrderService {
+    private static final Logger log = LoggerFactory.getLogger(OrderService.class);
+
+    public void save(Order order) {
+        log.info("order created id={}", order.id());
+    }
+}

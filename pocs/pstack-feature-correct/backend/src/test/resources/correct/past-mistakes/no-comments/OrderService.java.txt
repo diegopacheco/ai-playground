@@ -1,0 +1,7 @@
+public class OrderService {
+    // TODO validate the order before saving
+    public void save(Order order) {
+        /* temporary workaround until the repository is fixed */
+        repository.save(order);
+    }
+}
