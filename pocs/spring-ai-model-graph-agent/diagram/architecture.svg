@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 1200 1200">
+<defs>
+<style>@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&amp;display=swap');
+.t{font-family:'Caveat',cursive;font-size:26px;font-weight:700;text-anchor:middle;fill:#1f2933}
+.s{font-family:'Caveat',cursive;font-size:19px;text-anchor:middle;fill:#3e4c59}
+.l{font-family:'Caveat',cursive;font-size:20px;text-anchor:middle;fill:#3e4c59}
+.h{font-family:'Caveat',cursive;font-size:24px;font-weight:700;fill:#52606d}</style>
+<filter id="wobble"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+<marker id="ah" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="#2b2b2b" stroke-width="2"/></marker>
+</defs>
+<rect width="1200" height="1200" fill="#fffdf7"/>
+<g filter="url(#wobble)"><rect x="40" y="250" width="200" height="80" rx="14" fill="#dbeafe" stroke="#2b2b2b" stroke-width="2.2"/></g>
+<text x="140" y="286" class="t">Browser UI</text><text x="140" y="310" class="s">static/index.html</text>
+<g filter="url(#wobble)"><rect x="330" y="250" width="210" height="80" rx="14" fill="#e0f2fe" stroke="#2b2b2b" stroke-width="2.2"/></g>
+<text x="435" y="286" class="t">TaglineController</text><text x="435" y="310" class="s">POST /api/taglines</text>
+<g filter="url(#wobble)"><rect x="630" y="250" width="200" height="80" rx="14" fill="#ede9fe" stroke="#2b2b2b" stroke-width="2.2"/></g>
+<text x="730" y="286" class="t">TaglineService</text><text x="730" y="310" class="s">result / resumeResult</text>
+<path d="M240,290 Q285,284 328,290" fill="none" stroke="#2b2b2b" stroke-width="2.2"  marker-end="url(#ah)" filter="url(#wobble)"/><text x="285" y="276" class="l">JSON</text>
+<path d="M540,290 Q585,284 628,290" fill="none" stroke="#2b2b2b" stroke-width="2.2"  marker-end="url(#ah)" filter="url(#wobble)"/>
+<g filter="url(#wobble)"><rect x="40" y="400" width="1120" height="300" rx="20" fill="#f8fafc" stroke="#7b8794" stroke-width="2" stroke-dasharray="10 7"/></g>
+<text x="64" y="436" class="h">ModelGraphAgent (TaglineGraph), CheckpointFeature enabled</text>
+<path d="M730,330 Q736,375 730,420" fill="none" stroke="#2b2b2b" stroke-width="2.2"  marker-end="url(#ah)" filter="url(#wobble)"/>
+<g filter="url(#wobble)"><rect x="70" y="520" width="170" height="80" rx="14" fill="#fef3c7" stroke="#2b2b2b" stroke-width="2.2"/></g>
+<text x="155" y="556" class="t">draft</text><text x="155" y="580" class="s">actionWithModel</text>
+<g filter="url(#wobble)"><rect x="320" y="520" width="170" height="80" rx="14" fill="#dcfce7" stroke="#2b2b2b" stroke-width="2.2"/></g>
+<text x="405" y="556" class="t">check</text><text x="405" y="580" class="s">TaglineRules</text>
+<g filter="url(#wobble)"><rect x="560" y="520" width="210" height="80" rx="14" fill="#fee2e2" stroke="#2b2b2b" stroke-width="2.2"/></g>
+<text x="665" y="556" class="t">approve</text><text x="665" y="580" class="s">AgentNodes.interrupt</text>
+<g filter="url(#wobble)"><rect x="860" y="520" width="190" height="80" rx="14" fill="#fce7f3" stroke="#2b2b2b" stroke-width="2.2"/></g>
+<text x="955" y="556" class="t">publish</text><text x="955" y="580" class="s">Tagline</text>
+<path d="M240,560 Q280,554 318,560" fill="none" stroke="#2b2b2b" stroke-width="2.2"  marker-end="url(#ah)" filter="url(#wobble)"/>
+<path d="M490,560 Q525,554 558,560" fill="none" stroke="#2b2b2b" stroke-width="2.2"  marker-end="url(#ah)" filter="url(#wobble)"/><text x="525" y="625" class="l">passed or 3 tries</text>
+<path d="M770,560 Q815,554 858,560" fill="none" stroke="#2b2b2b" stroke-width="2.2"  marker-end="url(#ah)" filter="url(#wobble)"/><text x="815" y="540" class="l">Approval</text>
+<path d="M405,600 Q290,690 160,602" fill="none" stroke="#2b2b2b" stroke-width="2.2" stroke-dasharray="7 6" marker-end="url(#ah)" filter="url(#wobble)"/><text x="290" y="680" class="l">retry with feedback</text>
+<path d="M155,470 Q150,495 155,518" fill="none" stroke="#2b2b2b" stroke-width="2.2"  marker-end="url(#ah)" filter="url(#wobble)"/><text x="190" y="488" class="l">Brief</text>
+<g filter="url(#wobble)"><rect x="40" y="800" width="250" height="90" rx="14" fill="#dbeafe" stroke="#2b2b2b" stroke-width="2.2"/></g>
+<text x="165" y="841" class="t">AgentSdkChatModel</text><text x="165" y="865" class="s">Spring AI ChatModel</text>
+<g filter="url(#wobble)"><rect x="340" y="800" width="260" height="90" rx="14" fill="#e0f2fe" stroke="#2b2b2b" stroke-width="2.2"/></g>
+<text x="470" y="841" class="t">ClaudeCodeAgent</text><text x="470" y="865" class="s">ProcessCommandRunner</text>
+<g filter="url(#wobble)"><rect x="650" y="800" width="240" height="90" rx="14" fill="#ede9fe" stroke="#2b2b2b" stroke-width="2.2"/></g>
+<text x="770" y="841" class="t">claude -p</text><text x="770" y="865" class="s">OAuth login, no API key</text>
+<g filter="url(#wobble)"><rect x="940" y="800" width="220" height="90" rx="14" fill="#fef3c7" stroke="#2b2b2b" stroke-width="2.2"/></g>
+<text x="1050" y="841" class="t">Checkpoints</text><text x="1050" y="865" class="s">FileCheckpointStore</text>
+<path d="M150,600 Q160,700 152,798" fill="none" stroke="#2b2b2b" stroke-width="2.2"  marker-end="url(#ah)" filter="url(#wobble)"/><text x="190" y="720" class="l">ctx.call</text>
+<path d="M290,845 Q315,839 338,845" fill="none" stroke="#2b2b2b" stroke-width="2.2"  marker-end="url(#ah)" filter="url(#wobble)"/>
+<path d="M600,845 Q625,839 648,845" fill="none" stroke="#2b2b2b" stroke-width="2.2"  marker-end="url(#ah)" filter="url(#wobble)"/>
+<path d="M680,600 Q980,660 1050,798" fill="none" stroke="#2b2b2b" stroke-width="2.2" stroke-dasharray="7 6" marker-end="url(#ah)" filter="url(#wobble)"/><text x="900" y="650" class="l">checkpoint after each node</text>
+<text x="600" y="990" class="l">The run pauses at approve. The decision call resumes it from the file checkpoint, so the model is not called again.</text>
+<text x="600" y="1020" class="l">A conditional edge sends a failing draft back to draft, at most 3 attempts.</text>
+</svg>

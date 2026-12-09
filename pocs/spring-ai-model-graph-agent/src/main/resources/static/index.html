@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tagline Studio, a ModelGraphAgent</title>
+<style>
+  :root { --ink:#1f2933; --muted:#616e7c; --line:#e4e7eb; --accent:#2f6fde; --ok:#2e8540; --bad:#c0392b; --bg:#f7f8fa; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); }
+  main { max-width:760px; margin:40px auto; padding:0 20px; }
+  h1 { margin:0 0 4px; font-size:28px; }
+  .sub { color:var(--muted); margin:0 0 24px; }
+  .flow { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:24px; }
+  .step { padding:6px 12px; border-radius:999px; border:1px solid var(--line); background:#fff; color:var(--muted); font-size:13px; }
+  .step.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:16px; }
+  label { display:block; font-size:13px; color:var(--muted); margin:0 0 6px; }
+  input { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:8px; font-size:15px; margin-bottom:14px; }
+  button { padding:10px 18px; border:0; border-radius:8px; font-size:15px; cursor:pointer; background:var(--accent); color:#fff; }
+  button.ok { background:var(--ok); } button.bad { background:var(--bad); }
+  button:disabled { opacity:.5; cursor:wait; }
+  .tagline { font-size:24px; font-weight:600; margin:6px 0 12px; }
+  .meta { color:var(--muted); font-size:14px; }
+  .problems { color:var(--bad); font-size:14px; margin:8px 0 0; padding-left:18px; }
+  .row { display:flex; gap:10px; }
+  .badge { display:inline-block; padding:3px 10px; border-radius:999px; font-size:13px; color:#fff; }
+  .hidden { display:none; }
+  .error { color:var(--bad); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tagline Studio</h1>
+  <p class="sub">A Spring AI ModelGraphAgent: draft, guardrail check, redraft loop, human approval, publish.</p>
+  <div class="flow" id="flow">
+    <span class="step" data-step="draft">draft</span>
+    <span class="step" data-step="check">check</span>
+    <span class="step" data-step="approve">approve</span>
+    <span class="step" data-step="publish">publish</span>
+  </div>
+  <form class="card" id="brief">
+    <label for="product">Product</label>
+    <input id="product" required value="Lumen desk lamp">
+    <label for="audience">Audience</label>
+    <input id="audience" required value="developers who code at night">
+    <button id="go" type="submit">Draft tagline</button>
+    <p class="error" id="error"></p>
+  </form>
+  <section class="card hidden" id="pending">
+    <div class="meta">Waiting for your approval. The run is paused on a checkpoint.</div>
+    <div class="tagline" id="draftText"></div>
+    <div class="meta" id="draftMeta"></div>
+    <ul class="problems" id="problems"></ul>
+    <label for="comment" style="margin-top:14px">Comment</label>
+    <input id="comment" value="Looks good">
+    <div class="row">
+      <button class="ok" id="approve" type="button">Approve</button>
+      <button class="bad" id="reject" type="button">Reject</button>
+    </div>
+  </section>
+  <section class="card hidden" id="result">
+    <span class="badge" id="badge"></span>
+    <div class="tagline" id="finalText"></div>
+    <div class="meta" id="finalMeta"></div>
+  </section>
+</main>
+<script>
+  const $ = id => document.getElementById(id);
+  let run = null;
+
+  function mark(step) {
+    document.querySelectorAll('.step').forEach(s => s.classList.toggle('on', s.dataset.step === step));
+  }
+
+  async function post(path, body) {
+    const res = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.detail || res.statusText);
+    return json;
+  }
+
+  $('brief').addEventListener('submit', async e => {
+    e.preventDefault();
+    $('error').textContent = '';
+    $('go').disabled = true;
+    $('result').classList.add('hidden');
+    mark('draft');
+    try {
+      run = await post('/api/taglines', { product: $('product').value, audience: $('audience').value });
+      $('draftText').textContent = run.tagline;
+      $('draftMeta').textContent = 'Attempts: ' + run.attempts + (run.problems.length ? ', guardrail still failing' : ', guardrail passed');
+      $('problems').innerHTML = '';
+      run.problems.forEach(p => { const li = document.createElement('li'); li.textContent = p; $('problems').appendChild(li); });
+      $('pending').classList.remove('hidden');
+      mark('approve');
+    } catch (err) {
+      $('error').textContent = err.message;
+      mark('');
+    } finally {
+      $('go').disabled = false;
+    }
+  });
+
+  async function decide(approved) {
+    const result = await post('/api/taglines/' + run.sessionId + '/' + run.runId + '/decision', { approved, comment: $('comment').value });
+    $('pending').classList.add('hidden');
+    $('badge').textContent = result.approved ? 'Approved' : 'Rejected';
+    $('badge').style.background = result.approved ? 'var(--ok)' : 'var(--bad)';
+    $('finalText').textContent = result.text;
+    $('finalMeta').textContent = result.product + ', ' + result.attempts + ' attempt(s). Comment: ' + result.comment;
+    $('result').classList.remove('hidden');
+    mark('publish');
+  }
+
+  $('approve').addEventListener('click', () => decide(true).catch(err => $('error').textContent = err.message));
+  $('reject').addEventListener('click', () => decide(false).catch(err => $('error').textContent = err.message));
+</script>
+</body>
+</html>
