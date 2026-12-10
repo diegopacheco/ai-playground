@@ -162,6 +162,96 @@ Tests:
 
 Each bug found by `/verify` was put back on purpose to check that these properties catch it. All 9 were caught: oversized income, oversized name, tiny income that divided by zero, a skipped version check, loose JSON, `Number("abc")` ids, raw JSON errors, a payload ignoring the shown versions, and a form income cap above the backend's.
 
+## /verify runs
+
+`/verify` builds the app, runs it, and drives the real API and UI the way a user would. It does not run the test suites. Each run is listed here with what it checked and what it found.
+
+### Run 1: FAIL, 4 bugs
+
+What held up:
+
+* UI flows: a co-borrower raised a score from 73 to 88, "See why" opened the Why page, a short review reason was blocked, a reject with a reason was saved, and after switching to P2 and T2 a $150,000 loan over 72 months was decided at 7.5%.
+* An application decided under P1 still showed P1 after the switch.
+* 10 parallel reviews of one application: exactly one `200` and nine `409`.
+* `400` for an amount of `1000.005`, missing debts, a blank or 301 character reason, and bad version bodies. `DELETE` gave `405`.
+
+What failed:
+
+| # | Bug | What happened |
+|---|---|---|
+| 1 | Oversized input gave `500` | Yearly income `1e15`, co-borrower income `1e13`, a 500 character name and a 300 character email reached Postgres and overflowed the column. Reading the code also showed that a yearly income of `0.01` gives a net monthly income of `0.00` and a divide by zero. |
+| 2 | A form left open across a version switch | The form showed T1 and P1, the versions were switched, and the submit was decided at 7.5% under P2, rules the user never saw. |
+| 3 | Loose JSON | `"creditScore": 700.5` was stored as `700`, and a number sent as the review reason was accepted as text. |
+| 4 | `/review/abc` | The page showed "Application #NaN" and the raw Spring error JSON. |
+
+### The fix
+
+* Every input has an upper limit that fits its column, and yearly income starts at 1,200 (`Limits`). The form uses the same limits.
+* The form sends the versions it showed. If they are not the active ones the API answers `409` and stores nothing (`VersionCheck`). The page keeps what was typed and refreshes to the new rules.
+* JSON is strict (`JsonConfig`): a wrong type is `400` with the field name, never converted.
+* The review route accepts only a positive whole number as the id, and error messages never show a raw response body.
+* `start-all.sh` now rebuilds the backend every time. Before, it reused an existing jar, so an app built before a fix could run and look fine.
+
+### Run 2: PASS
+
+* The 12 failing probes from run 1 now give `400` or `409` with a readable reason, and the valid request gives `201`.
+* 23 more probes around the fix, with no `5xx`:
+  * the exact limits and one cent or one character past them
+  * wrong types inside `coBorrower`
+  * malformed JSON, an empty body and an array body
+  * `7e2` and `700.0` as a credit score
+  * ids `0`, `-1` and 2^63
+  * a null reason or no body on approve
+* Only the 6 valid requests created rows.
+* UI:
+  * `/review/abc` shows "Application not found".
+  * A form left open across a switch to P2 and T2 got the "rules changed" message, kept the typed values, and refreshed its hint. The next submit was decided under P2.
+  * The form showed all four limit messages and sent no request.
+
+Things noticed in run 2 that are not fixed yet:
+
+* A name of 120 emoji is refused, because Java counts UTF-16 units (240). Postgres would store it.
+* A lowercase `"p1"` version gets `409` "the rules changed" instead of `400` "unknown version".
+* Unknown extra JSON fields are ignored, not refused.
+* An id of 2^63 says "must be a whole number", but it is a whole number that is too large.
+* A wrong type inside `coBorrower` names the field `name` without saying it belongs to the co-borrower.
+
+## Property tests
+
+A property test runs one rule against thousands of generated inputs, including extreme ones, instead of a few hand-picked cases. The generator is about 40 lines written in this project (`Property.forAll` in Java, `forAll` in TypeScript), with no extra library. Each run uses a new seed. A failure prints the seed, the try number and the input, and `-Dproperty.seed=...` or `PROPERTY_SEED=...` replays it.
+
+| Property | Test | Tries per run | Guards bug |
+|---|---|---|---|
+| Every request is refused with a readable error or fits every column of `schema.sql`. Column sizes are read from the schema file itself. | `AcceptedInputFitsTheDatabasePropertyTest` | 20,000 | 1 |
+| Every review reason is refused or fits its column. | `AcceptedInputFitsTheDatabasePropertyTest` | 5,000 | 1 |
+| Every accepted request is decided exactly by its policy: score equals the factor sum, net income is above 0, the hard limit denies, then the bands. | `DecisionPropertyTest` | 20,000 | 1 |
+| A co-borrower never lowers the score or worsens the decision. A higher state tax never improves it. | `DecisionPropertyTest` | 5,000 each | |
+| Money keeps exact cents or is refused, never rounded. | `MoneyPropertyTest` | 50,000 | 3 |
+| A wrong JSON type is always refused, and well typed JSON still reads exactly. | `StrictJsonPropertyTest` | 5,000 + 2,000 | 3 |
+| A submit is decided only under the exact versions the form showed. | `VersionCheckPropertyTest` | 20,000 | 2 |
+| Random payloads never get a `5xx`, every refusal has a `detail`, every `201` reloads identically, and only accepted ones are stored. | `ApiFuzzIT` (real server and Postgres) | 400 | 1, 2, 3 |
+| Random path ids and review bodies never get a `5xx`. | `ApiFuzzIT` | 200 | 4 |
+| Any review URL id becomes a positive whole number that prints back the same, or a readable error. | `ids.property.test.ts` | 20,000 + 5,000 | 4 |
+| An error shown to the user is never a raw response body. | `http.property.test.ts` | 20,000 | 4 |
+| Anything the form accepts is inside the backend limits. | `validation.property.test.ts` | 30,000 per field kind | 1 |
+| The payload always carries the versions the form showed, and a closed co-borrower toggle never sends one. | `validation.property.test.ts` | 10,000 | 2 |
+
+To show the tests really guard the bugs, each bug was put back into the code on purpose, one at a time, and the matching tests were run:
+
+| Bug put back | Caught by |
+|---|---|
+| No upper limit on yearly income | `AcceptedInputFitsTheDatabasePropertyTest` |
+| No length limit on the name | `AcceptedInputFitsTheDatabasePropertyTest` |
+| Yearly income down to 0.01 (divide by zero) | `AcceptedInputFitsTheDatabasePropertyTest` |
+| Version check skipped | `VersionCheckPropertyTest` |
+| Strict JSON removed | `StrictJsonPropertyTest` |
+| Review id parsed with `Number(raw)` | `ids.property.test.ts` |
+| Error text shows the raw body | `http.property.test.ts` |
+| Payload ignores the shown versions | `validation.property.test.ts` |
+| Form income cap above the backend's | `validation.property.test.ts` |
+
+All 9 were caught. The first version of the schema property missed two of them: income with no cap, and the divide by zero. A fully random request almost always failed on another field first, so an extreme income never reached the column check. The generator now starts from a valid request and breaks one field at a time, and it catches both.
+
 ## Printscreens
 
 ### Apply page
