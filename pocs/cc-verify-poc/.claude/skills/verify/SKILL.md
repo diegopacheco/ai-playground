@@ -4,7 +4,7 @@ description: Build, run and drive the loan app (Spring Boot API + React UI + Pos
 ---
 
 ## Start and stop
-* `./scripts/start-all.sh` starts postgres (podman), the backend jar and the Vite dev server, and prints the links. It builds the jar only if it is missing, so run `./scripts/build-backend.sh` after backend changes.
+* `./scripts/start-all.sh` starts postgres (podman), the backend jar and the Vite dev server, and prints the links. It rebuilds the backend jar on every start, so a stale jar never runs.
 * Ports live in `scripts/ports.env`: backend 8481, frontend 5481, postgres 5457. Logs in `.run/logs/`.
 * `./scripts/stop-all.sh` stops everything; `./scripts/status.sh` exits non-zero while anything is DOWN.
 
