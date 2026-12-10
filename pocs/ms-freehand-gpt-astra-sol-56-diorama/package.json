@@ -1,0 +1,14 @@
+{
+  "name": "brasil-em-miniatura",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bash scripts/build-all.sh",
+    "start": "bash scripts/start-all.sh",
+    "test": "bash scripts/test-all.sh"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
+  }
+}

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f3ea">
+  <meta name="description" content="Little places, big stories. Explore Brazil through living, handcrafted pixel-art dioramas.">
+  <title>Brasil em Miniatura · Little places, big stories</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="src/style.css">
+  <script defer src="src/world.js"></script>
+  <script defer src="src/renderer.js"></script>
+  <script defer src="src/app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="Brasil em Miniatura home"><img src="assets/logo.svg" alt="Brasil em Miniatura" width="210" height="48"></a>
+    <span class="header-note">A LITTLE WINDOW INTO A VERY BIG COUNTRY</span>
+    <button class="about-button" id="about-open">About the collection <span aria-hidden="true">↗</span></button>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <div><div class="eyebrow"><span></span> THE PIXEL POSTCARD COLLECTION</div><h1 id="page-title">Small worlds. <em>Alma brasileira.</em></h1><p>A little sun, a little saudade. A whole lot of Brazil.</p></div>
+      <div class="collection-mark"><span class="mini-flag" aria-hidden="true"><i></i></span><span>MADE OF PIXELS.<br>FULL OF LIFE.</span></div>
+    </section>
+    <section class="viewer" aria-label="Interactive Brazil pixel-art diorama">
+      <div class="scene-heading"><span class="scene-number" id="scene-number">01 / 03</span><div><h2 id="scene-title">Rio de Janeiro</h2><span id="scene-subtitle">THE MARVELOUS CITY</span></div></div>
+      <div class="scene-weather"><span id="weather-icon" aria-hidden="true">☀</span><div><span id="weather-label">A little afternoon sunshine</span><small id="coordinates">22°54′ S &nbsp; 43°12′ W</small></div></div>
+      <canvas id="diorama" width="840" height="500" tabindex="0" aria-label="Pixel-art Rio de Janeiro: Christ the Redeemer, colorful hillside homes, Sugarloaf Mountain and Copacabana beach. Drag to move, use plus and minus to zoom."></canvas>
+      <div class="landmark-layer" id="landmarks"></div>
+      <div class="scene-caption"><span class="live-dot"></span><span id="scene-status">A living little postcard</span></div>
+      <div class="compass" aria-hidden="true"><span>N</span><svg viewBox="0 0 40 40"><path d="m20 5 6 15-6-3-6 3z" fill="currentColor"/><path d="m20 35-6-15 6 3 6-3z" fill="none" stroke="currentColor"/><path d="M3 20h7m20 0h7" stroke="currentColor"/></svg></div>
+      <div class="viewer-toolbar">
+        <div class="time-controls" role="group" aria-label="Time of day"><button data-time="day" class="active" aria-pressed="true"><span aria-hidden="true">☀</span> Daylight</button><button data-time="sunset" aria-pressed="false"><span aria-hidden="true">◒</span> Golden hour</button><button data-time="night" aria-pressed="false"><span aria-hidden="true">☾</span> Nightfall</button></div>
+        <span class="toolbar-divider"></span>
+        <div class="view-controls"><button id="zoom-out" aria-label="Zoom out">−</button><span id="zoom-label">100%</span><button id="zoom-in" aria-label="Zoom in">+</button><button id="reset-view" aria-label="Reset view" title="Reset view">⟲</button></div>
+      </div>
+      <div class="side-tools"><button id="toggle-labels" aria-label="Hide landmarks" aria-pressed="true" title="Show or hide landmarks"><svg viewBox="0 0 24 24"><path d="M19 10c0 5-7 10-7 10S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2"/></svg></button><button id="toggle-motion" aria-label="Pause animation" aria-pressed="false" title="Pause or play animation"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button><button id="save-postcard" aria-label="Save postcard" title="Save postcard"><svg viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M5 15v5h14v-5"/></svg></button></div>
+      <div class="scene-hint">DRAG TO WANDER <span>·</span> CLICK A LANDMARK TO DISCOVER</div>
+      <div class="toast" id="toast" role="status"></div>
+    </section>
+    <section class="collection" aria-label="Choose your postcard">
+      <div class="collection-label"><span>THE COLLECTION</span><p>Where shall we go?</p></div>
+      <div class="destination-list" role="group" aria-label="Destinations">
+        <button class="destination active" data-scene="rio" aria-pressed="true"><canvas width="100" height="72" data-thumbnail="rio" aria-hidden="true"></canvas><span><small>01 · RIO DE JANEIRO</small><strong>Between mountains & sea</strong><em>The rhythm of the coast</em></span><span class="destination-arrow" aria-hidden="true">↗</span></button>
+        <button class="destination" data-scene="amazon" aria-pressed="false"><canvas width="100" height="72" data-thumbnail="amazon" aria-hidden="true"></canvas><span><small>02 · AMAZÔNIA</small><strong>A world of green</strong><em>Deep in the heart of nature</em></span><span class="destination-arrow" aria-hidden="true">↗</span></button>
+        <button class="destination" data-scene="salvador" aria-pressed="false"><canvas width="100" height="72" data-thumbnail="salvador" aria-hidden="true"></canvas><span><small>03 · SALVADOR</small><strong>Colors of the soul</strong><em>Where every street sings</em></span><span class="destination-arrow" aria-hidden="true">↗</span></button>
+      </div>
+    </section>
+    <footer><span>Every pixel has a place. Every place has a story.</span><span>CRAFTED WITH <span class="pixel-heart" aria-label="love">♥</span> & A BRAZILIAN SOUL <span class="footer-index">VOL. 001 / BRASIL</span></span></footer>
+  </main>
+  <dialog id="info-dialog"><button class="dialog-close" id="dialog-close" aria-label="Close information">×</button><span class="eyebrow" id="dialog-eyebrow">BEHIND THE PIXELS</span><h2 id="dialog-title">A country, in miniature.</h2><p id="dialog-description">Three little worlds inspired by Brazil. Built one pixel at a time, from the mountains of Rio to the rivers of the Amazon and the colorful streets of Salvador. These are playful interpretations of real places, made to wander through slowly.</p><div class="dialog-foot" id="dialog-foot">No tickets. No rush. Just a little curiosity.</div></dialog>
+</body>
+</html>
