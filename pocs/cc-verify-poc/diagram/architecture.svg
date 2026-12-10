@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 1200 1200">
+<defs>
+<style>@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;700');
+.t{font-family:Caveat,'Comic Sans MS',cursive;font-size:30px;font-weight:700;text-anchor:middle;fill:#1d1d1b}
+.s{font-family:Caveat,'Comic Sans MS',cursive;font-size:23px;text-anchor:middle;fill:#333}
+.l{font-family:Caveat,'Comic Sans MS',cursive;font-size:22px;text-anchor:middle;fill:#444}
+.h{font-family:Caveat,'Comic Sans MS',cursive;font-size:46px;font-weight:700;text-anchor:middle;fill:#1d1d1b}</style>
+<filter id="wob"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b2b2b"/></marker>
+</defs>
+<rect width="1200" height="1200" fill="#fffdf8"/>
+<text x="600" y="80" class="h">Loan application app</text>
+<g filter="url(#wob)"><rect x="60" y="150" width="460" height="220" rx="14" fill="#dbe7ff" stroke="#2b2b2b" stroke-width="2.2"/></g>
+<text x="290" y="188" class="t">React UI (Bun + Vite)</text><text x="290" y="222" class="s">TanStack Router Query Form Table</text><text x="290" y="250" class="s">/apply: form and instant decision</text><text x="290" y="278" class="s">/applications: list and review</text><text x="290" y="306" class="s">http.ts sends X-Correlation-Id</text>
+<g filter="url(#wob)"><rect x="680" y="150" width="460" height="220" rx="14" fill="#fde2e4" stroke="#2b2b2b" stroke-width="2.2"/></g>
+<text x="910" y="188" class="t">Spring Boot 4.2 API</text><text x="910" y="222" class="s">ApplicationsController</text><text x="910" y="250" class="s">LoanApplicationService</text><text x="910" y="278" class="s">Applicant + LoanTerms validate input</text><text x="910" y="306" class="s">ApiErrors maps errors to ProblemDetail</text>
+<g filter="url(#wob)"><rect x="680" y="500" width="460" height="240" rx="14" fill="#fff1c1" stroke="#2b2b2b" stroke-width="2.2"/></g>
+<text x="910" y="538" class="t">LoanPolicy</text><text x="910" y="572" class="s">payment = 9% a year, amortized</text><text x="910" y="600" class="s">share = payment / monthly income</text><text x="910" y="628" class="s">share up to 30%: APPROVED</text><text x="910" y="656" class="s">30% to 45%: IN_REVIEW</text><text x="910" y="684" class="s">over 45%: REJECTED</text>
+<g filter="url(#wob)"><rect x="60" y="500" width="460" height="170" rx="14" fill="#e2f0cb" stroke="#2b2b2b" stroke-width="2.2"/></g>
+<text x="290" y="538" class="t">Postgres 17 (podman)</text><text x="290" y="572" class="s">table loan_applications</text><text x="290" y="600" class="s">Spring Data JDBC repository</text>
+<g filter="url(#wob)"><rect x="60" y="850" width="1080" height="190" rx="14" fill="#e9dcf7" stroke="#2b2b2b" stroke-width="2.2"/></g>
+<text x="600" y="888" class="t">Application lifecycle</text><text x="600" y="922" class="s">submit: LoanPolicy decides at once</text><text x="600" y="950" class="s">APPROVED and REJECTED are final, decided_at is set</text><text x="600" y="978" class="s">IN_REVIEW waits for a reviewer: approve or reject once</text><text x="600" y="1006" class="s">a second review returns 409 Conflict</text>
+<path d="M520,250 Q600,225 678,250" fill="none" stroke="#2b2b2b" stroke-width="2.4" marker-end="url(#ah)"/><text x="600" y="290" class="l">/api via</text><text x="600" y="316" class="l">Vite proxy</text>
+<path d="M910,370 Q940,435 910,498" fill="none" stroke="#2b2b2b" stroke-width="2.4" marker-end="url(#ah)"/><text x="1010" y="445" class="l">decide(terms)</text>
+<path d="M680,330 Q590,420 522,520" fill="none" stroke="#2b2b2b" stroke-width="2.4" marker-end="url(#ah)"/><text x="560" y="400" class="l">save / find</text>
+<path d="M910,740 Q930,795 905,848" fill="none" stroke="#2b2b2b" stroke-width="2.4" marker-end="url(#ah)"/><text x="990" y="800" class="l">status</text>
+</svg>

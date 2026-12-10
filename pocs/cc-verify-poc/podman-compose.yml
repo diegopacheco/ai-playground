@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: docker.io/library/postgres:17-alpine
+    container_name: loan-app-postgres
+    environment:
+      POSTGRES_DB: loans
+      POSTGRES_USER: loans
+      POSTGRES_PASSWORD: loans
+    ports:
+      - "${POSTGRES_PORT}:5432"
+    volumes:
+      - loan-app-data:/var/lib/postgresql/data
+
+volumes:
+  loan-app-data:

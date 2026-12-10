@@ -1,0 +1,20 @@
+server:
+  port: ${BACKEND_PORT:8481}
+
+spring:
+  application:
+    name: loan-app
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: jdbc:postgresql://localhost:${POSTGRES_PORT:5457}/loans
+    username: loans
+    password: loans
+  sql:
+    init:
+      mode: always
+
+logging:
+  pattern:
+    console: "%d{HH:mm:ss.SSS} %-5level %logger{20} %msg %kvp%n"
