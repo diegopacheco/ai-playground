@@ -32,6 +32,12 @@ export function num(o: Json, key: string): number {
   return typeof value === "number" ? value : fail(`${key} must be a number`);
 }
 
+export function optionalNum(o: Json, key: string): number | null {
+  const value = o[key];
+  if (value === null || value === undefined) return null;
+  return typeof value === "number" ? value : fail(`${key} must be a number`);
+}
+
 export function bool(o: Json, key: string): boolean {
   const value = o[key];
   return typeof value === "boolean" ? value : fail(`${key} must be true or false`);

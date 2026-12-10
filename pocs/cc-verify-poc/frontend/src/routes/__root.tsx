@@ -11,6 +11,9 @@ function Layout() {
         <Link to="/applications" activeProps={{ className: "active" }}>
           Review applications
         </Link>
+        <Link to="/policy" activeProps={{ className: "active" }}>
+          Policy and terms
+        </Link>
       </nav>
       <main>
         <Outlet />

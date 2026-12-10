@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApplicationsRouteImport } from './routes/applications'
 import { Route as ApplyRouteImport } from './routes/apply'
+import { Route as PolicyRouteImport } from './routes/policy'
+import { Route as ReviewApplicationIdRouteImport } from './routes/review.$applicationId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,35 +30,60 @@ const ApplyRoute = ApplyRouteImport.update({
   path: '/apply',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PolicyRoute = PolicyRouteImport.update({
+  id: '/policy',
+  path: '/policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReviewApplicationIdRoute = ReviewApplicationIdRouteImport.update({
+  id: '/review/$applicationId',
+  path: '/review/$applicationId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/applications': typeof ApplicationsRoute
   '/apply': typeof ApplyRoute
+  '/policy': typeof PolicyRoute
+  '/review/$applicationId': typeof ReviewApplicationIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/applications': typeof ApplicationsRoute
   '/apply': typeof ApplyRoute
+  '/policy': typeof PolicyRoute
+  '/review/$applicationId': typeof ReviewApplicationIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/applications': typeof ApplicationsRoute
   '/apply': typeof ApplyRoute
+  '/policy': typeof PolicyRoute
+  '/review/$applicationId': typeof ReviewApplicationIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/applications' | '/apply'
+  fullPaths:
+    '/' | '/applications' | '/apply' | '/policy' | '/review/$applicationId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/applications' | '/apply'
-  id: '__root__' | '/' | '/applications' | '/apply'
+  to: '/' | '/applications' | '/apply' | '/policy' | '/review/$applicationId'
+  id:
+    | '__root__'
+    | '/'
+    | '/applications'
+    | '/apply'
+    | '/policy'
+    | '/review/$applicationId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ApplicationsRoute: typeof ApplicationsRoute
   ApplyRoute: typeof ApplyRoute
+  PolicyRoute: typeof PolicyRoute
+  ReviewApplicationIdRoute: typeof ReviewApplicationIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -82,6 +109,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApplyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/policy': {
+      id: '/policy'
+      path: '/policy'
+      fullPath: '/policy'
+      preLoaderRoute: typeof PolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/review/$applicationId': {
+      id: '/review/$applicationId'
+      path: '/review/$applicationId'
+      fullPath: '/review/$applicationId'
+      preLoaderRoute: typeof ReviewApplicationIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -89,6 +130,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ApplicationsRoute: ApplicationsRoute,
   ApplyRoute: ApplyRoute,
+  PolicyRoute: PolicyRoute,
+  ReviewApplicationIdRoute: ReviewApplicationIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

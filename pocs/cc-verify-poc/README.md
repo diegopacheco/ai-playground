@@ -1,16 +1,18 @@
 # Loan application app
 
-A simple loan application app. A person applies for a loan and gets an answer right away. Borderline cases go to a reviewer, who approves or rejects them once.
+A loan application app. A person applies and gets an answer right away. The decision comes from a repayment score, income after state tax, an optional co-borrower and versioned rules. Admins see why each application got its decision, review borderline cases with a required reason, and switch the policy and terms versions from the UI.
 
 ## How it works
 
-1. The person fills in name, email, yearly income, amount ($1,000 to $100,000) and term (6 to 60 months) on the Apply page.
-2. The UI checks the fields with the same limits as the backend and posts to `POST /api/applications`.
-3. `Applicant` and `LoanTerms` validate the input. Bad input returns `400` with a `ProblemDetail`.
-4. `LoanPolicy` computes the monthly payment with the amortization formula at 9% a year, rounded to cents with `BigDecimal`.
-5. It divides the payment by monthly income. Up to 30% is `APPROVED`, 30% to 45% is `IN_REVIEW`, over 45% is `REJECTED`.
-6. The application is saved in Postgres and the decision with its reason is shown to the person.
-7. On the Review applications page, a reviewer approves or rejects `IN_REVIEW` applications. A second review returns `409`.
+1. The person fills in name, email, state, yearly income, amount, term, credit score, other monthly debts and years at the current job. A co-borrower (name and income) is optional, behind a toggle.
+2. The form limits come from the active terms version (`GET /api/versions`), so the UI and the API refuse the same input.
+3. `POST /api/applications` validates the input in records (`Applicant`, `LoanTerms`, `Household`, `CreditProfile`, `CoBorrower`) and keeps money in cents.
+4. `LoanPolicy` works out the monthly payment at the active terms rate. It then works out household income after the state income tax (`StateTaxes`).
+5. `Scorecard` gives a 0 to 100 repayment score from 5 factors. Each factor keeps its points and a plain-text reason.
+6. If the payment is over the active policy's limit of income after tax, the loan is denied whatever the score. Otherwise the score bands approve, send to review, or deny.
+7. The application is saved with its score, factors, numbers, and the policy and terms versions used.
+8. A reviewer opens `/review/$id`, reads why, writes a reason of at least 10 characters, and approves or rejects once. A second or parallel review returns `409`.
+9. An admin switches the active policy and terms on `/policy`. New applications use the new versions. Old ones keep theirs.
 
 ## Architecture
 
@@ -18,21 +20,37 @@ A simple loan application app. A person applies for a loan and gets an answer ri
 
 ## Features
 
-* Instant decision: the person sees approved, in review or rejected with the payment and the reason on submit.
-* Monthly payment at 9% a year: the person sees what they will really pay before they commit.
-* Human review band: cases between 30% and 45% of income are not auto declined, a person looks at them.
-* One review only: an application decided by a reviewer or by the policy cannot be flipped later.
-* Same limits in UI and API: the user sees the error before a round trip, and the API still refuses bad input.
+* State income tax: the decision uses what the household keeps after tax, so the same loan can be fine in Texas and denied in Oregon.
+* Co-borrower income: a second earner can turn a denial into an approval, and adds 5 score points.
+* Repayment score from 0 to 100 (credit score 40, debt to income 30, job stability 15, loan term 10, co-borrower 5): one number that tells whether the person will pay back.
+* Hard payment limit: a loan that takes too much of income after tax is denied even with a perfect score.
+* Why page for admins: the decision rule, who decided, where the score lost points, each factor and every number behind it.
+* Reason required to approve or reject: every human decision is saved with its reason.
+* Versioned policy (P1, P2) and terms (T1, T2): switch in one click, with no restart. Each application records the versions that decided it.
+* One review only, even under concurrency: optimistic locking (`row_version`) turns a parallel second review into `409`.
 * Correlation id: every request carries `X-Correlation-Id` from the browser to the backend logs.
 
 ## Stack
 
 * Java 25: records, sealed interfaces and pattern matching keep the decision code small.
 * Spring Boot 4.2 with virtual threads: plain blocking code that still scales.
-* Spring Data JDBC: one repository, no ORM magic.
+* Spring Data JDBC: one aggregate (application plus its factors), with optimistic locking through `@Version`.
 * Postgres 17 in podman: real database for the app and the integration tests.
 * TypeScript 7, Bun 1.4, Vite 8, React 19.3: fast build and test with one tool.
-* TanStack Router, Query, Form, Table: typed routes, server state, form validation and the review table.
+* TanStack Router, Query, Form, Table: typed routes, server state, form validation and tables.
+
+## Versions
+
+| Version | Kind | Rules |
+|---|---|---|
+| T1 | terms | 9% a year, $1,000 to $100,000, 6 to 60 months |
+| T2 | terms | 7.5% a year, $1,000 to $150,000, 6 to 72 months |
+| P1 | policy | payment up to 45% of income after tax, approve from score 70, review from 50 |
+| P2 | policy | payment up to 40% of income after tax, approve from score 75, review from 60 |
+
+Versions are defined in `VersionCatalog`. A new version is a new entry there, with its own tests. The active pair lives in the `active_versions` table and changes through `PUT /api/versions/active` or the Policy and terms page.
+
+State income tax rates in `StateTaxes` are one simplified flat rate per state (51 entries, 9 at 0%). They are not real tax brackets.
 
 ## Contracts / APIs
 
@@ -40,37 +58,46 @@ A simple loan application app. A person applies for a loan and gets an answer ri
 |---|---|---|---|
 | `POST` | `/api/applications` | Submits an application and returns the decision | `400` bad input |
 | `GET` | `/api/applications` | Lists every application, newest first | |
-| `GET` | `/api/applications/{id}` | Returns one application | `404` |
-| `POST` | `/api/applications/{id}/approve` | Reviewer approves an `IN_REVIEW` application | `404`, `409` not in review |
-| `POST` | `/api/applications/{id}/reject` | Reviewer rejects an `IN_REVIEW` application | `404`, `409` not in review |
+| `GET` | `/api/applications/{id}` | Returns one application with its factors | `404` |
+| `POST` | `/api/applications/{id}/approve` | Reviewer approves, body `{"reason": "..."}` | `400` no reason, `404`, `409` not in review or changed at the same time |
+| `POST` | `/api/applications/{id}/reject` | Reviewer rejects, body `{"reason": "..."}` | same as approve |
+| `GET` | `/api/versions` | Active versions and the full catalog | |
+| `PUT` | `/api/versions/active` | Switches versions, body `{"policyVersion":"P2","termsVersion":"T2"}` | `400` unknown version |
+| `GET` | `/api/states` | States with their income tax rate | |
 
 Request:
 
 ```json
-{ "applicantName": "Ana Silva", "email": "ana@mail.com", "annualIncome": 60000, "amount": 10000, "termMonths": 36 }
-```
-
-Response:
-
-```json
 {
-  "id": 1, "applicantName": "Ana Silva", "email": "ana@mail.com", "annualIncome": 60000, "amount": 10000,
-  "termMonths": 36, "monthlyPayment": 318.00, "status": "APPROVED",
-  "reason": "payment is 6.4% of monthly income, at or under 30%",
-  "createdAt": "2026-12-09T10:00:00Z", "decidedAt": "2026-12-09T10:00:00Z"
+  "applicantName": "Ana Silva", "email": "ana@mail.com", "state": "CA", "annualIncome": 48000,
+  "amount": 18000, "termMonths": 36, "creditScore": 735, "monthlyDebts": 400, "yearsEmployed": 4,
+  "coBorrower": { "name": "Marco Rossi", "annualIncome": 36000 }
 }
 ```
 
-Errors use `ProblemDetail`: `{ "status": 400, "detail": "amount must be between 1000 and 100000" }`.
+Response (shortened):
+
+```json
+{
+  "id": 29, "state": "CA", "stateTaxPercent": 6.00, "policyVersion": "P1", "termsVersion": "T1",
+  "monthlyPayment": 572.40, "netMonthlyIncome": 6580.00, "paymentSharePercent": 8.7, "debtToIncomePercent": 14.8,
+  "score": 81, "status": "APPROVED", "reason": "repayment score 81 of 100 is 70 or more (policy P1)",
+  "decidedBy": "policy", "reviewNote": null,
+  "factors": [ { "name": "Credit score", "points": 31, "maxPoints": 40, "detail": "credit score 735 on a 300 to 850 scale" } ]
+}
+```
+
+Errors use `ProblemDetail`: `{ "status": 400, "detail": "amount must be between 1000 and 100000 under terms T1" }`.
 
 ## Key data structures and design decisions
 
-* `Decision` is a sealed interface with `Approved`, `NeedsReview` and `Declined`. The `switch` that maps it to `Status` fails to compile if a case is missing.
-* `LoanTerms` and `Applicant` are records that validate in the constructor, so the policy only sees valid values.
-* `LoanApplication.reviewed` is the only way to change a status, and it refuses anything that is not `IN_REVIEW`.
-* Money is `BigDecimal` in Java and `numeric(14,2)` in Postgres. Payments round half even to cents.
-* The clock is injected, so tests control `createdAt` and `decidedAt`.
-* Review mutations are not optimistic. A loan decision is money, so the UI waits for the server.
+* `Decision` is a sealed interface (`Approved`, `NeedsReview`, `Declined`) that carries an `Assessment`: payment, net income, shares, score and factors. The switch that maps it to `Status` fails to compile if a case is missing.
+* `LoanPolicy.judge(assessment, policy)` is separate from `assess(case)`, so the bands and the hard limit can be tested with any score.
+* Versions are code, not data: each one is reviewed and tested, and an unknown id is refused instead of falling back to a default.
+* Applications store their version ids and the full explanation, so a decision can be explained later even after the active versions change.
+* Money is `BigDecimal` with exactly 2 decimals (`Money.cents`). More decimals are refused, so a reloaded application matches the one returned at submit.
+* `LoanApplication.reviewed` is the only way to change a status. It keeps the policy reason and adds the reviewer's reason.
+* Review mutations are not optimistic in the UI. A loan decision is money, so the UI waits for the server.
 
 ## How to run
 
@@ -84,41 +111,95 @@ Errors use `ProblemDetail`: `{ "status": 400, "detail": "amount must be between 
 
 Tests:
 
-* Backend unit (JUnit, 14 tests): payment math, the 30% and 45% limits, input limits, status changes.
-* Frontend unit (bun test, 8 tests): form rules match the API limits, API payload parsing.
-* Backend integration (JUnit plus Postgres, 5 tests): the full HTTP flow for approve, review, decline, bad input and correlation id.
+* Backend unit (JUnit, 42 tests):
+  * payment math checked against an independent amortization schedule for 72 amount, term and rate combinations
+  * every score band edge
+  * hard limit at 45.0% and 45.1%
+  * P1 and P2 split on the same cases
+  * T1 and T2 limits and rates
+  * a state flipping the decision
+  * a co-borrower flipping the decision
+  * debts moving one loan from approved to review to denied
+  * money in cents
+  * all 51 states
+  * broken versions refused
+* Backend integration (JUnit plus Postgres, 10 tests):
+  * 8 parallel approve and reject clicks where exactly one wins
+  * a version switch that changes new decisions but not old ones
+  * a required review reason
+  * 13 kinds of bad input
+  * factors reloaded in order
+  * correlation id
+* Frontend unit (bun test, 25 tests):
+  * form limits follow the terms version
+  * cents and whole-number rules
+  * a hidden co-borrower is never sent
+  * review reason length
+  * a payload whose score does not add up is refused
+  * points-lost ordering
+  * the hard limit judged with the application's own policy
 
 ## Printscreens
 
 ### Apply page
 
-![Apply page](printscreens/1-apply-empty.png)
+![Apply](printscreens/1-apply-empty.png)
 
-The form a person sees first. The hint below the form explains the three bands.
+The form under terms T1 and policy P1. The hint below the form shows the active rules.
 
 ### Validation before submit
 
 ![Validation](printscreens/2-apply-validation.png)
 
-An income of 0 and an amount of 500 are refused in the browser with the same limits the API uses.
+$150,000 is over the T1 limit, 900 is not a credit score, and the co-borrower needs a name. The UI refuses these with the same limits as the API.
 
 ### Instant decision
 
 ![Decision](printscreens/3-apply-decision.png)
 
-A $12,000 loan for 24 months on a $72,000 income. The payment is $548.22, 9.1% of monthly income, so it is approved at once.
+Sofia in California with co-borrower Marco. Score 81, approved at once by policy P1.
 
-### Review applications
+### All applications
 
-![Review](printscreens/4-applications-review.png)
+![Applications](printscreens/4-applications.png)
 
-Every application, newest first. Ravi Patel is in review at 38.2% of income, so only that row has Approve and Reject buttons.
+Every application with state, payment share, score, status and the versions that decided it. Rows in review have a Review button. The others have Why.
 
-### After the reviewer approves
+### Why page for a case in review
 
-![After approve](printscreens/5-applications-after-approve.png)
+![In review](printscreens/5-why-in-review.png)
 
-The reviewer approved Ravi Patel. The row now says "approved by a reviewer" and has no review buttons, because a decision can only be made once.
+John Park scored 59, so a reviewer decides. The page lists where the score lost points, every factor, and the numbers. The reviewer typed "ok", which is refused because a reason needs at least 10 characters.
+
+### After a reviewer approves
+
+![After review](printscreens/6-why-after-review.png)
+
+Ravi Patel was approved by a reviewer. The reviewer's reason is saved next to the original policy explanation.
+
+### Denied by the hard limit
+
+![Hard limit](printscreens/7-why-hard-limit.png)
+
+Lee Chen has a credit score of 810, but after Oregon's 8.75% tax the payment takes 66.8% of income. P1 never lends above 45%, so the score of 62 did not count.
+
+### Policy and terms
+
+![Policy and terms](printscreens/8-policy-and-terms.png)
+
+The active versions and the full catalog.
+
+### After switching to P2 and T2
+
+![Switched](printscreens/9-policy-switched.png)
+
+The admin switched to the strict policy and the lower-rate terms. No restart is needed.
+
+### Apply page under P2 and T2
+
+![Apply under P2 T2](printscreens/10-apply-under-p2-t2.png)
+
+The form hint and limits follow the new versions at once: 7.5% a year, up to $150,000 and 72 months, approve from 75.
 
 ## Scripts
 

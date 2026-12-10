@@ -56,3 +56,22 @@ button.small { padding: 4px 10px; font-size: 13px; }
 button.ghost { background: transparent; color: var(--bad); border: 1px solid var(--bad); }
 .hint { font-size: 12px; color: var(--muted); }
 .field .invalid { color: var(--bad); font-size: 12px; }
+.form .co-borrower { flex-basis: 100%; display: flex; flex-direction: column; gap: 10px; }
+.form .row { display: flex; flex-wrap: wrap; gap: 12px; }
+.check { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--ink); }
+.field.wide textarea { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; width: 100%; }
+.field.wide { width: 100%; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; margin: 12px 0; }
+.panel h2 { margin-top: 0; display: flex; gap: 10px; align-items: center; }
+.panel h3 { font-size: 15px; margin: 14px 0 6px; }
+.panel li { line-height: 1.6; font-size: 14px; }
+.detail { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; }
+.facts th { background: transparent; font-weight: 500; color: var(--muted); width: 50%; }
+.meter { width: 90px; height: 8px; border-radius: 4px; background: #eee; display: inline-block; margin-right: 8px; vertical-align: middle; overflow: hidden; }
+.table td:has(> .meter) { white-space: nowrap; }
+.meter span { display: block; height: 100%; background: var(--accent); }
+.note { margin: 8px 0; padding: 8px 12px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 4px; }
+.ok { color: var(--ok); background: var(--ok-soft); border-radius: 6px; padding: 8px 12px; }
+.button-link { background: var(--accent); color: #fff; padding: 4px 10px; border-radius: 6px; text-decoration: none; font-size: 13px; }
+tr.current td { background: var(--accent-soft); }
+.skeleton-form { flex-direction: column; align-items: stretch; }

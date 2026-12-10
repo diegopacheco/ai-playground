@@ -1,5 +1,6 @@
 package com.github.diegopacheco.loanapp.features.applications;
 
+import com.github.diegopacheco.loanapp.features.versions.VersionService;
 import com.github.diegopacheco.loanapp.platform.AppLogger;
 import com.github.diegopacheco.loanapp.platform.NotFound;
 import java.time.Clock;
@@ -11,28 +12,31 @@ import org.springframework.stereotype.Service;
 public class LoanApplicationService {
     private static final AppLogger log = AppLogger.of(LoanApplicationService.class);
     private final LoanApplicationRepository applications;
+    private final VersionService versions;
     private final Clock clock;
 
-    LoanApplicationService(LoanApplicationRepository applications, Clock clock) {
+    LoanApplicationService(LoanApplicationRepository applications, VersionService versions, Clock clock) {
         this.applications = applications;
+        this.versions = versions;
         this.clock = clock;
     }
 
     public ApplicationView submit(SubmitApplicationRequest request) {
         Applicant applicant = request.applicant();
-        LoanTerms terms = request.terms();
-        Decision decision = LoanPolicy.decide(terms);
-        LoanApplication saved = applications.save(LoanApplication.of(applicant, terms, decision, clock.instant()));
-        log.info("application submitted", Map.of("applicationId", saved.id(), "status", saved.status()));
+        LoanCase loanCase = request.loanCase(versions.current());
+        Decision decision = LoanPolicy.decide(loanCase);
+        LoanApplication saved = applications.save(LoanApplication.of(applicant, loanCase, decision, clock.instant()));
+        log.info("application submitted", Map.of("applicationId", saved.id(), "status", saved.status(),
+                "score", saved.score(), "policy", saved.policyVersion(), "terms", saved.termsVersion()));
         return saved.view();
     }
 
-    public ApplicationView approve(long id) {
-        return review(id, Status.APPROVED, "approved by a reviewer");
+    public ApplicationView approve(long id, ReviewRequest request) {
+        return review(id, Status.APPROVED, request);
     }
 
-    public ApplicationView reject(long id) {
-        return review(id, Status.REJECTED, "rejected by a reviewer");
+    public ApplicationView reject(long id, ReviewRequest request) {
+        return review(id, Status.REJECTED, request);
     }
 
     public List<ApplicationView> all() {
@@ -43,8 +47,9 @@ public class LoanApplicationService {
         return find(id).view();
     }
 
-    private ApplicationView review(long id, Status outcome, String why) {
-        LoanApplication saved = applications.save(find(id).reviewed(outcome, why, clock.instant()));
+    private ApplicationView review(long id, Status outcome, ReviewRequest request) {
+        ReviewNote note = new ReviewNote(request == null ? null : request.reason());
+        LoanApplication saved = applications.save(find(id).reviewed(outcome, note, clock.instant()));
         log.info("application reviewed", Map.of("applicationId", id, "status", outcome));
         return saved.view();
     }

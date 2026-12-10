@@ -1,23 +1,19 @@
 package com.github.diegopacheco.loanapp.features.applications;
 
+import com.github.diegopacheco.loanapp.features.versions.TermsVersion;
 import com.github.diegopacheco.loanapp.platform.InvalidValue;
 import java.math.BigDecimal;
 
-record LoanTerms(BigDecimal amount, int termMonths, BigDecimal annualIncome) {
-    static final BigDecimal MIN_AMOUNT = new BigDecimal("1000");
-    static final BigDecimal MAX_AMOUNT = new BigDecimal("100000");
-    static final int MIN_TERM = 6;
-    static final int MAX_TERM = 60;
-
+record LoanTerms(BigDecimal amount, int termMonths, TermsVersion version) {
     LoanTerms {
-        if (amount == null || amount.compareTo(MIN_AMOUNT) < 0 || amount.compareTo(MAX_AMOUNT) > 0) {
-            throw new InvalidValue("amount must be between 1000 and 100000");
+        amount = Money.cents(amount, "amount");
+        if (!version.allowsAmount(amount)) {
+            throw new InvalidValue("amount must be between " + version.minAmount().toPlainString() + " and "
+                    + version.maxAmount().toPlainString() + " under terms " + version.version());
         }
-        if (termMonths < MIN_TERM || termMonths > MAX_TERM) {
-            throw new InvalidValue("term must be between 6 and 60 months");
-        }
-        if (annualIncome == null || annualIncome.signum() <= 0) {
-            throw new InvalidValue("annual income must be greater than 0");
+        if (!version.allowsTerm(termMonths)) {
+            throw new InvalidValue("term must be between " + version.minTermMonths() + " and " + version.maxTermMonths()
+                    + " months under terms " + version.version());
         }
     }
 }

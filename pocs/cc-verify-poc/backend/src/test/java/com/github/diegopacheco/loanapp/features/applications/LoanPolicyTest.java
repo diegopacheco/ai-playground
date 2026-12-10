@@ -4,51 +4,49 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.github.diegopacheco.loanapp.features.versions.PolicyVersion;
 import java.math.BigDecimal;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class LoanPolicyTest {
 
     @Test
-    void monthlyPaymentMatchesTheStandardAmortizationTableAtNinePercent() {
-        assertEquals(new BigDecimal("318.00"), LoanPolicy.monthlyPayment(new BigDecimal("10000"), 36));
-        assertEquals(new BigDecimal("171.07"), LoanPolicy.monthlyPayment(new BigDecimal("1000"), 6));
-        assertEquals(new BigDecimal("2075.84"), LoanPolicy.monthlyPayment(new BigDecimal("100000"), 60));
+    void underPolicyP1ScoreBandsSplitExactlyAt70And50() {
+        assertInstanceOf(Decision.Approved.class, judge(70, "10.0", Cases.P1));
+        assertInstanceOf(Decision.NeedsReview.class, judge(69, "10.0", Cases.P1));
+        assertInstanceOf(Decision.NeedsReview.class, judge(50, "10.0", Cases.P1));
+        assertInstanceOf(Decision.Declined.class, judge(49, "10.0", Cases.P1));
     }
 
     @Test
-    void aLongerTermLowersThePaymentButTheBorrowerPaysMoreInTotal() {
-        BigDecimal shortPay = LoanPolicy.monthlyPayment(new BigDecimal("20000"), 12);
-        BigDecimal longPay = LoanPolicy.monthlyPayment(new BigDecimal("20000"), 48);
-        assertTrue(longPay.compareTo(shortPay) < 0);
-        assertTrue(longPay.multiply(BigDecimal.valueOf(48)).compareTo(shortPay.multiply(BigDecimal.valueOf(12))) > 0);
+    void underPolicyP2TheSameScoresAreTreatedStricter() {
+        assertInstanceOf(Decision.NeedsReview.class, judge(74, "10.0", Cases.P2));
+        assertInstanceOf(Decision.Approved.class, judge(75, "10.0", Cases.P2));
+        assertInstanceOf(Decision.Declined.class, judge(59, "10.0", Cases.P2));
+        assertInstanceOf(Decision.NeedsReview.class, judge(60, "10.0", Cases.P2));
     }
 
     @Test
-    void paymentAtExactlyThirtyPercentOfIncomeIsStillApprovedAutomatically() {
-        Decision d = LoanPolicy.decide(terms("12720"));
-        assertInstanceOf(Decision.Approved.class, d);
-        assertTrue(d.reason().contains("30.0%"), d.reason());
-    }
-
-    @Test
-    void paymentJustOverThirtyPercentGoesToAHumanReviewer() {
-        assertInstanceOf(Decision.NeedsReview.class, LoanPolicy.decide(terms("12719")));
-    }
-
-    @Test
-    void paymentAtExactlyFortyFivePercentIsTheLastCaseAReviewerCanStillSee() {
-        assertInstanceOf(Decision.NeedsReview.class, LoanPolicy.decide(terms("8480")));
-    }
-
-    @Test
-    void paymentOverFortyFivePercentIsDeclinedBecauseTheBorrowerCannotAffordIt() {
-        Decision d = LoanPolicy.decide(terms("8479"));
+    void anUnaffordablePaymentIsDeniedEvenWithAPerfectScore() {
+        assertInstanceOf(Decision.Approved.class, judge(100, "45.0", Cases.P1));
+        Decision d = judge(100, "45.1", Cases.P1);
         assertInstanceOf(Decision.Declined.class, d);
-        assertTrue(d.reason().contains("over 45%"), d.reason());
+        assertTrue(d.reason().contains("whatever the score"), d.reason());
+        assertInstanceOf(Decision.Approved.class, judge(100, "40.0", Cases.P2));
+        assertInstanceOf(Decision.Declined.class, judge(100, "40.1", Cases.P2));
     }
 
-    private static LoanTerms terms(String annualIncome) {
-        return new LoanTerms(new BigDecimal("10000"), 36, new BigDecimal(annualIncome));
+    @Test
+    void everyReasonNamesThePolicyVersionSoOldDecisionsCanBeTracedAfterASwitch() {
+        assertTrue(judge(80, "10.0", Cases.P1).reason().endsWith("(policy P1)"));
+        assertTrue(judge(80, "10.0", Cases.P2).reason().endsWith("(policy P2)"));
+        assertTrue(judge(10, "99.0", Cases.P2).reason().contains("40% limit"));
+    }
+
+    private static Decision judge(int score, String sharePercent, PolicyVersion policy) {
+        Assessment a = new Assessment(new BigDecimal("318.00"), new BigDecimal("7000.00"), new BigDecimal(sharePercent),
+                new BigDecimal(sharePercent), score, List.of());
+        return LoanPolicy.judge(a, policy, "TX");
     }
 }

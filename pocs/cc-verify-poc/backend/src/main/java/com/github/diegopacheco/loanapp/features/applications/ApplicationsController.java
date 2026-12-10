@@ -36,12 +36,12 @@ public class ApplicationsController {
     }
 
     @PostMapping("/{id}/approve")
-    public ApplicationView approve(@PathVariable long id) {
-        return service.approve(id);
+    public ApplicationView approve(@PathVariable long id, @RequestBody(required = false) ReviewRequest request) {
+        return service.approve(id, request);
     }
 
     @PostMapping("/{id}/reject")
-    public ApplicationView reject(@PathVariable long id) {
-        return service.reject(id);
+    public ApplicationView reject(@PathVariable long id, @RequestBody(required = false) ReviewRequest request) {
+        return service.reject(id, request);
     }
 }

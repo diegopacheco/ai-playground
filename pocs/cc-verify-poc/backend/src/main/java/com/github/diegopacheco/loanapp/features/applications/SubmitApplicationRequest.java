@@ -1,14 +1,32 @@
 package com.github.diegopacheco.loanapp.features.applications;
 
+import com.github.diegopacheco.loanapp.features.states.StateTaxes;
+import com.github.diegopacheco.loanapp.features.versions.ActiveVersions;
+import com.github.diegopacheco.loanapp.platform.InvalidValue;
 import java.math.BigDecimal;
 
-public record SubmitApplicationRequest(String applicantName, String email, BigDecimal annualIncome, BigDecimal amount,
-        Integer termMonths) {
+public record SubmitApplicationRequest(String applicantName, String email, String state, BigDecimal annualIncome,
+        BigDecimal amount, Integer termMonths, Integer creditScore, BigDecimal monthlyDebts, Integer yearsEmployed,
+        CoBorrowerRequest coBorrower) {
+
     Applicant applicant() {
         return new Applicant(applicantName, email);
     }
 
-    LoanTerms terms() {
-        return new LoanTerms(amount, termMonths == null ? 0 : termMonths, annualIncome);
+    LoanCase loanCase(ActiveVersions active) {
+        CoBorrower partner = coBorrower == null ? null : new CoBorrower(coBorrower.name(), coBorrower.annualIncome());
+        return new LoanCase(
+                new LoanTerms(amount, required(termMonths, "term"), active.terms()),
+                new Household(annualIncome, partner),
+                new CreditProfile(required(creditScore, "credit score"), monthlyDebts, required(yearsEmployed, "years at current job")),
+                StateTaxes.find(state),
+                active.policy());
+    }
+
+    private static int required(Integer value, String field) {
+        if (value == null) {
+            throw new InvalidValue(field + " is required");
+        }
+        return value;
     }
 }

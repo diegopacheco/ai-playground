@@ -40,4 +40,6 @@ export const http = {
   get: <T,>(path: string, parse: (raw: unknown) => T) => request(path, parse),
   post: <T,>(path: string, body: unknown, parse: (raw: unknown) => T) =>
     request(path, parse, { method: "POST", body: JSON.stringify(body) }),
+  put: <T,>(path: string, body: unknown, parse: (raw: unknown) => T) =>
+    request(path, parse, { method: "PUT", body: JSON.stringify(body) }),
 };
