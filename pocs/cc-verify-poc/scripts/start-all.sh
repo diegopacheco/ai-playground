@@ -5,7 +5,7 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/common.sh"
 log "starting"
 start_db
 
-[ -f "$ROOT/backend/target/loan-app-1.0.0.jar" ] || "$SCRIPTS/build-backend.sh"
+"$SCRIPTS/build-backend.sh"
 start_bg backend "$ROOT/backend" java -jar target/loan-app-1.0.0.jar
 wait_port_up "$BACKEND_PORT" 60 || fail "backend did not open port $BACKEND_PORT, see $LOGS/backend.log"
 log "backend up on $(service_url backend)/api"

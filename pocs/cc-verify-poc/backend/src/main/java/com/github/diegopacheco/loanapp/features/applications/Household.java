@@ -6,8 +6,8 @@ import java.math.BigDecimal;
 record Household(BigDecimal applicantIncome, CoBorrower coBorrower) {
     Household {
         applicantIncome = Money.cents(applicantIncome, "annual income");
-        if (applicantIncome.signum() <= 0) {
-            throw new InvalidValue("annual income must be greater than 0");
+        if (!Limits.within(applicantIncome, Limits.MIN_YEARLY_INCOME, Limits.MAX_YEARLY_INCOME)) {
+            throw new InvalidValue("annual income must be between 1200 and 10000000");
         }
     }
 

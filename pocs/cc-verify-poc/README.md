@@ -56,9 +56,9 @@ State income tax rates in `StateTaxes` are one simplified flat rate per state (5
 
 | Method | Path | What it does | Errors |
 |---|---|---|---|
-| `POST` | `/api/applications` | Submits an application and returns the decision | `400` bad input |
+| `POST` | `/api/applications` | Submits an application and returns the decision | `400` bad input or wrong JSON type, `409` the rules changed since the form loaded |
 | `GET` | `/api/applications` | Lists every application, newest first | |
-| `GET` | `/api/applications/{id}` | Returns one application with its factors | `404` |
+| `GET` | `/api/applications/{id}` | Returns one application with its factors | `400` id not a whole number, `404` |
 | `POST` | `/api/applications/{id}/approve` | Reviewer approves, body `{"reason": "..."}` | `400` no reason, `404`, `409` not in review or changed at the same time |
 | `POST` | `/api/applications/{id}/reject` | Reviewer rejects, body `{"reason": "..."}` | same as approve |
 | `GET` | `/api/versions` | Active versions and the full catalog | |
@@ -71,7 +71,8 @@ Request:
 {
   "applicantName": "Ana Silva", "email": "ana@mail.com", "state": "CA", "annualIncome": 48000,
   "amount": 18000, "termMonths": 36, "creditScore": 735, "monthlyDebts": 400, "yearsEmployed": 4,
-  "coBorrower": { "name": "Marco Rossi", "annualIncome": 36000 }
+  "coBorrower": { "name": "Marco Rossi", "annualIncome": 36000 },
+  "policyVersion": "P1", "termsVersion": "T1"
 }
 ```
 
@@ -89,6 +90,12 @@ Response (shortened):
 
 Errors use `ProblemDetail`: `{ "status": 400, "detail": "amount must be between 1000 and 100000 under terms T1" }`.
 
+Input rules the API enforces on every request:
+
+* `policyVersion` and `termsVersion` are the versions the form showed. If they are not the active ones the API answers `409` and stores nothing, so a form left open across a switch is never decided under rules the user did not see.
+* JSON types are strict: `700.5` for a whole number, `"10000"` for an amount or a number for a text field is `400` with the field name, never converted.
+* Every value has a limit that fits its database column: names up to 120 characters, email up to 200, yearly income 1,200 to 10,000,000, co-borrower income up to 10,000,000, monthly debts up to 100,000. Oversized input is `400`, never a `500`.
+
 ## Key data structures and design decisions
 
 * `Decision` is a sealed interface (`Approved`, `NeedsReview`, `Declined`) that carries an `Assessment`: payment, net income, shares, score and factors. The switch that maps it to `Status` fails to compile if a case is missing.
@@ -98,6 +105,8 @@ Errors use `ProblemDetail`: `{ "status": 400, "detail": "amount must be between 
 * Money is `BigDecimal` with exactly 2 decimals (`Money.cents`). More decimals are refused, so a reloaded application matches the one returned at submit.
 * `LoanApplication.reviewed` is the only way to change a status. It keeps the policy reason and adds the reviewer's reason.
 * Review mutations are not optimistic in the UI. A loan decision is money, so the UI waits for the server.
+* Property tests use a small seeded generator written in the project (`Property.forAll` in Java, `forAll` in TypeScript), no extra library. A failure prints the seed, the try number and the input, and `-Dproperty.seed` or `PROPERTY_SEED` replays it.
+* The schema-fit property reads the column sizes from `schema.sql` itself, so a column shrunk later without a matching limit fails the build.
 
 ## How to run
 
@@ -111,7 +120,7 @@ Errors use `ProblemDetail`: `{ "status": 400, "detail": "amount must be between 
 
 Tests:
 
-* Backend unit (JUnit, 42 tests):
+* Backend unit (JUnit, 54 tests):
   * payment math checked against an independent amortization schedule for 72 amount, term and rate combinations
   * every score band edge
   * hard limit at 45.0% and 45.1%
@@ -123,14 +132,22 @@ Tests:
   * money in cents
   * all 51 states
   * broken versions refused
-* Backend integration (JUnit plus Postgres, 10 tests):
+  * property: 20,000 random and extreme requests per run are either refused with a readable error or fit every column of `schema.sql` (no overflow, no divide by zero)
+  * property: every accepted request is decided exactly by its policy bands and hard limit, a co-borrower never worsens a decision, a higher state tax never improves one
+  * property: any wrong JSON type is refused, never converted
+  * property: a submit is decided only under the exact versions the form showed
+  * property: money keeps exact cents or is refused
+* Backend integration (JUnit plus Postgres, 12 tests):
   * 8 parallel approve and reject clicks where exactly one wins
   * a version switch that changes new decisions but not old ones
   * a required review reason
-  * 13 kinds of bad input
+  * 19 kinds of bad input, including oversized values and wrong JSON types
+  * a stale form answered with `409` and no row stored
+  * property: 400 random payloads never get a `5xx`, every refusal has a `detail`, and every `201` reloads identically
+  * property: random path ids and review bodies never get a `5xx`
   * factors reloaded in order
   * correlation id
-* Frontend unit (bun test, 25 tests):
+* Frontend unit (bun test, 33 tests):
   * form limits follow the terms version
   * cents and whole-number rules
   * a hidden co-borrower is never sent
@@ -138,6 +155,12 @@ Tests:
   * a payload whose score does not add up is refused
   * points-lost ordering
   * the hard limit judged with the application's own policy
+  * property: any id in a review URL is a positive whole number or a readable error, never `#NaN`
+  * property: an error shown to the user is never a raw response body
+  * property: anything the form accepts is inside the backend limits
+  * property: the payload always carries the versions the form showed
+
+Each bug found by `/verify` was put back on purpose to check that these properties catch it. All 9 were caught: oversized income, oversized name, tiny income that divided by zero, a skipped version check, loose JSON, `Number("abc")` ids, raw JSON errors, a payload ignoring the shown versions, and a form income cap above the backend's.
 
 ## Printscreens
 
@@ -200,6 +223,18 @@ The admin switched to the strict policy and the lower-rate terms. No restart is 
 ![Apply under P2 T2](printscreens/10-apply-under-p2-t2.png)
 
 The form hint and limits follow the new versions at once: 7.5% a year, up to $150,000 and 72 months, approve from 75.
+
+### Rules changed while the form was open
+
+![Rules changed](printscreens/11-rules-changed-while-form-open.png)
+
+The form was filled under P1 and T1, then the versions were switched to P2 and T2 before submit. The API answered `409` and stored nothing. The page says why, keeps what was typed and refreshes the hint to T2 and P2, so the next submit is decided under the rules on screen.
+
+### Bad application id
+
+![Bad id](printscreens/12-bad-application-id.png)
+
+`/review/abc` is refused by the route itself, with a plain message instead of "Application #NaN" and a raw server error.
 
 ## Scripts
 

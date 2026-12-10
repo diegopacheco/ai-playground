@@ -1,9 +1,14 @@
 import { describe, expect, test } from "bun:test";
-import type { TermsVersion } from "../versions/types";
+import type { Active, TermsVersion } from "../versions/types";
 import { type FormValues, reviewReasonRule, rulesFor, toNewApplication } from "./validation";
 
 const T1: TermsVersion = { version: "T1", name: "std", annualRatePercent: 9, minAmount: 1000, maxAmount: 100000, minTermMonths: 6, maxTermMonths: 60 };
 const T2: TermsVersion = { version: "T2", name: "low", annualRatePercent: 7.5, minAmount: 1000, maxAmount: 150000, minTermMonths: 6, maxTermMonths: 72 };
+
+const SHOWN: Active = {
+  policy: { version: "P2", name: "", maxPaymentSharePercent: 40, approveFrom: 75, reviewFrom: 60 },
+  terms: { version: "T2", name: "", annualRatePercent: 7.5, minAmount: 1000, maxAmount: 150000, minTermMonths: 6, maxTermMonths: 72 },
+};
 
 const filled: FormValues = {
   applicantName: " Ana ",
@@ -55,7 +60,8 @@ describe("numbers are refused in the same shapes the API refuses them", () => {
     expect(r.amount(" ")).toBeDefined();
     expect(r.monthlyDebts("-1")).toBeDefined();
     expect(r.annualIncome("0")).toBeDefined();
-    expect(r.annualIncome("0.01")).toBeUndefined();
+    expect(r.annualIncome("1199.99")).toBeDefined();
+    expect(r.annualIncome("1200")).toBeUndefined();
   });
 
   test("months, credit score and job years must be whole numbers in range", () => {
@@ -88,7 +94,9 @@ describe("numbers are refused in the same shapes the API refuses them", () => {
 
 describe("form to API payload", () => {
   test("text is trimmed and numbers are converted", () => {
-    expect(toNewApplication(filled)).toEqual({
+    expect(toNewApplication(filled, SHOWN)).toEqual({
+      policyVersion: "P2",
+      termsVersion: "T2",
       applicantName: "Ana",
       email: "ana@bank.test",
       state: "CA",
@@ -103,8 +111,8 @@ describe("form to API payload", () => {
   });
 
   test("co-borrower fields typed and then hidden are not sent, so a closed toggle never adds income", () => {
-    expect(toNewApplication({ ...filled, hasCoBorrower: false }).coBorrower).toBeNull();
-    expect(toNewApplication({ ...filled, hasCoBorrower: true, coBorrowerName: " Bo " }).coBorrower).toEqual({ name: "Bo", annualIncome: 40000 });
+    expect(toNewApplication({ ...filled, hasCoBorrower: false }, SHOWN).coBorrower).toBeNull();
+    expect(toNewApplication({ ...filled, hasCoBorrower: true, coBorrowerName: " Bo " }, SHOWN).coBorrower).toEqual({ name: "Bo", annualIncome: 40000 });
   });
 });
 

@@ -56,7 +56,7 @@ function Result({ app }: { readonly app: Application }) {
       </p>
       <p>{app.reason}.</p>
       <p>
-        <Link to="/review/$applicationId" params={{ applicationId: String(app.id) }}>
+        <Link to="/review/$applicationId" params={{ applicationId: app.id }}>
           See why
         </Link>
       </p>
@@ -67,7 +67,7 @@ function Result({ app }: { readonly app: Application }) {
 function ApplyForm({ active, states }: { readonly active: Active; readonly states: readonly UsState[] }) {
   const submit = useSubmitApplication();
   const rules = rulesFor(active.terms);
-  const form = useForm({ defaultValues: EMPTY, onSubmit: ({ value }) => submit.mutate(toNewApplication(value)) });
+  const form = useForm({ defaultValues: EMPTY, onSubmit: ({ value }) => submit.mutate(toNewApplication(value, active)) });
   const input = (spec: InputSpec) => (
     <form.Field
       key={spec.name}
@@ -156,7 +156,7 @@ export function ApplyPage() {
       <ErrorNote error={versions.error ?? states.error} />
       {!ready && <div className="form skeleton-form" aria-busy="true"><span className="skeleton" /><span className="skeleton" /></div>}
       {versions.data && states.data && (
-        <ApplyForm key={`${versions.data.activePolicy}-${versions.data.activeTerms}`} active={activeOf(versions.data)} states={states.data} />
+        <ApplyForm active={activeOf(versions.data)} states={states.data} />
       )}
     </Page>
   );

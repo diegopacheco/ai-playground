@@ -48,6 +48,8 @@ export type NewApplication = {
   readonly monthlyDebts: number;
   readonly yearsEmployed: number;
   readonly coBorrower: { readonly name: string; readonly annualIncome: number } | null;
+  readonly policyVersion: string;
+  readonly termsVersion: string;
 };
 
 export type Review = { readonly id: number; readonly action: "approve" | "reject"; readonly reason: string };

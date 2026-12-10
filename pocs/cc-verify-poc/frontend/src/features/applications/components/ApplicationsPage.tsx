@@ -31,7 +31,7 @@ const columns = col.columns([
     id: "why",
     header: "",
     cell: ({ row }) => (
-      <Link to="/review/$applicationId" params={{ applicationId: String(row.original.id) }} className={row.original.status === "IN_REVIEW" ? "button-link" : ""}>
+      <Link to="/review/$applicationId" params={{ applicationId: row.original.id }} className={row.original.status === "IN_REVIEW" ? "button-link" : ""}>
         {row.original.status === "IN_REVIEW" ? "Review" : "Why"}
       </Link>
     ),

@@ -95,10 +95,26 @@ class BoundaryValuesTest {
         assertThrows(InvalidValue.class, () -> request(36, 700, 2, "TX", new CoBorrowerRequest("", TEN_K)).loanCase(ACTIVE));
         assertNull(request(36, 700, 2, " tx ", null).loanCase(ACTIVE).household().coBorrower());
         assertEquals("TX", request(36, 700, 2, " tx ", null).loanCase(ACTIVE).state().code());
+        assertThrows(com.github.diegopacheco.loanapp.platform.Rejected.class, () -> request(36, 700, 2, "TX", null).loanCase(new ActiveVersions(Cases.P2, Cases.T1)));
+    }
+
+    @Test
+    void incomeDebtNameAndEmailHaveUpperLimitsSoTheyAlwaysFitTheDatabase() {
+        assertThrows(InvalidValue.class, () -> Household.alone(new BigDecimal("1199.99")));
+        Household.alone(new BigDecimal("1200"));
+        Household.alone(new BigDecimal("10000000"));
+        assertThrows(InvalidValue.class, () -> Household.alone(new BigDecimal("10000000.01")));
+        assertThrows(InvalidValue.class, () -> Household.alone(new BigDecimal("1e15")));
+        assertThrows(InvalidValue.class, () -> new CoBorrower("Bo", new BigDecimal("1e13")));
+        assertThrows(InvalidValue.class, () -> new CreditProfile(700, new BigDecimal("100000.01"), 1));
+        new Applicant("N".repeat(120), "a@b.co");
+        assertThrows(InvalidValue.class, () -> new Applicant("N".repeat(121), "a@b.co"));
+        assertThrows(InvalidValue.class, () -> new Applicant("Ana", "e".repeat(192) + "@mail.com"));
+        assertThrows(InvalidValue.class, () -> new CoBorrower("N".repeat(121), TEN_K));
     }
 
     private static SubmitApplicationRequest request(Integer months, Integer credit, Integer years, String state, CoBorrowerRequest co) {
         return new SubmitApplicationRequest("Ana", "ana@bank.test", state, new BigDecimal("60000"), TEN_K, months, credit,
-                BigDecimal.ZERO, years, co);
+                BigDecimal.ZERO, years, co, "P1", "T1");
     }
 }

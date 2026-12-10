@@ -123,12 +123,16 @@ class LoanApplicationApiIT {
             String switched = send("PUT", "/api/versions/active", "{\"policyVersion\":\"P2\",\"termsVersion\":\"T2\"}", 200);
             assertEquals("P2", field(switched, "activePolicy"));
             assertEquals("T2", field(switched, "activeTerms"));
-            String after = send("POST", "/api/applications", application("90000", "TX", 700, 3, "0", null), 201);
+            String stale = application("90000", "TX", 700, 3, "0", null);
+            int before409 = count();
+            assertTrue(send("POST", "/api/applications", stale, 409).contains("reload and submit again"));
+            assertEquals(before409, count(), "a stale form must not create an application");
+            String after = send("POST", "/api/applications", p2t2(stale), 201);
             assertEquals("IN_REVIEW", field(after, "status"));
             assertEquals("P2", field(after, "policyVersion"));
             assertEquals("T2", field(after, "termsVersion"));
             assertEquals("311.06", field(after, "monthlyPayment"));
-            send("POST", "/api/applications", application("900000", "TX", 700, 3, "0", null).replace("\"amount\":10000", "\"amount\":150000"), 201);
+            send("POST", "/api/applications", p2t2(application("900000", "TX", 700, 3, "0", null).replace("\"amount\":10000", "\"amount\":150000")), 201);
             String old = send("GET", "/api/applications/" + field(before, "id"), null, 200);
             assertEquals("APPROVED", field(old, "status"));
             assertEquals("P1", field(old, "policyVersion"));
@@ -163,7 +167,12 @@ class LoanApplicationApiIT {
                 {ok.replace("\"email\":\"ana@bank.test\"", "\"email\":\"ana\""), "email"},
                 {ok.replace("\"coBorrower\":null", "\"coBorrower\":{\"name\":\" \",\"annualIncome\":1000}"), "co-borrower name"},
                 {ok.replace("\"coBorrower\":null", "\"coBorrower\":{\"name\":\"Bo\",\"annualIncome\":0}"), "co-borrower income"},
-                {"{\"amount\":\"lots\"}", "not valid JSON"},
+                {"{\"amount\":\"lots\"}", "field amount has the wrong type"},
+                {ok.replace("\"creditScore\":700", "\"creditScore\":700.5"), "field creditScore has the wrong type"},
+                {ok.replace("\"applicantName\":\"Ana\"", "\"applicantName\":12345"), "field applicantName has the wrong type"},
+                {ok.replace("\"annualIncome\":60000", "\"annualIncome\":1e15"), "annual income"},
+                {ok.replace("\"applicantName\":\"Ana\"", "\"applicantName\":\"" + "N".repeat(500) + "\""), "name"},
+                {ok.replace(",\"policyVersion\":\"P1\"", ""), "policyVersion and termsVersion are required"},
                 {"", "not valid JSON"},
         };
         for (String[] c : cases) {
@@ -171,6 +180,9 @@ class LoanApplicationApiIT {
             assertTrue(body.contains(c[1]), c[1] + " missing in " + body);
         }
         assertTrue(send("GET", "/api/applications/999999999", null, 404).contains("not found"));
+        assertTrue(send("GET", "/api/applications/abc", null, 400).contains("id must be a whole number"));
+        String inReview = field(send("POST", "/api/applications", application("8480", "TX", 760, 6, "0", null), 201), "id");
+        assertTrue(send("POST", "/api/applications/" + inReview + "/approve", "{\"reason\":12345678901}", 400).contains("field reason has the wrong type"));
     }
 
     @Test
@@ -190,7 +202,15 @@ class LoanApplicationApiIT {
     private static String application(String income, String state, int credit, int years, String debts, String coBorrower) {
         return "{\"applicantName\":\"Ana\",\"email\":\"ana@bank.test\",\"state\":\"" + state + "\",\"annualIncome\":" + income
                 + ",\"amount\":10000,\"termMonths\":36,\"creditScore\":" + credit + ",\"monthlyDebts\":" + debts
-                + ",\"yearsEmployed\":" + years + ",\"coBorrower\":" + coBorrower + "}";
+                + ",\"yearsEmployed\":" + years + ",\"coBorrower\":" + coBorrower + ",\"policyVersion\":\"P1\",\"termsVersion\":\"T1\"}";
+    }
+
+    private static String p2t2(String json) {
+        return json.replace("\"policyVersion\":\"P1\",\"termsVersion\":\"T1\"", "\"policyVersion\":\"P2\",\"termsVersion\":\"T2\"");
+    }
+
+    private int count() throws Exception {
+        return send("GET", "/api/applications", null, 200).split("\"applicantName\"").length - 1;
     }
 
     private HttpResponse<String> raw(String method, String path, String json) throws Exception {

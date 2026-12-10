@@ -1,4 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ApiError } from "../../shared/http";
+import { versionKeys } from "../versions/hooks";
 import { applicationsApi } from "./api";
 import type { NewApplication, Review } from "./types";
 
@@ -20,6 +22,9 @@ export function useSubmitApplication() {
   return useMutation({
     mutationFn: (input: NewApplication) => applicationsApi.submit(input),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: applicationKeys.all }),
+    onError: (error) => {
+      if (error instanceof ApiError && error.status === 409) void queryClient.invalidateQueries({ queryKey: versionKeys.all });
+    },
   });
 }
 

@@ -7,16 +7,18 @@ export class ApiError extends Error {
   }
 }
 
-function detailOf(body: string, status: number): string {
+export function detailOf(body: string, status: number): string {
+  const fallback = `request failed with ${status}`;
+  let parsed: unknown;
   try {
-    const parsed: unknown = JSON.parse(body);
-    if (typeof parsed === "object" && parsed !== null && "detail" in parsed && typeof parsed.detail === "string") {
-      return parsed.detail;
-    }
+    parsed = JSON.parse(body);
   } catch {
-    return body || `request failed with ${status}`;
+    return fallback;
   }
-  return body || `request failed with ${status}`;
+  if (typeof parsed !== "object" || parsed === null) return fallback;
+  if ("detail" in parsed && typeof parsed.detail === "string" && parsed.detail.trim() !== "") return parsed.detail;
+  if ("error" in parsed && typeof parsed.error === "string" && /^[A-Za-z ]{1,40}$/.test(parsed.error.trim())) return `${parsed.error.trim()} (${status})`;
+  return fallback;
 }
 
 async function request<T>(path: string, parse: (raw: unknown) => T, init?: RequestInit): Promise<T> {

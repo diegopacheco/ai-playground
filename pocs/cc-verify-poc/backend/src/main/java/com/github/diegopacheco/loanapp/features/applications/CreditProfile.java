@@ -9,8 +9,8 @@ record CreditProfile(int creditScore, BigDecimal monthlyDebts, int yearsEmployed
             throw new InvalidValue("credit score must be between 300 and 850");
         }
         monthlyDebts = Money.cents(monthlyDebts, "monthly debts");
-        if (monthlyDebts.signum() < 0) {
-            throw new InvalidValue("monthly debts must be 0 or more");
+        if (!Limits.within(monthlyDebts, BigDecimal.ZERO, Limits.MAX_MONTHLY_DEBTS)) {
+            throw new InvalidValue("monthly debts must be between 0 and 100000");
         }
         if (yearsEmployed < 0 || yearsEmployed > 60) {
             throw new InvalidValue("years at current job must be between 0 and 60");

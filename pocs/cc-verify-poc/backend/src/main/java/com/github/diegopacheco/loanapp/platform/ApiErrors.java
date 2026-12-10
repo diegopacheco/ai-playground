@@ -1,6 +1,7 @@
 package com.github.diegopacheco.loanapp.platform;
 
 import java.util.Map;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
@@ -8,6 +9,8 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import tools.jackson.core.JacksonException;
 
 @RestControllerAdvice
 public class ApiErrors {
@@ -35,7 +38,22 @@ public class ApiErrors {
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     ProblemDetail unreadable(HttpMessageNotReadableException e) {
+        if (e.getMostSpecificCause() instanceof JacksonException j && !j.getPath().isEmpty()
+                && j.getPath().getLast().getPropertyName() != null) {
+            return problem(HttpStatus.BAD_REQUEST, "field " + j.getPath().getLast().getPropertyName()
+                    + " has the wrong type, send it as the documented JSON type");
+        }
         return problem(HttpStatus.BAD_REQUEST, "request body is not valid JSON for this endpoint");
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    ProblemDetail badPathValue(MethodArgumentTypeMismatchException e) {
+        return problem(HttpStatus.BAD_REQUEST, e.getName() + " must be a whole number");
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    ProblemDetail doesNotFit(DataIntegrityViolationException e) {
+        return problem(HttpStatus.BAD_REQUEST, "a value is too large or too long to store");
     }
 
     private ProblemDetail problem(HttpStatus status, String detail) {
