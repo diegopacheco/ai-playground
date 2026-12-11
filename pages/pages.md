@@ -24,6 +24,7 @@ The `diegopacheco/agent-skills` repository is also a separate site. It has no wo
 | `diegopacheco/diegopacheco.github.io` | `devtools.html` and `lazyvim/` | `https://diegopacheco.github.io/devtools.html` |
 | `diegopacheco/agent-skills` | `docs/index.html` | `https://diegopacheco.github.io/agent-skills/` |
 | `diegopacheco/agent-skills` | `docs/stacks-skill/catalog/` (built from `stacks-skill/stack-site`) | `https://diegopacheco.github.io/agent-skills/stacks-skill/catalog/` |
+| `diegopacheco/agent-skills` | `docs/tests-skill/catalog/` (built from `tests-skill/tests-site`) | `https://diegopacheco.github.io/agent-skills/tests-skill/catalog/` |
 | `diegopacheco/ai-playground` | `agents/landing-page.html` | `https://diegopacheco.github.io/ai-playground/` |
 | `diegopacheco/ai-playground` | `agents/landing-page.html` | `https://diegopacheco.github.io/ai-playground/agents/` |
 | `diegopacheco/ai-playground` | `sec/index.html` and `sec/landing-page.html` | `https://diegopacheco.github.io/ai-playground/sec/` |
@@ -166,6 +167,7 @@ Spotlight counts use the exact number with `+`. Page stats use the exact number.
 - `https://diegopacheco.github.io/devtools.html` returns HTTP 200.
 - `https://diegopacheco.github.io/agent-skills/` returns HTTP 200.
 - `https://diegopacheco.github.io/agent-skills/stacks-skill/catalog/` returns HTTP 200.
+- `https://diegopacheco.github.io/agent-skills/tests-skill/catalog/` returns HTTP 200.
 - `https://diegopacheco.github.io/ai-playground/` returns HTTP 200.
 - `https://diegopacheco.github.io/ai-playground/agents/` returns HTTP 200.
 - `https://diegopacheco.github.io/ai-playground/sec/` returns HTTP 200.
