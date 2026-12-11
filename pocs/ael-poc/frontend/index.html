@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seat Booking</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #f7f7fb; color: #222; margin: 0; padding: 24px; }
+  h1 { margin: 0 0 4px; }
+  .sub { color: #666; margin-bottom: 20px; }
+  .layout { display: flex; gap: 32px; flex-wrap: wrap; }
+  .stage { background: #333; color: #fff; text-align: center; padding: 6px; border-radius: 6px; margin-bottom: 14px; letter-spacing: 4px; }
+  .row { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
+  .row span { width: 18px; font-weight: bold; color: #555; }
+  .seat { width: 44px; height: 36px; border-radius: 8px 8px 4px 4px; border: 1px solid #bbb; cursor: pointer; font-size: 12px; background: #fff; }
+  .seat.free:hover { border-color: #4a6cf7; }
+  .seat.picked { background: #4a6cf7; color: #fff; border-color: #4a6cf7; }
+  .seat.held { background: #ffd27a; cursor: not-allowed; }
+  .seat.sold { background: #e06666; color: #fff; cursor: not-allowed; }
+  .panel { background: #fff; border-radius: 10px; padding: 16px; min-width: 300px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .panel h2 { margin-top: 0; font-size: 18px; }
+  input { padding: 8px; width: 100%; box-sizing: border-box; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 6px; }
+  button.action { padding: 8px 14px; border: 0; border-radius: 6px; background: #4a6cf7; color: #fff; cursor: pointer; margin-right: 6px; }
+  button.action.ghost { background: #eee; color: #333; }
+  button.action:disabled { opacity: .5; cursor: not-allowed; }
+  .msg { margin-top: 10px; min-height: 20px; font-size: 14px; }
+  .msg.error { color: #c0392b; }
+  .msg.ok { color: #1e8449; }
+  .legend { display: flex; gap: 14px; font-size: 13px; margin-top: 12px; }
+  .legend i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: middle; margin-right: 4px; border: 1px solid #bbb; }
+  ul { padding-left: 18px; }
+</style>
+</head>
+<body>
+<h1>Seat Booking</h1>
+<div class="sub">Pick up to 6 seats, hold them, then confirm before the hold expires. A seat is never sold twice.</div>
+<div class="layout">
+  <div>
+    <div class="stage">STAGE</div>
+    <div id="grid"></div>
+    <div class="legend">
+      <span><i style="background:#fff"></i>free</span>
+      <span><i style="background:#4a6cf7"></i>picked</span>
+      <span><i style="background:#ffd27a"></i>held</span>
+      <span><i style="background:#e06666"></i>sold</span>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Your booking</h2>
+    <input id="customer" placeholder="Your name">
+    <div id="picked">No seats picked.</div>
+    <div id="hold"></div>
+    <p>
+      <button class="action" id="holdBtn">Hold seats</button>
+      <button class="action" id="confirmBtn" disabled>Confirm</button>
+      <button class="action ghost" id="releaseBtn" disabled>Release</button>
+    </p>
+    <div class="msg" id="msg"></div>
+    <h2>Orders</h2>
+    <ul id="orders"></ul>
+  </div>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>

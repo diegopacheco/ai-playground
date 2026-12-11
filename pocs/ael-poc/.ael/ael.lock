@@ -1,0 +1,118 @@
+{
+  "entities": {
+    "invariant.expired_hold_frees_seats": {
+      "verifier_symbols": {
+        "backend::test::api.test::api::confirm_after_expiry_is_410_and_the_seat_is_free_again": {
+          "file": "backend/test/api.test.js",
+          "body_hash": "78661cd0d36b94e9ac27c0f87600f5d0593828a47982041513379c8afb24e5de"
+        },
+        "backend::test::booking.test::booking::an_expired_hold_frees_its_seats_and_cannot_be_confirmed": {
+          "file": "backend/test/booking.test.js",
+          "body_hash": "b1a607e4d657e6a84a3c27bcbb030a0858fd53d902b9055dafc25bc4450079e7"
+        }
+      }
+    },
+    "invariant.hold_all_or_nothing": {
+      "verifier_symbols": {
+        "backend::test::booking.test::booking::a_hold_takes_all_seats_or_none": {
+          "file": "backend/test/booking.test.js",
+          "body_hash": "95094b60e1a0fccca3421a59431938a7f851a14d2330074a9fb504b78d902a0b"
+        },
+        "backend::test::booking.test::booking::bad_holds_are_rejected_and_change_nothing": {
+          "file": "backend/test/booking.test.js",
+          "body_hash": "feeded06e36feeb9ef937aef3a9077518464631bb625a8952f925e28c8ebf91f"
+        }
+      }
+    },
+    "invariant.seat_sold_once": {
+      "verifier_symbols": {
+        "backend::test::api.test::api::parallel_holds_on_one_seat_give_exactly_one_winner": {
+          "file": "backend/test/api.test.js",
+          "body_hash": "950f4e1f333c4cae438b0111e2784acf147c66419c4207cb342c621951aed88e"
+        },
+        "backend::test::booking.test::booking::a_seat_is_never_sold_twice": {
+          "file": "backend/test/booking.test.js",
+          "body_hash": "119ae7861745341cb6fd997c0db240a7ac4b6ba75beef42a2f35441408cd9ccb"
+        },
+        "backend::test::booking.test::booking::random_hold_confirm_and_release_runs_never_sell_a_seat_twice": {
+          "file": "backend/test/booking.test.js",
+          "body_hash": "a3262364a8a1dc3cb777ca9f2bebb09af1fce048d60ed04b9a42291e584cafdf"
+        }
+      }
+    },
+    "component.api": {
+      "signatures": {
+        "backend::src::server::createServer": {
+          "file": "backend/src/server.js",
+          "signature_hash": "8244340177385b1313f033f5dd2291f3119571d9e31093c2de80842fba7bb269"
+        }
+      }
+    },
+    "component.booking": {
+      "signatures": {
+        "backend::src::booking::Booking": {
+          "file": "backend/src/booking.js",
+          "signature_hash": "49156d0b14c9afeafd579a11856684d59160f5f5d461dbab90fba3ebc1fac86f"
+        }
+      }
+    },
+    "component.store": {
+      "signatures": {
+        "backend::src::store::createStore": {
+          "file": "backend/src/store.js",
+          "signature_hash": "f7a8a5d1d1c01529154a3e7f8a0e892ae47152b0cf9965f8dc802818a731ce6d"
+        }
+      }
+    },
+    "operation.api::handle_request": {
+      "signatures": {
+        "backend::src::server::route": {
+          "file": "backend/src/server.js",
+          "signature_hash": "9026312856716617f16a58c1cca0cac28dfebe658f17ccc83f2d48993cd87ac6"
+        }
+      },
+      "verifier_symbols": {
+        "backend::test::api.test::api::bad_input_is_a_4xx_never_a_500": {
+          "file": "backend/test/api.test.js",
+          "body_hash": "080c8fd5bd0a500d4593b2d8bb6e00ab8a3db1e4f6c0c3642209ee78c648a7aa"
+        },
+        "backend::test::api.test::api::hold_then_confirm_sells_the_seats": {
+          "file": "backend/test/api.test.js",
+          "body_hash": "fae1a415b4f732a4e634e9cf55eec0ee14d0d658a9db4875dd9ef22820157cbe"
+        }
+      }
+    },
+    "operation.booking::confirm_hold": {
+      "signatures": {
+        "backend::src::booking::Booking::confirmHold": {
+          "file": "backend/src/booking.js",
+          "signature_hash": "47958e6c443c94219535eb6fadf7e4d4221b0782667c69ff813b39fc48e8a988"
+        }
+      }
+    },
+    "operation.booking::expire_holds": {
+      "signatures": {
+        "backend::src::booking::Booking::expireHolds": {
+          "file": "backend/src/booking.js",
+          "signature_hash": "eac51ced63b3283bb37dc37fdc5ec3bbd1ba1a7bb0649a012d56ed771a9c871b"
+        }
+      }
+    },
+    "operation.booking::hold_seats": {
+      "signatures": {
+        "backend::src::booking::Booking::holdSeats": {
+          "file": "backend/src/booking.js",
+          "signature_hash": "bf4e31456a14ee3b3c7d21dd7308fc999642590d8917edfe8397e13b740083eb"
+        }
+      }
+    },
+    "operation.booking::release_hold": {
+      "signatures": {
+        "backend::src::booking::Booking::releaseHold": {
+          "file": "backend/src/booking.js",
+          "signature_hash": "995885a314245e151d063581bf5e91994483b43c92032625e9380f310359508e"
+        }
+      }
+    }
+  }
+}

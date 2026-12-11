@@ -1,0 +1,13 @@
+{
+  "name": "ael-poc",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node backend/src/main.js",
+    "test": "node --test \"backend/test/*.test.js\""
+  },
+  "devDependencies": {
+    "@0xff-ai/ael": "0.1.0"
+  }
+}
