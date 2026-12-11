@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f9f7f1">
+<title>Porto Alegre · Railfilms</title>
+<link rel="icon" href="railfilms.svg">
+<style>
+:root{color-scheme:light;--paper:#f9f7f1;--ink:#202d29;--muted:#58635d;--rule:#d4d5c9;--accent:#ab452b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Helvetica Neue",Arial,sans-serif}
+main,header{width:min(1100px,calc(100% - 80px));margin:auto}
+header{height:78px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--rule)}
+.brand{display:flex;align-items:center;gap:10px;font:700 24px Georgia,serif;letter-spacing:-1.4px}
+.brand img{width:31px;height:31px}
+a{color:var(--ink);text-decoration:none;font-weight:550;font-size:14px;display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid transparent}
+a:hover{border-color:var(--accent);color:var(--accent)}
+a:focus-visible,video:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.intro{margin:43px 0 24px}
+.place,.specs{font:600 11px/1.5 "IBM Plex Mono",Menlo,monospace;letter-spacing:.12em;text-transform:uppercase}
+.place{display:flex;gap:10px;align-items:center;color:var(--accent)}
+.place:before{content:"";width:24px;height:2px;background:currentColor}
+h1{font:500 clamp(48px,6.4vw,86px)/1 Georgia,"Times New Roman",serif;margin:11px 0 0;letter-spacing:-.065em}
+h1 i{font-weight:normal}
+figure{margin:0 0 32px}
+video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#233b39;border-radius:5px}
+figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-top:17px;padding-bottom:18px;border-bottom:1px solid var(--rule)}
+.caption{font-size:16px;line-height:1.5;color:var(--muted)}
+.caption strong{color:var(--ink);font-weight:600}
+.specs{color:var(--muted);white-space:nowrap;font-size:10px}
+@media(max-width:650px){main,header{width:calc(100% - 32px)}header{height:63px}.intro{margin:32px 0 20px}figcaption{display:grid;gap:8px}.caption{font-size:14px}.brand{font-size:22px}a{font-size:13px}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><img src="railfilms.svg" alt="">Railfilms</div>
+<a href="media/porto-alegre.webm" download><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 2v10m-4-4 4 4 4-4M3 13v4h14v-4"/></svg>Download WebM</a>
+</header>
+<main>
+<section class="intro"><div class="place">Rio Grande do Sul, Brazil</div><h1>Porto <i>Alegre</i></h1></section>
+<figure>
+<video controls muted playsinline loop preload="metadata" width="1280" height="720" poster="media/poster.jpg" aria-label="Animated train passing the Porto Alegre waterfront at sunset" aria-describedby="caption"><source src="media/porto-alegre.webm" type="video/webm">Download the WebM using the link above to watch the film.</video>
+<figcaption id="caption"><span class="caption"><strong>Guaíba at sunset.</strong> A rail animation on the Porto Alegre waterfront.</span><span class="specs">00:16 &nbsp; / &nbsp; 720p &nbsp; / &nbsp; VP9</span></figcaption>
+</figure>
+</main>
+<script>
+const film = document.querySelector("video");
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  film.play().catch(() => {});
+}
+</script>
+</body>
+</html>
