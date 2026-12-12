@@ -2,6 +2,8 @@
 
 # Crownfall
 
+[Play Crownfall](https://diegopacheco.github.io/ai-playground/games/crownfall/) · [Games catalog](https://diegopacheco.github.io/ai-playground/games/#puzzle)
+
 Lead Sir Aldric across a valley of mines, river crossings and guarded roads. Capture the Black Keep by the end of day 14 in this single-player, DOS-style strategy game.
 
 ![The starting position on King’s Road, with Highcourt to the west and the Black Keep in the northeast](printscreens/desktop.png)
@@ -19,7 +21,7 @@ Use Node.js 22.12 or newer, npm, Bash, lsof and a WebGL 2 browser. Run these com
 
 Open the link printed by the start script. For a phone, serve the contents of `dist/` from a static web host the phone can reach. Keep the assets alongside the HTML. The preview script listens only on the development computer.
 
-The Node tests check routes, rewards, income, recruitment, victory, defeat and the time limit. Chromium tests play a campaign through victory, reload during combat, tap controls and check 12 viewport sizes. Run `CAPTURE=1 ./scripts/e2e-test.sh` to refresh the screenshots.
+The Node tests check routes, rewards, income, recruitment, victory, defeat and the time limit. Chromium tests play a campaign through victory, reload during combat, tap controls and check 12 viewport sizes. Set `GAME_URL` to a deployed game URL ending in a slash to run the same browser tests against that site. Run `CAPTURE=1 ./scripts/e2e-test.sh` to refresh the screenshots.
 
 ## How it works
 

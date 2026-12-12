@@ -8,7 +8,7 @@ for (const [name, width, height] of [
   test(name + ' keeps the map and turn controls visible', async ({ page }) => {
     page.on('pageerror', (err) => console.log(err))
     await page.setViewportSize({ width, height })
-    await page.goto('/')
+    await page.goto('./')
     await expect(page.locator('.ready')).toHaveCount(1)
     await page.evaluate(() => document.fonts.ready)
     if (process.env.CAPTURE) await page.screenshot({ path: 'printscreens/' + name + '.png' })
@@ -19,7 +19,7 @@ for (const [name, width, height] of [
 }
 
 test('short screens and tablets keep the turn button and resources reachable', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('./')
   await expect(page.locator('body')).toHaveClass('ready')
   await page.evaluate(() => document.fonts.ready)
   for (const [width, height] of [

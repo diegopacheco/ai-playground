@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test'
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/')
+  await page.goto('./')
   await expect(page.locator('body')).toHaveClass('ready')
   await page.evaluate(() => document.fonts.ready)
 })
