@@ -1,0 +1,8 @@
+{
+  "name": "astra-flight",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
+  }
+}

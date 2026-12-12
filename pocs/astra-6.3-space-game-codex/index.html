@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Astra · Solar Flight</title>
+<link rel="icon" href="assets/astra.svg">
+<style>
+@font-face{font-family:Oxanium;src:url(assets/oxanium.woff2)}
+*{box-sizing:border-box}
+:root{--ice:#69f2ff;--pad:clamp(20px,3.6vw,80px);--line:1px solid #d3ecff40}
+body{margin:0;background:#030812;color:white;font:16px Oxanium,system-ui;overflow:hidden;user-select:none;touch-action:none}
+button{cursor:pointer;font:inherit;color:inherit;border:0;background:none;padding:0;touch-action:manipulation}
+button:disabled{cursor:default}
+button:focus-visible{outline:2px solid white;outline-offset:4px}
+[hidden]{display:none!important}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+#scene,.shade{position:fixed;inset:0;width:100%;height:100%}
+.shade{pointer-events:none;background:linear-gradient(#00061370,transparent 18%,transparent 59%,#00091938 70%,#010715dc),linear-gradient(90deg,#02071755,transparent 28%,transparent 75%,#01091833)}
+header,nav,footer,.row,.glass,#launch,#current,.label{display:flex;align-items:center}
+header,footer,#stats,#target,#center,#route,#piloting{position:fixed}
+header,footer{left:var(--pad);right:var(--pad);justify-content:space-between}
+header{top:4vh}
+header img{width:clamp(145px,13vw,210px)}
+nav{gap:12px}
+.glass,#route{background:#061226a3;border:var(--line);backdrop-filter:blur(16px);box-shadow:inset 0 1px 0 #ffffff07,0 4px 18px #0002}
+.glass{border-radius:30px;gap:10px;justify-content:center;width:44px;height:44px}
+#help{width:auto;padding:0 19px;font:500 14px system-ui}
+.glass:hover,dialog button:hover{border-color:var(--ice);color:var(--ice)}
+#stats{left:var(--pad);top:36%;transform:translateY(-50%);display:grid;gap:clamp(16px,3.4vh,40px);text-shadow:0 2px 8px #000}
+.label{color:#d0dff0;font:600 11px system-ui;letter-spacing:2px;text-transform:uppercase;gap:9px;margin-bottom:6px}
+.label svg,#current svg{color:var(--ice);width:18px;height:18px}
+.reading{font-size:clamp(23px,3.45vh,38px);line-height:1.1;font-variant-numeric:tabular-nums}
+small{color:#c5d7e9;font:500 15px system-ui}
+#meter{margin-top:8px;width:119px;height:6px;background:#a1bec550;mask:repeating-linear-gradient(90deg,black 0 8%,transparent 8% 10%)}
+#fuelBar{height:100%;background:var(--ice)}
+#target{left:calc(63% + 39px);top:18%;transform:translateY(-50%);text-shadow:1px 2px 6px #000;pointer-events:none}
+#target b{font-size:24px;letter-spacing:.5px}
+#target span{display:block;font-size:14px;color:#d9ebff}
+#center{bottom:calc(6vh + clamp(84px,12vh,132px));left:50%;transform:translateX(-50%);text-align:center}
+#launch,dialog .primary{background:linear-gradient(110deg,#9afaff,#42dff9);border:1px solid #c9fcff;color:#00192b;box-shadow:0 0 32px #00dafa52,inset 0 1px 2px #fff9;letter-spacing:3px;font-size:20px;line-height:1;border-radius:13px;justify-content:center;gap:14px;height:clamp(54px,7.2vh,76px);padding:0 26px;transition:.2s}
+#launch:hover{transform:translateY(-3px);box-shadow:0 0 44px #00eaff99}
+#launch:active{transform:scale(.97)}
+#launch svg{stroke-width:2.4;width:23px;height:23px}
+#launch span{padding-top:3px}
+kbd{font:600 11px system-ui;letter-spacing:1px;border:1px solid #08344470;border-radius:5px;padding:4px 7px}
+#note{font-size:16px;text-shadow:0 1px 6px #000;background:#071123bf;border-radius:8px;padding:6px 14px;margin:0 auto 12px;width:max-content}
+#route{display:flex;justify-content:space-around;align-items:center;left:50%;transform:translateX(-50%);bottom:3vh;width:min(69vw,1000px);height:clamp(84px,12vh,132px);border-radius:22px;background:#040d1de0;padding:0 12px}
+.world{position:relative;flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;color:#ccdaea;font:500 clamp(12px,1vw,16px) system-ui}
+.world canvas{width:min(5vw,7vh,78px);aspect-ratio:1;transition:.2s}
+.world:hover canvas{transform:scale(1.12)}
+.world:before{content:"";position:absolute;top:calc(50% - .65em - 4px);width:min(4.1vw,5.8vh,66px);aspect-ratio:1;border-radius:50%;transform:translateY(-50%)}
+.world[aria-pressed=true]:before{border:2px solid var(--ice);box-shadow:0 0 16px #36edff44,inset 0 0 12px #36edff44}
+.world[aria-pressed=true]{color:var(--ice);font-weight:bold}
+.world:disabled span:after{content:"";background:#67fdbb;width:6px;height:6px;border-radius:50%;display:inline-block;margin:0 -10px 2px 4px;box-shadow:0 0 7px #74ffbd}
+footer{bottom:calc(3vh + clamp(42px,6vh,66px));transform:translateY(50%);pointer-events:none}
+#current{gap:12px}
+#current svg{height:25px;width:25px}
+#current b{font-size:21px}
+footer .label{font-size:10px;letter-spacing:1.7px;margin-bottom:4px}
+#time{text-align:right;font-size:20px}
+#piloting{bottom:5vh;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:16px}
+#piloting .glass{width:62px;height:60px;touch-action:none}
+#piloting #boost{width:138px;letter-spacing:2px;color:var(--ice);border-color:#65e9ff88}
+#piloting .active{background:#167484}
+#message{position:fixed;top:10vh;left:50%;transform:translateX(-50%);text-shadow:0 2px 8px #000;font-size:18px;text-align:center}
+dialog{background:#061326f5;color:white;border:var(--line);border-radius:22px;padding:32px;width:min(385px,91vw);max-height:92dvh;touch-action:pan-y}
+dialog::backdrop{background:#00071585;backdrop-filter:blur(5px)}
+h1{margin:0 0 14px;font-size:30px}
+dialog p{color:#c8d7eb;line-height:1.55;margin:12px 0;font:15px/1.6 system-ui}
+dialog button,dialog .primary{height:46px;font-size:15px;border:var(--line);border-radius:10px;width:100%;margin-top:12px;letter-spacing:1px}
+dialog .primary:hover{color:#013850;background:white}
+@media(max-width:1070px){
+#route{width:94vw}
+footer{bottom:calc(6vh + clamp(111px,15.6vh,170px))}
+.world canvas{width:min(7vh,8vw)}
+.world:before{width:min(5.8vh,7vw)}
+}
+@media(max-width:700px){
+header{top:3vh}
+header img{width:110px}
+nav{gap:6px}
+.glass,#help{width:35px;height:35px;padding:0}
+#help span,#current svg,kbd{display:none}
+svg{width:17px;height:17px}
+#stats{top:37%;gap:17px}
+.label,footer .label{font-size:9px;letter-spacing:1px;gap:5px;margin-bottom:3px}
+.label svg{width:14px;height:14px}
+.reading{font-size:19px}
+small{font-size:11px}
+#meter{width:72px}
+#target{left:calc(63% + 24px);top:16%}
+#target b{font-size:18px}
+#target span{font-size:11px}
+#launch{padding:0 15px;font-size:15px;letter-spacing:1px;gap:6px;height:49px}
+#launch svg{width:17px}
+#time,#current b{font-size:14px}
+#route{height:78px;padding:0 3px;border-radius:14px;bottom:3vh;width:98%}
+.world{font-size:clamp(8px,2.22vw,12px);gap:6px}
+.world canvas{width:10vw}
+.world:before{width:8.4vw}
+.world:disabled span:after{width:4px;height:4px;margin:0 -6px 1px 2px}
+#center{bottom:calc(7vh + 78px)}
+footer{bottom:calc(7vh + 102px)}
+#note{font-size:13px;max-width:90vw}
+#message{top:11vh;font-size:14px}
+}
+@media(max-height:570px){
+header{top:10px}
+header img{width:105px}
+.glass,#help{height:32px}
+#stats{gap:8px;top:41%}
+.label,footer .label{font-size:9px;margin:0}
+.reading,#time,#current b{font-size:16px}
+#route{height:61px;bottom:2vh}
+.world{gap:3px;font-size:10px}
+.world canvas{width:34px}
+.world:before{width:29px;top:calc(50% - 8px)}
+#center{bottom:calc(61px + 4vh)}
+footer{bottom:calc(80px + 4vh)}
+#launch{height:38px;font-size:14px}
+#target{top:23%}
+#message{top:7vh;font-size:13px}
+#piloting .glass{height:40px}
+#note{margin-bottom:4px;font-size:12px}
+}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-label="Space flight"></canvas>
+<div class="shade"></div>
+<header>
+<img src="assets/astra.svg" alt="Astra">
+<nav>
+<button class="glass" id="help" aria-label="Controls"><svg viewBox="0 0 24 24"><rect x="1" y="5" width="22" height="14" rx="3"/><path d="M5 9h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1M5 12h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1M8 15h8"/></svg><span>Controls</span></button>
+<button class="glass" id="sound" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
+<button class="glass" id="expand" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+<button class="glass" id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></svg></button>
+</nav>
+</header>
+<section id="stats">
+<div><div class="label"><svg viewBox="0 0 24 24"><path d="M2 19a10 10 0 1 1 20 0M12 15l6-6M5 15h1m6-7V7m6 8h1"/></svg>Speed</div><div class="reading"><span id="speed">0</span> <small>km/s</small></div></div>
+<div><div class="label"><svg viewBox="0 0 24 24"><path d="M3 20h18M12 16V3m-5 5 5-5 5 5M5 14v2m14-2v2"/></svg>Altitude</div><div class="reading"><span id="alt">408</span> <small>km</small></div></div>
+<div><div class="label"><svg viewBox="0 0 24 24"><path d="M2 21h13M4 21V4q0-1 1-1h7q1 0 1 1v17M4 10h9m0 3h2q2 0 2 2v2a2 2 0 0 0 4 0V8l-4-4"/></svg>Fuel</div><div class="reading"><span id="fuel">100</span><small>%</small></div><div id="meter"><div id="fuelBar"></div></div></div>
+</section>
+<div id="target"><b id="dest">Mars</b><span id="distance"></span></div>
+<div id="message" role="status"></div>
+<footer>
+<div id="current"><svg viewBox="0 0 24 24"><path d="M19 10q0 5-7 12Q5 15 5 10a7 7 0 0 1 14 0"/><circle cx="12" cy="10" r="2.5"/></svg><div><div class="label">Location</div><b id="location">Earth</b></div></div>
+<div id="time"><div class="label">Flight time</div><span id="elapsed">00:00:00</span></div>
+</footer>
+<div id="center">
+<div id="note" role="status" hidden></div>
+<button id="launch"><svg viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M5 19l7-7 7 7"/></svg><span>LAUNCH</span><kbd>SPACE</kbd></button>
+</div>
+<section id="route" aria-label="Destinations"></section>
+<div id="piloting" hidden>
+<button class="glass" id="left" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="m15 4-8 8 8 8"/></svg></button>
+<button class="glass" id="boost">BOOST</button>
+<button class="glass" id="right" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button>
+</div>
+<dialog id="panel" aria-labelledby="title"><h1 id="title"></h1><div id="copy"></div><button class="primary" id="resume"></button><button id="reset">Return to Earth</button></dialog>
+<script>
+const el = id => document.getElementById(id)
+const ctx = el('scene').getContext('2d')
+const names = ['Sun','Mercury','Venus','Earth','Mars','Jupiter','Saturn','Uranus','Neptune']
+const orbits = [0,57.9,108.2,149.6,227.9,778.6,1433.5,2872.5,4495.1]
+const colors = ['#ff953c','#b7ada6','#f9d395','#6db3ff','#ff7141','#edc195','#fada96','#7ee3f1','#649cff']
+const sizes = [1.15,.64,.83,.91,.79,1.08,.83,.86,.83]
+const planets = []
+const clamp = (x,min=0,max=1) => Math.max(min,Math.min(max,x))
+const image = path => Object.assign(new Image(),{src:'assets/'+path})
+const horizon = image('horizon.png'), ship = image('ship.png'), sky = image('stars.jpg')
+let w,h,unit,clock=0
+function resize(){
+  w=innerWidth
+  h=innerHeight
+  unit=Math.min(w*1.25,h)
+  const d=Math.min(devicePixelRatio,2)
+  ctx.canvas.width=w*d
+  ctx.canvas.height=h*d
+  ctx.scale(d,d)
+}
+resize()
+addEventListener('resize',resize)
+function circle(c,x,y,r,fill){
+  c.beginPath()
+  c.arc(x,y,r,0,Math.PI*2)
+  c.fillStyle=fill
+  c.fill()
+}
+function glow(c,x,y,r,color){
+  const g=c.createRadialGradient(x,y,0,x,y,r)
+  g.addColorStop(0,color)
+  g.addColorStop(1,color.slice(0,7)+'00')
+  circle(c,x,y,r,g)
+}
+function globe(c,id,x,y,r){
+  c.save()
+  c.translate(x,y)
+  c.rotate(-.32)
+  glow(c,0,0,id?r*1.25:r*1.34,colors[id]+(id?'66':'ff'))
+  function rings(front){
+    for(let i=120;i<=189;i++){
+      c.beginPath()
+      c.ellipse(0,0,r*i/100,r*i/320,0,0,Math.PI,front)
+      c.strokeStyle=i>164&&i<170?'#ecd89b25':'rgba(236,212,164,'+(.52+.2*Math.sin(i*1.71))+')'
+      c.lineWidth=r*.012
+      c.stroke()
+    }
+  }
+  if(id===6)rings(true)
+  if(planets[id])c.drawImage(planets[id],-r,-r,r*2,r*2)
+  else circle(c,0,0,r,colors[id])
+  if(id===6)rings(false)
+  c.restore()
+}
+let home=3,target=4,phase='ready',time=0,progress=0,fuel=100,speed=0
+let lateral=0,velocity=0,flash=0,notice='',until=0,flightTime=0
+let objects=[],sparks=[],held=new Set(),drag=null
+const buttons=names.map((name,id)=>{
+  const button=document.createElement('button')
+  button.className='world'
+  button.innerHTML='<canvas width="180" height="180"></canvas><span>'+name+'</span>'
+  button.onclick=()=>select(id)
+  el('route').append(button)
+  const c=button.firstChild.getContext('2d')
+  const paint=()=>globe(c,id,90,90,58*sizes[id])
+  paint()
+  const map=image(name.toLowerCase()+'.webp')
+  map.onload=()=>{
+    planets[id]=map
+    c.clearRect(0,0,180,180)
+    paint()
+  }
+  return button
+})
+function select(id){
+  if(id===home || phase!=='ready')return
+  target=id
+  buttons.forEach((b,i)=>{
+    b.disabled=i===home
+    b.setAttribute('aria-pressed',i===target)
+  })
+  el('location').textContent=names[home]
+  el('dest').textContent=names[id]
+  el('distance').textContent=Math.abs(orbits[home]-orbits[id]).toFixed(1)+'M km'
+  el('note').hidden=id!==0
+  el('note').textContent='Warning · Extreme solar heat'
+  el('launch').blur()
+}
+select(4)
+let audio,muted=false
+function tone(from,to,length,level=.08,type='sine'){
+  if(muted || !window.AudioContext)return
+  audio??=new AudioContext()
+  const o=audio.createOscillator(),gain=audio.createGain(),now=audio.currentTime
+  o.type=type
+  o.frequency.setValueAtTime(from,now)
+  o.frequency.exponentialRampToValueAtTime(to,now+length)
+  gain.gain.setValueAtTime(level,now)
+  gain.gain.exponentialRampToValueAtTime(.0001,now+length)
+  o.connect(gain).connect(audio.destination)
+  o.start()
+  o.stop(now+length)
+}
+function setPhase(next){
+  phase=next
+  for(const id of ['center','target','route'])el(id).hidden=phase!=='ready'
+  el('piloting').hidden=phase!=='flight'
+  el('location').textContent=phase==='ready'?names[home]:'In transit'
+  held.clear()
+  drag=null
+  notice=''
+  until=0
+}
+function launch(){
+  if(phase!=='ready'||el('panel').open)return
+  setPhase('flight')
+  time=progress=flightTime=lateral=velocity=0
+  objects=[]
+  for(let i=0;i<9;i++){
+    const pickup=i%3===1
+    const side=Math.random()<.5?-1:1
+    const x=i===2||i===4?0:side*(.33+Math.random()*.48)
+    objects.push({x,at:.18+i*.078,pickup,angle:Math.random()*6})
+  }
+  tone(88,30,2,.2,'triangle')
+  tone(210,48,1,.06,'sawtooth')
+}
+function ready(reset=false){
+  setPhase('ready')
+  if(reset)home=3
+  progress=lateral=velocity=speed=flash=0
+  fuel=100
+  sparks=[]
+  select(reset?4:target)
+}
+function popup(title,copy,action='Resume'){
+  const box=el('panel')
+  el('title').textContent=title
+  el('copy').innerHTML=copy
+  el('resume').textContent=action
+  el('reset').hidden=home===3&&phase==='ready'
+  box.showModal()
+  held.clear()
+  drag=null
+  if(audio)audio.suspend()
+}
+function closePanel(){
+  el('panel').close()
+  if(audio&&!muted)audio.resume()
+  if(phase==='lost')ready()
+}
+el('resume').onclick=closePanel
+el('panel').oncancel=e=>{e.preventDefault();closePanel()}
+el('reset').onclick=()=>{closePanel();flightTime=0;ready(true)}
+el('pause').onclick=()=>popup('Flight paused','<p>'+names[home]+' to '+names[target]+'</p>')
+el('help').onclick=()=>popup('Flight controls','<p>Choose a destination, then tap Launch or press Space to leave orbit.</p><p>Steer with A and D, the arrow buttons, or drag across the sky. Hold Space or Boost for extra speed.</p><p>Dodge asteroids and collect glowing fuel cells. Each orbit refills your tank. The Sun destroys your ship.</p><p>Press P to pause or Esc to resume.</p>','Got it')
+el('launch').onclick=launch
+el('expand').hidden=!document.fullscreenEnabled
+el('expand').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
+el('sound').onclick=()=>{
+  muted=!muted
+  el('sound').setAttribute('aria-pressed',!muted)
+  el('waves').setAttribute('d',muted?'m16 9 6 6m0-6-6 6':'M16 8q4 4 0 8m3-11q7 7 0 14')
+  if(audio)muted?audio.suspend():audio.resume()
+  tone(500,800,.2)
+}
+const bindings={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'boost',ArrowUp:'boost'}
+addEventListener('keydown',e=>{
+  if(el('panel').open)return
+  if(e.code==='Escape'||e.code==='KeyP'){el('pause').click();return}
+  if(!(e.code in bindings))return
+  e.preventDefault()
+  if(phase==='ready'){
+    if(e.code==='Space'&&!e.repeat)launch()
+    else if(bindings[e.code]!=='boost'){
+      const step=bindings[e.code]==='left'?-1:1
+      let id=(target+step+9)%9
+      if(id===home)id=(id+step+9)%9
+      select(id)
+    }
+  }else held.add(bindings[e.code])
+})
+addEventListener('keyup',e=>held.delete(bindings[e.code]))
+for(const id of ['left','right','boost']){
+  const b=el(id)
+  b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);held.add(id)}
+  b.onlostpointercapture=()=>held.delete(id)
+}
+const lane=()=>Math.min(w*.39,h*.61)
+function steer(e){drag=clamp((e.clientX-w/2)/lane(),-1,1)}
+ctx.canvas.onpointerdown=e=>{
+  if(phase!=='flight')return
+  ctx.canvas.setPointerCapture(e.pointerId)
+  steer(e)
+}
+ctx.canvas.onpointermove=e=>{if(drag!==null)steer(e)}
+ctx.canvas.onlostpointercapture=()=>drag=null
+addEventListener('blur',()=>{
+  held.clear()
+  drag=null
+  if(phase==='flight'&&!el('panel').open)el('pause').click()
+})
+function burst(x,y,count,color){
+  for(let i=0;i<count;i++){
+    const v=Math.random()*unit*.56,a=Math.random()*Math.PI*2
+    sparks.push({x,y,vx:Math.sin(a)*v,vy:Math.cos(a)*v,life:Math.random()*1.5,color,debris:i%4===0})
+  }
+}
+function update(dt){
+  clock+=dt
+  flash=Math.max(0,flash-dt*2)
+  for(const p of sparks){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt}
+  sparks=sparks.filter(p=>p.life>0)
+  if(phase==='ready')return
+  time+=dt
+  if(phase==='lost'){
+    if(time>1.8)popup(fuel<=0?'Out of fuel':'Solar impact',fuel<=0?'<p>Avoid the rocks and catch cyan fuel cells to stay in flight.</p>':'<p>Your ship burned up in the solar corona. Choose another course from '+names[home]+'.</p>','Choose destination')
+    return
+  }
+  for(const id of ['left','right','boost'])el(id).classList.toggle('active',held.has(id))
+  flightTime+=dt
+  const dir=drag===null?Number(held.has('right'))-Number(held.has('left')):clamp((drag-lateral)*7,-1,1)
+  velocity+=(dir-velocity)*Math.min(1,dt*8)
+  lateral=clamp(lateral+velocity*dt*1.25,-1,1)
+  const rate=held.has('boost')?1.75:1
+  speed+=(rate*42*clamp(time/1.3)-speed)*dt*5
+  const step=speed/42*dt/(13+Math.abs(target-home))
+  progress+=step
+  fuel=clamp(fuel-step*(rate>1?85:60),0,100)
+  for(const obj of objects){
+    if(obj.hit||Math.abs(obj.at-progress)>.014||Math.abs(obj.x-lateral)*lane()>unit*.06)continue
+    obj.hit=true
+    fuel=clamp(fuel+(obj.pickup?24:-24),0,100)
+    notice=obj.pickup?'+24% fuel':'Impact · 24% fuel lost'
+    until=clock+1
+    flash=obj.pickup?0:.5
+    burst(w/2+lateral*lane(),h*.6,32,obj.pickup?'#63ffff':'#ff9b45')
+    tone(obj.pickup?480:96,obj.pickup?1050:26,.45,.12,obj.pickup?'sine':'sawtooth')
+  }
+  if(fuel<=0||(!target&&progress>=.91)){
+    setPhase('lost')
+    speed=0
+    time=0
+    flash=1
+    burst(w/2+lateral*lane(),h*.6,300,'#ff8232')
+    burst(w/2+lateral*lane(),h*.6,140,'#fff2bd')
+    tone(135,23,2,.28,'sawtooth')
+  }else if(progress>=1){
+    const origin=home
+    home=target
+    target=origin
+    ready()
+    el('note').hidden=false
+    el('note').textContent=names[home]+' orbit reached · Refueled'
+    tone(370,740,.85)
+  }
+}
+function plume(x,y,size){
+  const length=size*(.87+.13*Math.random())
+  ctx.save()
+  ctx.translate(x,y)
+  ctx.globalCompositeOperation='lighter'
+  glow(ctx,0,2,size*.5,'#169aff99')
+  ctx.scale(1,4)
+  glow(ctx,0,length*.06,length*.18,'#128affac')
+  glow(ctx,0,length*.04,length*.105,'#55faff')
+  glow(ctx,0,length*.025,length*.065,'#ffffff')
+  ctx.restore()
+}
+function craft(x,y,size,angle){
+  ctx.save()
+  ctx.translate(x,y)
+  ctx.rotate(angle)
+  if(ship.naturalWidth)ctx.drawImage(ship,-size*.2625,-size*.5,size*.525,size)
+  const flame=size*(phase==='ready'?.33:held.has('boost')?1.15:.74)
+  plume(-size*.104,size*.443,flame*.85)
+  plume(size*.104,size*.443,flame*.85)
+  plume(0,size*.47,flame)
+  ctx.restore()
+}
+const stars=Array.from({length:330},()=>[Math.random(),Math.random(),Math.random()])
+function space(){
+  ctx.fillStyle='#020612'
+  ctx.fillRect(0,0,w,h)
+  if(sky.naturalWidth){
+    ctx.globalAlpha=.68
+    ctx.drawImage(sky,0,0,w,h)
+    ctx.globalAlpha=1
+  }
+  for(const [x,y,z] of stars){
+    const top=((y+progress*(2+z*6))%1)*h
+    ctx.fillStyle='rgba(187,221,255,'+(.5+.32*Math.sin(clock+x*33))+')'
+    ctx.fillRect(x*w,top,1+z,z*(1+speed*.18))
+  }
+}
+function backdrop(){
+  const lift=clamp(time/2.6)
+  const moving=phase!=='ready'
+  const fade=moving?clamp(progress*8):0
+  if(home!==3||moving||!horizon.naturalWidth)space()
+  if(home===3&&fade<1&&horizon.naturalWidth){
+    ctx.globalAlpha=1-fade
+    const width=Math.max(w,1.38*h)
+    ctx.drawImage(horizon,(w-width)/2,h*(moving?lift*.47:0),width,h)
+    ctx.globalAlpha=1
+  }else if(home!==3&&fade<1){
+    globe(ctx,home,w*.5,h*.59+1.08*w+fade*h,w*1.08)
+  }
+  if(!moving)return
+  const near=clamp((progress-.45)/.55)
+  const r=unit*(.035+near**3*(target ? .47 : .92))
+  globe(ctx,target,w*.5,h*.225,r)
+  if(!target){
+    ctx.save()
+    ctx.translate(w*.5,h*.225)
+    ctx.globalCompositeOperation='lighter'
+    for(let i=0;i<90;i++){
+      const a=i*2.4
+      const pulse=.6+.24*Math.sin(i+clock*3)+.16*Math.cos(4*i+clock*1.8)
+      glow(ctx,Math.cos(a)*r,Math.sin(a)*r,r*.24*pulse,'#fe661a70')
+    }
+    ctx.restore()
+    ctx.fillStyle='rgba(255,89,0,'+near*.35+')'
+    ctx.fillRect(0,0,w,h)
+  }
+}
+function marker(){
+  const x=w*.63,y=h*(h<=570?.23:w<=700?.16:.18)
+  const small=w<=700||h<=570
+  const r=small?15:26
+  ctx.save()
+  ctx.strokeStyle='#83ebffb0'
+  ctx.lineWidth=1.4
+  ctx.setLineDash([4,6])
+  ctx.lineDashOffset=-clock*9
+  ctx.beginPath()
+  ctx.moveTo(w*.5,h*.38-unit*.18)
+  ctx.quadraticCurveTo(w*.516,y-h*.065,x-r-3,y)
+  ctx.stroke()
+  ctx.setLineDash([])
+  globe(ctx,target,x,y,r*.68)
+  ctx.strokeStyle='#74eaff'
+  for(let i=0;i<4;i++){
+    const a=i*Math.PI/2
+    ctx.beginPath()
+    ctx.arc(x,y,r,a+.16,a+1.41)
+    ctx.stroke()
+    circle(ctx,x+Math.cos(a)*r,y+Math.sin(a)*r,1.5,'#8bffff')
+  }
+  ctx.restore()
+}
+function obstacle(obj){
+  const y=h*(.6+(progress-obj.at)*5)
+  if(obj.hit||y<-.1*h||y>1.1*h)return
+  const r=unit*.04
+  ctx.save()
+  ctx.translate(w/2+obj.x*lane(),y)
+  if(obj.pickup){
+    glow(ctx,0,0,r*1.65,'#00faff')
+    circle(ctx,0,0,r*.55,'#094461')
+    ctx.strokeStyle='#88ffff'
+    ctx.lineWidth=2
+    ctx.stroke()
+    ctx.fillStyle='white'
+    ctx.fillRect(-r*.31,-2,r*.62,4)
+    ctx.fillRect(-2,-r*.31,4,r*.62)
+  }else{
+    ctx.rotate(obj.angle+clock*.65)
+    ctx.beginPath()
+    for(let i=0;i<14;i++){
+      const a=i*Math.PI/7,length=r*(.92+.13*Math.sin(i*34+obj.angle))
+      ctx.lineTo(Math.sin(a)*length,Math.cos(a)*length)
+    }
+    ctx.closePath()
+    ctx.clip()
+    if(planets[1])ctx.drawImage(planets[1],-r*1.1,-r*1.1,r*2.2,r*2.2)
+    else{ctx.fillStyle='#a48f86';ctx.fill()}
+    ctx.strokeStyle='#ffbc7899'
+    ctx.stroke()
+  }
+  ctx.restore()
+}
+function paint(){
+  backdrop()
+  const flying=phase!=='ready'
+  const lift=flying?clamp(time/2):0
+  if(!flying)marker()
+  else objects.forEach(obstacle)
+  const x=w/2+lateral*lane(),y=h*(.38+.22*lift)
+  if(phase!=='lost')craft(x,y+3*Math.sin(clock*1.8),unit*(.32-lift*.18),velocity*.37)
+  else{
+    const t=clamp(time/1.65)
+    const radius=unit*(.08+.52*t)
+    ctx.globalAlpha=1-t
+    glow(ctx,x,h*.6,radius*1.4,'#410902')
+    for(let i=0;i<36;i++){
+      const a=i*2.4
+      const u=x+radius*.56*Math.sin(a),v=h*.6+radius*.56*Math.cos(a)
+      glow(ctx,u,v,radius*(.4+.12*Math.sin(i)),'#2a1212df')
+    }
+    glow(ctx,x,h*.6,radius,'#ff5a06')
+    glow(ctx,x,h*.6,radius*.69,'#ffbc30')
+    glow(ctx,x,h*.6,radius*.38,'#fffdec')
+    ctx.beginPath()
+    ctx.arc(x,h*.6,radius,0,Math.PI*2)
+    ctx.strokeStyle='#fff6d0'
+    ctx.lineWidth=8*(1-t)
+    ctx.stroke()
+    ctx.globalAlpha=1
+  }
+  for(const p of sparks){
+    ctx.globalAlpha=clamp(p.life)
+    if(phase==='lost'&&p.debris){
+      ctx.strokeStyle='#361810'
+      ctx.lineWidth=p.life*5
+      ctx.beginPath()
+      ctx.moveTo(p.x,p.y)
+      ctx.lineTo(p.x+p.vx*.044,p.y+p.vy*.044)
+      ctx.stroke()
+    }else{
+      ctx.fillStyle=p.color
+      ctx.fillRect(p.x,p.y,2+p.life*3,2+p.life*3)
+    }
+  }
+  ctx.globalAlpha=1
+  if(flash>0){
+    ctx.fillStyle='rgba(255,135,55,'+flash*.7+')'
+    ctx.fillRect(0,0,w,h)
+  }
+  const remaining=Math.max(0,1-progress)
+  const km=Math.abs(orbits[target]-orbits[home])*1e6
+  const altitude=408+Math.min(progress,remaining)*km
+  el('speed').textContent=speed.toFixed(1)
+  el('alt').textContent=altitude>9999?(altitude/1e6).toFixed(2)+'M':Math.round(altitude)
+  el('fuel').textContent=Math.ceil(fuel)
+  el('fuelBar').style.width=fuel+'%'
+  el('fuelBar').style.background=fuel<25?'#ff8456':''
+  el('elapsed').textContent=new Date(flightTime*1000).toISOString().slice(11,19)
+  el('message').textContent=!flying||phase==='lost'?'':clock<until?notice:!target&&progress>.57?'WARNING · SOLAR HEAT':time<3?'Dodge rocks · Catch fuel cells':names[target]+' · '+Math.floor(progress*100)+'%'
+}
+let previous=0
+function frame(now){
+  const dt=Math.min(.07,(now-previous)/1000)
+  previous=now
+  if(!el('panel').open){
+    update(dt)
+    paint()
+  }
+  requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame)
+</script>
+</body>
+</html>
