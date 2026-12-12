@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="./mark.svg">
+  <title>Afterburn | Flight Simulator</title>
+  <script type="module" crossorigin src="./assets/index-otiP3GOW.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BG1aza2Y.css">
+</head>
+<body>
+  <canvas id="view" aria-label="3D aircraft view"></canvas>
+  <header>
+    <div class="brand"><img src="./mark.svg" alt="">AFTERBURN</div>
+    <nav>
+      <button id="help" aria-label="Controls"><svg viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="2"/><path d="M5 9h.3m3.1 0h.3m3.1 0h.3m3.1 0h.3m3.1 0h.3M5 12h.3m3.1 0h.3m3.1 0h.3m3.1 0h.3m3.1 0h.3M8 15h8"/></svg>Controls</button>
+      <button id="audio" aria-label="Toggle sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="waves" d="M16 8q4 4 0 8m3-11q6 7 0 14"/></svg></button>
+      <button id="full" aria-label="Toggle fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+    </nav>
+  </header>
+  <main id="hangar">
+    <section id="specs">
+      <div class="label"><i></i> Select aircraft</div>
+      <h1 id="code">F-22</h1>
+      <h2 id="name">Raptor</h2>
+      <div id="ratings"></div>
+      <div class="label paint">Paint color</div>
+      <div id="colors"></div>
+    </section>
+    <div id="rotate"><svg viewBox="0 0 28 22"><path d="M8 14l3 3-3 3M11 17C-2 16-2 6 14 6s16 10 2 11"/><path d="M14 3v6"/></svg>Drag to rotate</div>
+    <footer>
+      <div id="fleet"></div>
+      <div id="launch">
+        <div class="location"><svg viewBox="0 0 24 24"><path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="2.7"/></svg>Sierra Nevada, USA</div>
+        <button id="fly" disabled>Start flight<svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+      </div>
+    </footer>
+  </main>
+  <section id="hud" hidden>
+    <button id="pause" aria-label="Pause flight">Ⅱ</button>
+    <div id="heading"></div>
+    <div id="target"></div><div id="aim"></div>
+    <div id="info"></div><div id="alert"></div>
+    <div id="instruments"></div>
+    <div id="touch">
+      <div id="switches"><button data-input="KeyG">Gear</button><button data-input="KeyC">View</button></div>
+      <div><button data-input="ArrowUp">Climb</button><button data-input="ArrowLeft">Left</button><button data-input="ArrowRight">Right</button><button data-input="ArrowDown">Dive</button></div>
+      <div><button data-input="KeyW" aria-label="Accelerate">+</button><button data-input="KeyS" aria-label="Brake">−</button><button data-input="Space">Fire</button><button data-input="KeyL">Land</button></div>
+    </div>
+  </section>
+  <dialog id="dialog">
+    <h2 id="title"></h2>
+    <p id="message"></p>
+    <div id="guide">
+      <p id="touchGuide">Hold Left or Right to bank. Use Climb and Dive to change altitude. Hold Fire when the ring turns green. Tap View to switch cameras. Tap Gear for manual landing or Land for a guided approach. Hold + and Climb together to take off.</p>
+      <div>Climb / dive <b>↑ / ↓</b></div><div>Bank and turn <b>← / →</b></div>
+      <div>Accelerate / brake <b>W / S</b></div><div>Fire pulse <b>Space</b></div>
+      <div>Landing gear <b>G</b></div><div>Auto land / cancel <b>L</b></div>
+      <div>Chase / nose view <b>C</b></div><div>Pause / resume <b>Esc</b></div>
+      <p>Tag the red drones. Fly through the valley or press L for a guided landing. For a manual landing, lower the gear, line up with the runway and touch down below 95 m/s with a gentle descent. Hold W and climb to take off.</p>
+    </div>
+    <button id="resume"></button>
+    <button id="back">Return to hangar</button>
+  </dialog>
+</body>
+</html>

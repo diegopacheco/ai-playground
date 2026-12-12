@@ -2,6 +2,8 @@
 
 # Afterburn
 
+[Play Afterburn](https://diegopacheco.github.io/ai-playground/games/afterburn/) · [Games catalog](https://diegopacheco.github.io/ai-playground/games/)
+
 Fly a Blender jet over a 3D version of South Lake Tahoe, California. Pick a paint color, explore the Sierra Nevada, fight drones, then land and take off again.
 
 ![The aircraft selector with the F-22 on the apron](printscreens/hangar.png)
@@ -43,7 +45,7 @@ The F-22 balances speed and agility. The F-16 turns fastest. The F-15 has the hi
 | C | Switch chase and nose cameras |
 | Escape | Pause or resume |
 
-For a manual landing, lower the gear and align with the runway. Keep speed at or below 95 m/s and descent at or below 7 m/s. Touch down with wings near level. The game starts takeoff rotation at 67 m/s. Touch controls cover steering, speed, firing and guided landing.
+For a manual landing, lower the gear and align with the runway. Keep speed at or below 95 m/s and descent at or below 7 m/s. Touch down with wings near level. The game starts takeoff rotation at 67 m/s. On touchscreens, use View and Gear for the camera and wheels. Hold Fire to shoot. Tap Land for a guided approach. Hold + and Climb together to take off.
 
 ## Architecture
 

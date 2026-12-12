@@ -14,7 +14,7 @@ function noise(x,z) {
 
 let heights
 export async function loadTerrain() {
-  const response = await fetch('/tahoe.bin')
+  const response = await fetch('./tahoe.bin')
   heights = new Int16Array(await response.arrayBuffer())
   if(heights.length!==768*768) throw new Error('Missing elevation data')
 }

@@ -11,7 +11,7 @@
   <header>
     <div class="brand"><img src="/mark.svg" alt="">AFTERBURN</div>
     <nav>
-      <button id="help"><svg viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="2"/><path d="M5 9h.3m3.1 0h.3m3.1 0h.3m3.1 0h.3m3.1 0h.3M5 12h.3m3.1 0h.3m3.1 0h.3m3.1 0h.3m3.1 0h.3M8 15h8"/></svg>Controls</button>
+      <button id="help" aria-label="Controls"><svg viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="2"/><path d="M5 9h.3m3.1 0h.3m3.1 0h.3m3.1 0h.3m3.1 0h.3M5 12h.3m3.1 0h.3m3.1 0h.3m3.1 0h.3m3.1 0h.3M8 15h8"/></svg>Controls</button>
       <button id="audio" aria-label="Toggle sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="waves" d="M16 8q4 4 0 8m3-11q6 7 0 14"/></svg></button>
       <button id="full" aria-label="Toggle fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
     </nav>
@@ -41,14 +41,16 @@
     <div id="info"></div><div id="alert"></div>
     <div id="instruments"></div>
     <div id="touch">
+      <div id="switches"><button data-input="KeyG">Gear</button><button data-input="KeyC">View</button></div>
       <div><button data-input="ArrowUp">Climb</button><button data-input="ArrowLeft">Left</button><button data-input="ArrowRight">Right</button><button data-input="ArrowDown">Dive</button></div>
-      <div><button data-input="KeyW">+</button><button data-input="KeyS">−</button><button data-input="Space">Fire</button><button data-input="KeyL">Land</button></div>
+      <div><button data-input="KeyW" aria-label="Accelerate">+</button><button data-input="KeyS" aria-label="Brake">−</button><button data-input="Space">Fire</button><button data-input="KeyL">Land</button></div>
     </div>
   </section>
   <dialog id="dialog">
     <h2 id="title"></h2>
     <p id="message"></p>
     <div id="guide">
+      <p id="touchGuide">Hold Left or Right to bank. Use Climb and Dive to change altitude. Hold Fire when the ring turns green. Tap View to switch cameras. Tap Gear for manual landing or Land for a guided approach. Hold + and Climb together to take off.</p>
       <div>Climb / dive <b>↑ / ↓</b></div><div>Bank and turn <b>← / →</b></div>
       <div>Accelerate / brake <b>W / S</b></div><div>Fire pulse <b>Space</b></div>
       <div>Landing gear <b>G</b></div><div>Auto land / cancel <b>L</b></div>

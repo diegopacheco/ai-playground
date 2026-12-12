@@ -4,7 +4,7 @@ test('select, repaint, fly and return',async ({page})=>{
   const errors = []
   page.on('pageerror',e=>errors.push(e.message))
   page.on('console',m=>{if(m.type()==='error') errors.push(m.text())})
-  await page.goto('/')
+  await page.goto('./')
   await expect(page.locator('#fly')).toBeEnabled()
   await page.screenshot({path:'.run/hangar.png'})
   for(const name of ['Falcon','Eagle','Raptor']) {
@@ -29,7 +29,7 @@ test('select, repaint, fly and return',async ({page})=>{
 test('guided landing rolls to a stop and allows takeoff', async ({page})=>{
   test.setTimeout(60000)
   await page.setViewportSize({width:900,height:600})
-  await page.goto('/')
+  await page.goto('./')
   await page.getByText('F-16 Falcon').click()
   await page.locator('#fly').click()
   await page.keyboard.press('l')

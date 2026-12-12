@@ -6,7 +6,9 @@ import { setupFlight } from './flight.js'
 
 const $ = id => document.getElementById(id)
 const renderer = new T.WebGLRenderer({canvas:$('view'), alpha:true, antialias:true})
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75))
+const touch = matchMedia('(any-pointer: coarse)').matches
+renderer.setPixelRatio(Math.min(devicePixelRatio, touch ? 1.25 : 1.75))
+if(!document.fullscreenEnabled) $('full').remove()
 renderer.shadowMap.enabled = true
 renderer.shadowMap.type = T.PCFShadowMap
 const showroom = new T.Scene()
@@ -14,7 +16,7 @@ const camera = new T.PerspectiveCamera(26, 1, .1, 150)
 const sun = new T.DirectionalLight(0xfff5e3, 2.35)
 sun.position.set(3,22,-10)
 sun.castShadow = true
-sun.shadow.mapSize.setScalar(2048)
+sun.shadow.mapSize.setScalar(touch ? 1024 : 2048)
 Object.assign(sun.shadow.camera,{left:-15,right:15,top:15,bottom:-15})
 sun.shadow.normalBias = .018
 sun.shadow.bias = -.00013
@@ -98,13 +100,13 @@ function paint(color) {
 
 async function load() {
   await loadTerrain()
-  const env = await new T.TextureLoader().loadAsync('/apron.webp')
+  const env = await new T.TextureLoader().loadAsync('./apron.webp')
   env.mapping = T.EquirectangularReflectionMapping
   env.colorSpace = T.SRGBColorSpace
   showroom.environment = env
   showroom.environmentIntensity = .39
   await Promise.all(jets.map(async jet => {
-    jet.model = (await loader.loadAsync('/'+jet.id+'.glb')).scene
+    jet.model = (await loader.loadAsync('./'+jet.id+'.glb')).scene
     jet.model.traverse(o => {
       if(!o.isMesh) return
       o.castShadow = o.receiveShadow = true
@@ -169,7 +171,7 @@ $('view').onpointermove = e => {
     preview()
   }
 }
-$('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()
+if($('full')) $('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()
 window.addEventListener('resize',() => {
   if(!flying && jets[selected].button) preview()
 })

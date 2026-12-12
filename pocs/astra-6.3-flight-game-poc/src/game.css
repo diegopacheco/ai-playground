@@ -131,15 +131,48 @@ dialog p{line-height:1.5;font-weight:500}
 #aim:after{transform:translate(-50%,-50%) rotate(90deg)}
 #target{border-radius:6px;width:58px;height:48px;border-color:#fc4c23;font-size:12px;line-height:126px;white-space:nowrap}
 #aim.locked{border-color:#6bffbc}
-#touch{display:none}
-@media(pointer:coarse){
-  #touch{display:flex;position:absolute;bottom:16px;inset-inline:12px;justify-content:space-between}
-  #touch div{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-  #touch button{background:#14283eb0;border-radius:12px;padding:14px 8px;pointer-events:auto}
-  #instruments{bottom:136px}
-  #alert{bottom:177px}
-}
+#touch,#touchGuide{display:none}
 @media(max-width:730px){
   #info{top:78px;left:16px;font-size:12px;padding:7px}
   #hud{font-size:12px}
+}
+@media(any-pointer:coarse){
+  body{overscroll-behavior:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  #view,#touch button{touch-action:none}
+  #guide>div,#guide>p:last-child{display:none}
+  #touchGuide{display:block}
+  .flying header{padding:10px}
+  .flying nav button,#pause{width:40px;height:40px}
+  #pause{top:10px;left:10px}
+  #touch{display:flex;position:absolute;inset:0 12px 12px;align-items:end;justify-content:space-between}
+  #touch div{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  #touch button{background:#14283ed9;border:1px solid #fff6;border-radius:12px;min-height:46px;min-width:clamp(53px,14vw,72px);pointer-events:auto;font-size:15px}
+  #touch button:active{background:#dc481a}
+  #touch #switches{position:absolute;right:0;top:60px}
+  #touch #switches button{min-width:48px;min-height:38px;font-size:13px}
+  #heading{top:10px;font-size:17px;padding:9px 13px}
+  #info{top:60px;left:12px;font-size:11px;padding:11px 8px}
+  #instruments,#alert{font-size:12px;padding:8px 10px}
+  #instruments{bottom:122px}
+  #alert{bottom:157px}
+  #colors button{position:relative}
+  #colors button:before{content:"";position:absolute;inset:-9px -4px}
+}
+@media(any-pointer:coarse) and (orientation:landscape){
+  #instruments{bottom:10px}
+  #alert{bottom:45px}
+  #info{left:60px;top:11px}
+  #touch #switches{top:56px}
+  #touch button{min-width:clamp(50px,9vw,72px)}
+  dialog{padding:16px 24px}
+  dialog h2{font-size:28px}
+  dialog p{font-size:14px;margin:8px 0}
+  #resume{height:42px}
+}
+@media(any-pointer:coarse) and (max-height:380px){
+  #specs .label{display:none}
+  #specs{top:42dvh}
+  #ratings{gap:4px;margin:5px 0}
+  #fly{min-height:36px}
+  #touch button{min-height:42px}
 }

@@ -8,6 +8,10 @@ const position = new T.Vector3()
 const camera = new T.PerspectiveCamera(58,1,.9,16000)
 const scene = new T.Scene()
 const held = new Set()
+const touch = matchMedia('(any-pointer: coarse)').matches
+const hints = touch
+  ? ['Landed · Hold + and Climb','Final approach · Tap Land to cancel','Hold Fire · Tap Land to land']
+  : ['Landed   ·   W + ↑ to take off','Final approach   ·   L to cancel','Space to fire   ·   L to land']
 const effects = []
 let sound,engine,volume
 let enabled = true
@@ -181,7 +185,9 @@ export function setupFlight(renderer,env,toggle) {
       const p = target.mesh.position.clone().project(camera)
       const behind = p.z>1
       marker.style.left = clamp((behind ? 1-p.x : 1+p.x)*50,9,91)+'%'
-      marker.style.top = clamp((behind ? 1.8 : 1-p.y)*50,19,81)+'%'
+      const top = touch ? 100*120/innerHeight : 19
+      const bottom = touch ? 100-100*165/innerHeight : 81
+      marker.style.top = clamp((behind ? 1.8 : 1-p.y)*50,top,bottom)+'%'
       marker.textContent = (behind ? 'Behind ' : '')+Math.round(range)+' m'
       marker.classList.toggle('locked',locked)
     }
@@ -211,8 +217,8 @@ export function setupFlight(renderer,env,toggle) {
     $('heading').textContent = String((Math.round(-f.yaw*180/Math.PI)%360+360)%360).padStart(3,'0')+'°'
     $('info').textContent = 'Drones  '+f.score+'     /     Armor  '+Math.max(0,Math.round(f.health/f.maxHealth*100))+'%'
     $('instruments').textContent = Math.round(f.speed)+' m/s     |     '+Math.max(0,altitude)+' m AGL     |     Gear '+(f.gear ? 'down' : 'up')
-    $('alert').textContent = f.ground ? 'Landed   ·   W + ↑ to take off' : f.auto ? 'Final approach   ·   L to cancel' :
-      hit>f.time ? 'Taking damage' : altitude<90 ? 'Low altitude' : f.time<7 ? 'Space to fire   ·   L to land' : ''
+    $('alert').textContent = f.ground ? hints[0] : f.auto ? hints[1] :
+      hit>f.time ? 'Taking damage' : altitude<90 ? 'Low altitude' : f.time<7 ? hints[2] : ''
     renderer.render(scene,camera)
     if(f.crash) menu()
     else raf = requestAnimationFrame(frame)
@@ -310,6 +316,6 @@ export function setupFlight(renderer,env,toggle) {
       button.setPointerCapture(e.pointerId)
       press(button.dataset.input)
     }
-    button.onlostpointercapture = () => held.delete(button.dataset.input)
+    button.onpointerup = button.onpointercancel = button.onlostpointercapture = () => held.delete(button.dataset.input)
   }
 }

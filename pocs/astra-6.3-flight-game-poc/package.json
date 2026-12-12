@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "vite build",
+    "build": "vite build --base ./",
     "test": "node --test tests/*.test.js",
     "e2e": "npx playwright test"
   },
