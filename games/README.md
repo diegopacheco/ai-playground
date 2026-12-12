@@ -167,28 +167,28 @@ Website (Games Catalog): [games/index.html](https://diegopacheco.github.io/ai-pl
 
 ## Puzzle, Strategy & Board Games
 
-46. **Pokemon Collector** — A Pokemon trading-card collector built with Claude Opus 4.5.
-    [pocs/claude-opus-4.5-pokemon-poc](https://github.com/diegopacheco/ai-playground/tree/main/pocs/claude-opus-4.5-pokemon-poc)
-
-47. **Rubik's Cube** — A colorful 3D cube built with CSS transforms, animated layer turns, scrambling and automatic solving in one HTML file.
-    [pocs/cc-fable-5-rubiks-cube-poc](https://github.com/diegopacheco/ai-playground/tree/main/pocs/cc-fable-5-rubiks-cube-poc)
-
-48. **Riverlight Poker School** — A light-themed Texas Hold'em learning app (Python + Django) that teaches the deck, hand strength, equity and street-by-street decisions, with heads-up play against local CLI agents.
-    [pocs/gpt-5.6-sol-assisted-poker](https://github.com/diegopacheco/ai-playground/tree/main/pocs/gpt-5.6-sol-assisted-poker)
-
-49. **Memory Game** — A full-stack card-matching memory game built with Rust (Axum), React and SQLite.
-    [pocs/adwf-memory-game-opus-4.6-v5-final](https://github.com/diegopacheco/ai-playground/tree/main/pocs/adwf-memory-game-opus-4.6-v5-final)
-
-50. **Times 2** — A real-time strategy game in the spirit of Age of Empires II, where the enemy RED empire's strategy is decided live by Claude Sonnet.
-    [pocs/times-2-game](https://github.com/diegopacheco/ai-playground/tree/main/pocs/times-2-game)
-
-51. **Maze Race** — A maze generator and solver race (pure Java) that replays BFS vs DFS side by side against the live solver source.
-    [pocs/fable5-maze-viz](https://github.com/diegopacheco/ai-playground/tree/main/pocs/fable5-maze-viz)
-
-52. **Crownfall** · Recruit knights, archers and mages, then lead Sir Aldric across a guarded river to capture the Black Keep by day 14.
+46. **Crownfall** · Recruit knights, archers and mages, then lead Sir Aldric across a guarded river to capture the Black Keep by day 14.
     [Play Crownfall](https://diegopacheco.github.io/ai-playground/games/crownfall/) · [pocs/astra-6.3-heroes-game](https://github.com/diegopacheco/ai-playground/tree/main/pocs/astra-6.3-heroes-game)
 
     ![Crownfall adventure map](../pocs/astra-6.3-heroes-game/printscreens/desktop.png)
+
+47. **Pokemon Collector** — A Pokemon trading-card collector built with Claude Opus 4.5.
+    [pocs/claude-opus-4.5-pokemon-poc](https://github.com/diegopacheco/ai-playground/tree/main/pocs/claude-opus-4.5-pokemon-poc)
+
+48. **Rubik's Cube** — A colorful 3D cube built with CSS transforms, animated layer turns, scrambling and automatic solving in one HTML file.
+    [pocs/cc-fable-5-rubiks-cube-poc](https://github.com/diegopacheco/ai-playground/tree/main/pocs/cc-fable-5-rubiks-cube-poc)
+
+49. **Riverlight Poker School** — A light-themed Texas Hold'em learning app (Python + Django) that teaches the deck, hand strength, equity and street-by-street decisions, with heads-up play against local CLI agents.
+    [pocs/gpt-5.6-sol-assisted-poker](https://github.com/diegopacheco/ai-playground/tree/main/pocs/gpt-5.6-sol-assisted-poker)
+
+50. **Memory Game** — A full-stack card-matching memory game built with Rust (Axum), React and SQLite.
+    [pocs/adwf-memory-game-opus-4.6-v5-final](https://github.com/diegopacheco/ai-playground/tree/main/pocs/adwf-memory-game-opus-4.6-v5-final)
+
+51. **Times 2** — A real-time strategy game in the spirit of Age of Empires II, where the enemy RED empire's strategy is decided live by Claude Sonnet.
+    [pocs/times-2-game](https://github.com/diegopacheco/ai-playground/tree/main/pocs/times-2-game)
+
+52. **Maze Race** — A maze generator and solver race (pure Java) that replays BFS vs DFS side by side against the live solver source.
+    [pocs/fable5-maze-viz](https://github.com/diegopacheco/ai-playground/tree/main/pocs/fable5-maze-viz)
 
 ## Reinforcement Learning Games (AI learns to play)
 
