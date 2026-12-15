@@ -24,3 +24,8 @@ def test_large_groups_get_ten_percent_off_the_seats_but_not_off_the_fee() -> Non
 def test_small_groups_pay_full_price() -> None:
     seats = (Seat("A1", Tier.FLOOR, 8000), Seat("A2", Tier.FLOOR, 8000))
     assert quote(seats, 250).discount_cents == 0
+
+
+def test_exactly_five_seats_already_count_as_a_group() -> None:
+    seats = tuple(Seat(f"A{n}", Tier.FLOOR, 8000) for n in range(1, 6))
+    assert quote(seats, 250).discount_cents == 4000

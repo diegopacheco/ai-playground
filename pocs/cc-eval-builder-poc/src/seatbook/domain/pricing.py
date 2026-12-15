@@ -5,7 +5,7 @@ GROUP_DISCOUNT_PERCENT = 10
 
 
 def group_discount(subtotal_cents: int, seat_count: int) -> int:
-    if seat_count > GROUP_MIN_SEATS:
+    if seat_count >= GROUP_MIN_SEATS:
         return subtotal_cents * GROUP_DISCOUNT_PERCENT // 100
     return 0
 
