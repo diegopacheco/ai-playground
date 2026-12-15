@@ -1,0 +1,21 @@
+[project]
+name = "seatbook"
+version = "0.1.0"
+description = "Seat booking service for live events"
+requires-python = ">=3.15"
+dependencies = [
+    "granian>=2.8.10",
+]
+
+[build-system]
+requires = ["uv_build>=0.10,<0.11"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ty>=1.4.0",
+]

@@ -1,0 +1,48 @@
+from dataclasses import dataclass
+from datetime import datetime
+from enum import StrEnum
+
+
+class Tier(StrEnum):
+    FLOOR = "floor"
+    BALCONY = "balcony"
+
+
+class BookingStatus(StrEnum):
+    CONFIRMED = "confirmed"
+    CANCELLED = "cancelled"
+
+
+@dataclass(frozen=True, slots=True)
+class Seat:
+    id: str
+    tier: Tier
+    price_cents: int
+
+
+@dataclass(frozen=True, slots=True)
+class Event:
+    id: str
+    name: str
+    starts_at: datetime
+    seats: tuple[Seat, ...]
+
+    def seat(self, seat_id: str) -> Seat | None:
+        return next((s for s in self.seats if s.id == seat_id), None)
+
+
+@dataclass(frozen=True, slots=True)
+class Quote:
+    subtotal_cents: int
+    total_cents: int
+
+
+@dataclass(frozen=True, slots=True)
+class Booking:
+    id: str
+    event_id: str
+    customer: str
+    seat_ids: tuple[str, ...]
+    total_cents: int
+    status: BookingStatus
+    created_at: datetime
