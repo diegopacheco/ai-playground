@@ -77,7 +77,7 @@ class BookingService:
             raise NotFound(f"booking {booking_id} not found")
         if booking.status is BookingStatus.CANCELLED:
             raise Conflict(f"booking {booking_id} is already cancelled")
-        notice = self._clock.now() - booking.created_at
+        notice = self.event(booking.event_id).starts_at - self._clock.now()
         refund = booking.total_cents * refund_percent(notice) // 100
         cancelled = replace(booking, status=BookingStatus.CANCELLED, refund_cents=refund)
         self._bookings.save(cancelled)

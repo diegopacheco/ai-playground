@@ -97,3 +97,17 @@ def test_a_held_seat_is_free_again_once_the_hold_expires() -> None:
     svc.hold("concert", "ana", ("A1",))
     clock.advance(timedelta(minutes=11))
     assert svc.book("concert", "bob", ("A1",)).customer == "bob"
+
+
+def test_refund_depends_on_notice_before_the_event_not_on_when_the_booking_was_made() -> None:
+    clock = FixedClock(START)
+    svc = service(clock)
+    booking = svc.book("concert", "ana", ("A1",))
+    clock.advance(timedelta(days=10) - timedelta(hours=1))
+    assert svc.cancel(booking.id, "ana").refund_cents == 0
+
+
+def test_cancelling_long_before_the_event_refunds_everything() -> None:
+    svc = service(FixedClock(START))
+    booking = svc.book("concert", "ana", ("A1",))
+    assert svc.cancel(booking.id, "ana").refund_cents == booking.total_cents
