@@ -34,6 +34,7 @@ class Event:
 @dataclass(frozen=True, slots=True)
 class Quote:
     subtotal_cents: int
+    fee_cents: int
     total_cents: int
 
 

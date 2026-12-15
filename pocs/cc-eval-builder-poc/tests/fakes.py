@@ -4,6 +4,7 @@ from seatbook.domain.booking import BookingService
 from seatbook.domain.models import Event, Seat, Tier
 from seatbook.repo.memory import InMemoryBookings, InMemoryEvents
 
+FEE = 250
 START = datetime(2026, 9, 1, 12, 0, tzinfo=UTC)
 
 
@@ -33,4 +34,4 @@ def concert(starts_at: datetime) -> Event:
 
 
 def service(clock: FixedClock) -> BookingService:
-    return BookingService(InMemoryEvents((concert(START + timedelta(days=10)),)), InMemoryBookings(), clock, SeqIds())
+    return BookingService(InMemoryEvents((concert(START + timedelta(days=10)),)), InMemoryBookings(), clock, SeqIds(), FEE)

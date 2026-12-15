@@ -25,5 +25,5 @@ def create_app() -> ASGIApp:
     settings = Settings.from_env(os.environ)
     log.setup(settings.service)
     clock = SystemClock()
-    service = BookingService(InMemoryEvents(seed(clock.now())), InMemoryBookings(), clock, UuidIds())
+    service = BookingService(InMemoryEvents(seed(clock.now())), InMemoryBookings(), clock, UuidIds(), settings.service_fee_cents)
     return log.correlation_middleware(Api(service))

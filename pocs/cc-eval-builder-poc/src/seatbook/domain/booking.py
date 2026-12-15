@@ -10,11 +10,12 @@ logger = log.get(__name__)
 
 
 class BookingService:
-    def __init__(self, events: EventRepository, bookings: BookingRepository, clock: Clock, ids: Ids) -> None:
+    def __init__(self, events: EventRepository, bookings: BookingRepository, clock: Clock, ids: Ids, fee_per_seat_cents: int) -> None:
         self._events = events
         self._bookings = bookings
         self._clock = clock
         self._ids = ids
+        self._fee_per_seat_cents = fee_per_seat_cents
 
     def event(self, event_id: str) -> Event:
         event = self._events.get(event_id)
@@ -34,7 +35,7 @@ class BookingService:
         taken = self._taken(event_id) & set(seat_ids)
         if taken:
             raise Conflict(f"seats already taken: {', '.join(sorted(taken))}")
-        price = quote(seats)
+        price = quote(seats, self._fee_per_seat_cents)
         booking = Booking(
             id=self._ids.next(),
             event_id=event_id,

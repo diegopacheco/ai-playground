@@ -11,9 +11,9 @@ def test_a_seat_can_be_sold_only_once() -> None:
         svc.book("concert", "bob", ("A2",))
 
 
-def test_booking_charges_the_seat_prices() -> None:
+def test_booking_charges_the_seat_prices_plus_the_fee_per_seat() -> None:
     booking = service(FixedClock(START)).book("concert", "ana", ("A1", "B1"))
-    assert booking.total_cents == 12500
+    assert booking.total_cents == 12500 + 2 * 250
 
 
 def test_unknown_seats_are_rejected_instead_of_silently_dropped() -> None:
