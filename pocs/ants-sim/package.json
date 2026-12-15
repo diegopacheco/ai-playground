@@ -1,0 +1,27 @@
+{
+  "name": "ants-sim",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "bun test tests",
+    "models": "/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python art/models.py -- public/models"
+  },
+  "dependencies": {
+    "three": "0.187.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/three": "0.187.0",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@types/bun": "1.4.5",
+    "vite": "8.4.3",
+    "@vitejs/plugin-react": "6.3.1",
+    "typescript": "7.0.2"
+  }
+}

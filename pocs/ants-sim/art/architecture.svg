@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1400" viewBox="0 0 1400 1400">
+<defs>
+<filter id="wob"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter>
+<marker id="ah" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0 0 L12 6 L0 12 z" fill="#3a3a3a"/></marker>
+<style>.t{font-family:Caveat,'Bradley Hand','Comic Sans MS',cursive;font-size:30px;font-weight:700;text-anchor:middle;fill:#222}.s{font-family:Caveat,'Bradley Hand','Comic Sans MS',cursive;font-size:21px;text-anchor:middle;fill:#333}.l{font-family:Caveat,'Bradley Hand','Comic Sans MS',cursive;font-size:21px;fill:#444;text-anchor:middle}.h{font-family:Caveat,'Bradley Hand','Comic Sans MS',cursive;font-size:44px;font-weight:700;text-anchor:middle;fill:#222}</style>
+</defs>
+<rect width="1400" height="1400" fill="#fffdf7"/>
+<text x="700" y="80" class="h">Formicarium architecture</text>
+<g filter="url(#wob)"><rect x="80" y="140" width="360" height="170" rx="14" fill="#ffe3c2" stroke="#3a3a3a" stroke-width="2.2"/></g>
+<text x="260" y="174" class="t">Blender 5.2</text><text x="260" y="204" class="s">art/models.py</text><text x="260" y="228" class="s">22 low poly models</text><text x="260" y="252" class="s">exported as GLB</text>
+<g filter="url(#wob)"><rect x="560" y="140" width="360" height="170" rx="14" fill="#d9ecff" stroke="#3a3a3a" stroke-width="2.2"/></g>
+<text x="740" y="174" class="t">React 19 UI</text><text x="740" y="204" class="s">src/ui</text><text x="740" y="228" class="s">species, landscape, weather,</text><text x="740" y="252" class="s">food, predators, cutaway</text>
+<g filter="url(#wob)"><rect x="1000" y="140" width="330" height="170" rx="14" fill="#e6dcff" stroke="#3a3a3a" stroke-width="2.2"/></g>
+<text x="1165" y="174" class="t">Browser</text><text x="1165" y="204" class="s">WebGL canvas</text><text x="1165" y="228" class="s">Vite dev server</text><text x="1165" y="252" class="s">port 5291</text>
+<g filter="url(#wob)"><rect x="80" y="500" width="360" height="200" rx="14" fill="#fff1b8" stroke="#3a3a3a" stroke-width="2.2"/></g>
+<text x="260" y="534" class="t">three.js render</text><text x="260" y="564" class="s">src/render</text><text x="260" y="588" class="s">face culled voxel mesh,</text><text x="260" y="612" class="s">instanced ants, glass tank</text>
+<g filter="url(#wob)"><rect x="560" y="500" width="360" height="200" rx="14" fill="#d6f5d6" stroke="#3a3a3a" stroke-width="2.2"/></g>
+<text x="740" y="534" class="t">Simulation</text><text x="740" y="564" class="s">src/sim  20 ticks per sec</text><text x="740" y="588" class="s">pure TypeScript,</text><text x="740" y="612" class="s">no three.js imports</text>
+<g filter="url(#wob)"><rect x="1000" y="500" width="330" height="200" rx="14" fill="#ffd6e0" stroke="#3a3a3a" stroke-width="2.2"/></g>
+<text x="1165" y="534" class="t">Viewer loop</text><text x="1165" y="564" class="s">src/render/viewer.ts</text><text x="1165" y="588" class="s">steps sim by speed,</text><text x="1165" y="612" class="s">then draws a frame</text>
+<g filter="url(#wob)"><rect x="80" y="900" width="360" height="230" rx="14" fill="#e0f4f1" stroke="#3a3a3a" stroke-width="2.2"/></g>
+<text x="260" y="934" class="t">World state</text><text x="260" y="964" class="s">Soil voxels 96x56x20</text><text x="260" y="988" class="s">water cells</text><text x="260" y="1012" class="s">plants and food</text>
+<g filter="url(#wob)"><rect x="560" y="900" width="360" height="230" rx="14" fill="#fde2cf" stroke="#3a3a3a" stroke-width="2.2"/></g>
+<text x="740" y="934" class="t">Ant agents</text><text x="740" y="964" class="s">task by response</text><text x="740" y="988" class="s">thresholds: forage, dig,</text><text x="740" y="1012" class="s">haul, nurse, return</text>
+<g filter="url(#wob)"><rect x="1000" y="900" width="330" height="230" rx="14" fill="#e8e8e8" stroke="#3a3a3a" stroke-width="2.2"/></g>
+<text x="1165" y="934" class="t">Nav fields</text><text x="1165" y="964" class="s">BFS home field per colony</text><text x="1165" y="988" class="s">BFS exit field</text><text x="1165" y="1012" class="s">food pheromone grids</text>
+<path d="M255 310 Q215 410 255 495" stroke="#3a3a3a" stroke-width="2.4" fill="none" marker-end="url(#ah)" filter="url(#wob)"/><text x="330" y="410" class="l">GLB files</text>
+<path d="M740 310 Q730 410 740 495" stroke="#3a3a3a" stroke-width="2.4" fill="none" marker-end="url(#ah)" filter="url(#wob)"/><text x="860" y="410" class="l">settings and buttons</text>
+<path d="M920 600 Q960 560 995 600" stroke="#3a3a3a" stroke-width="2.4" fill="none" marker-end="url(#ah)" filter="url(#wob)"/>
+<path d="M1160 500 Q1215 410 1160 315" stroke="#3a3a3a" stroke-width="2.4" fill="none" marker-end="url(#ah)" filter="url(#wob)"/><text x="1220" y="410" class="l">frames</text>
+<path d="M1000 680 Q720 880 440 680" stroke="#3a3a3a" stroke-width="2.4" fill="none" marker-end="url(#ah)" filter="url(#wob)"/><text x="720" y="810" class="l">reads state</text>
+<path d="M640 700 Q560 800 330 895" stroke="#3a3a3a" stroke-width="2.4" fill="none" marker-end="url(#ah)" filter="url(#wob)"/>
+<path d="M745 700 Q800 800 745 895" stroke="#3a3a3a" stroke-width="2.4" fill="none" marker-end="url(#ah)" filter="url(#wob)"/>
+<path d="M860 700 Q1000 800 1100 895" stroke="#3a3a3a" stroke-width="2.4" fill="none" marker-end="url(#ah)" filter="url(#wob)"/>
+<path d="M1000 1060 Q960 1020 925 1040" stroke="#3a3a3a" stroke-width="2.4" fill="none" marker-end="url(#ah)" filter="url(#wob)"/><text x="960" y="1090" class="l">follow</text>
+<path d="M440 1020 Q500 990 555 1020" stroke="#3a3a3a" stroke-width="2.4" fill="none" marker-end="url(#ah)" filter="url(#wob)"/><text x="500" y="1160" class="l">dig, drop, flood</text>
+<text x="700" y="1260" class="l">Snapshot every 500 ms feeds the colony cards, sparklines and event log</text>
+<path d="M560 600 Q520 380 640 315" stroke="#3a3a3a" stroke-width="2.4" fill="none" marker-end="url(#ah)" filter="url(#wob)"/><text x="505" y="450" class="l">snapshot()</text>
+</svg>
