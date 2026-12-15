@@ -39,6 +39,9 @@ class Api:
                 return 201, asdict(self._service.hold(event_id, customer(body), seat_ids(body)))
             case "GET", ("customers", name, "bookings"):
                 return 200, [asdict(b) for b in self._service.bookings_of(name)]
+            case "POST", ("bookings", booking_id, "cancel"):
+                body = await read_json(receive)
+                return 200, asdict(self._service.cancel(booking_id, customer(body)))
             case "GET", ("bookings", booking_id):
                 return 200, asdict(self._service.booking(booking_id))
         raise NotFound(f"no route for {method} {path}")

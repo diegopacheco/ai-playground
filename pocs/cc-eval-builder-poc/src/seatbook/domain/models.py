@@ -48,6 +48,7 @@ class Booking:
     total_cents: int
     status: BookingStatus
     created_at: datetime
+    refund_cents: int = 0
 
 
 @dataclass(frozen=True, slots=True)

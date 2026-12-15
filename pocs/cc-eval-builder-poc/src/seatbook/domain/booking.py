@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import timedelta
 
 from seatbook import log
@@ -5,6 +6,7 @@ from seatbook.clock import Clock
 from seatbook.domain.models import Booking, BookingStatus, Event, EventSummary, Hold, Seat
 from seatbook.domain.ports import BookingRepository, EventRepository, HoldRepository
 from seatbook.domain.pricing import quote
+from seatbook.domain.refunds import refund_percent
 from seatbook.errors import Conflict, Invalid, NotFound
 from seatbook.ids import Ids
 
@@ -68,6 +70,19 @@ class BookingService:
         self._bookings.save(booking)
         logger.info("booking created id=%s event=%s seats=%s", booking.id, event_id, len(seat_ids))
         return booking
+
+    def cancel(self, booking_id: str, customer: str) -> Booking:
+        booking = self.booking(booking_id)
+        if booking.customer != customer:
+            raise NotFound(f"booking {booking_id} not found")
+        if booking.status is BookingStatus.CANCELLED:
+            raise Conflict(f"booking {booking_id} is already cancelled")
+        notice = self._clock.now() - booking.created_at
+        refund = booking.total_cents * refund_percent(notice) // 100
+        cancelled = replace(booking, status=BookingStatus.CANCELLED, refund_cents=refund)
+        self._bookings.save(cancelled)
+        logger.info("booking cancelled id=%s refund_cents=%s", booking_id, refund)
+        return cancelled
 
     def hold(self, event_id: str, customer: str, seat_ids: tuple[str, ...]) -> Hold:
         self._seats(self.event(event_id), seat_ids)

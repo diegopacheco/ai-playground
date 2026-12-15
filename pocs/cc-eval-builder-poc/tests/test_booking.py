@@ -60,3 +60,25 @@ def test_a_customer_sees_only_their_own_bookings_oldest_first() -> None:
     clock.advance(timedelta(minutes=1))
     second = svc.book("concert", "ana", ("A3",))
     assert [b.id for b in svc.bookings_of("ana")] == [first.id, second.id]
+
+
+def test_cancelling_frees_the_seats_for_other_buyers() -> None:
+    svc = service(FixedClock(START))
+    booking = svc.book("concert", "ana", ("A1",))
+    svc.cancel(booking.id, "ana")
+    assert svc.book("concert", "bob", ("A1",)).customer == "bob"
+
+
+def test_a_booking_cannot_be_cancelled_twice_so_it_is_not_refunded_twice() -> None:
+    svc = service(FixedClock(START))
+    booking = svc.book("concert", "ana", ("A1",))
+    svc.cancel(booking.id, "ana")
+    with pytest.raises(Conflict):
+        svc.cancel(booking.id, "ana")
+
+
+def test_only_the_buyer_can_cancel_a_booking() -> None:
+    svc = service(FixedClock(START))
+    booking = svc.book("concert", "ana", ("A1",))
+    with pytest.raises(NotFound):
+        svc.cancel(booking.id, "bob")
