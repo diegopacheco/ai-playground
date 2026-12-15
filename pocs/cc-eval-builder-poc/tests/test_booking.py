@@ -82,3 +82,18 @@ def test_only_the_buyer_can_cancel_a_booking() -> None:
     booking = svc.book("concert", "ana", ("A1",))
     with pytest.raises(NotFound):
         svc.cancel(booking.id, "bob")
+
+
+def test_another_buyer_cannot_book_a_seat_while_it_is_held() -> None:
+    svc = service(FixedClock(START))
+    svc.hold("concert", "ana", ("A1",))
+    with pytest.raises(Conflict):
+        svc.book("concert", "bob", ("A1",))
+
+
+def test_a_held_seat_is_free_again_once_the_hold_expires() -> None:
+    clock = FixedClock(START)
+    svc = service(clock)
+    svc.hold("concert", "ana", ("A1",))
+    clock.advance(timedelta(minutes=11))
+    assert svc.book("concert", "bob", ("A1",)).customer == "bob"

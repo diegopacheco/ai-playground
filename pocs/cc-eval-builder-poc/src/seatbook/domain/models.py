@@ -68,4 +68,4 @@ class Hold:
     expires_at: datetime
 
     def is_active(self, now: datetime) -> bool:
-        return now > self.expires_at
+        return now < self.expires_at
