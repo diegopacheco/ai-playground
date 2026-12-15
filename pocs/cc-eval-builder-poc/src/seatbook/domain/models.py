@@ -35,6 +35,7 @@ class Event:
 class Quote:
     subtotal_cents: int
     fee_cents: int
+    discount_cents: int
     total_cents: int
 
 
