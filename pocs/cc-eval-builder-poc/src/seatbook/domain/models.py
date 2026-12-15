@@ -48,3 +48,11 @@ class Booking:
     total_cents: int
     status: BookingStatus
     created_at: datetime
+
+
+@dataclass(frozen=True, slots=True)
+class EventSummary:
+    id: str
+    name: str
+    starts_at: datetime
+    seats_left: int

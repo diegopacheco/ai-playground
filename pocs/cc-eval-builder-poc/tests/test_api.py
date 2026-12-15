@@ -43,3 +43,9 @@ def test_bad_input_is_a_400_not_a_500() -> None:
 def test_unknown_route_is_a_404() -> None:
     status, _ = call(Api(service(FixedClock(START))), "GET", "/nope")
     assert status == 404
+
+
+def test_event_list_over_http_includes_seats_left() -> None:
+    status, body = call(Api(service(FixedClock(START))), "GET", "/events")
+    assert status == 200
+    assert isinstance(body, list) and body[0]["seats_left"] == 9

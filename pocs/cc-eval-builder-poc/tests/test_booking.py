@@ -24,3 +24,9 @@ def test_unknown_seats_are_rejected_instead_of_silently_dropped() -> None:
 def test_the_same_seat_twice_in_one_booking_is_rejected() -> None:
     with pytest.raises(Invalid):
         service(FixedClock(START)).book("concert", "ana", ("A1", "A1"))
+
+
+def test_event_list_shows_seats_left_so_buyers_see_what_is_still_free() -> None:
+    svc = service(FixedClock(START))
+    svc.book("concert", "ana", ("A1", "A2"))
+    assert [e.seats_left for e in svc.events()] == [7]

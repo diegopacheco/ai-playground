@@ -27,6 +27,8 @@ class Api:
         match method, parts:
             case "GET", ("health",):
                 return 200, {"status": "up"}
+            case "GET", ("events",):
+                return 200, [asdict(e) for e in self._service.events()]
             case "GET", ("events", event_id):
                 return 200, asdict(self._service.event(event_id))
             case "POST", ("events", event_id, "bookings"):

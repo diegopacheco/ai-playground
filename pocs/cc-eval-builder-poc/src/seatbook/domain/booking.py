@@ -1,6 +1,6 @@
 from seatbook import log
 from seatbook.clock import Clock
-from seatbook.domain.models import Booking, BookingStatus, Event, Seat
+from seatbook.domain.models import Booking, BookingStatus, Event, EventSummary, Seat
 from seatbook.domain.ports import BookingRepository, EventRepository
 from seatbook.domain.pricing import quote
 from seatbook.errors import Conflict, Invalid, NotFound
@@ -22,6 +22,12 @@ class BookingService:
         if event is None:
             raise NotFound(f"event {event_id} not found")
         return event
+
+    def events(self) -> tuple[EventSummary, ...]:
+        return tuple(
+            EventSummary(e.id, e.name, e.starts_at, len(e.seats) - len(self._taken(e.id)))
+            for e in sorted(self._events.all(), key=lambda e: e.starts_at)
+        )
 
     def booking(self, booking_id: str) -> Booking:
         booking = self._bookings.get(booking_id)
