@@ -1,14 +1,19 @@
 import { TERRAINS, WATER_MODES, type Terrain, type WaterMode } from "../sim/landscape";
-import { PREDATOR_KINDS, type PredatorKind } from "../sim/predators";
+import type { CameraPreset } from "../render/stage";
 import type { Settings } from "../sim/simulation";
-import { FOOD_KINDS, type FoodKind } from "../sim/species";
 import { BIOMES, type Biome } from "../sim/vegetation";
 import { NZ } from "../sim/grid";
-import { BIOME_LABELS, FOOD_LABELS, PREDATOR_LABELS, TERRAIN_LABELS, WATER_LABELS } from "./options";
+import { BIOME_LABELS, TERRAIN_LABELS, WATER_LABELS } from "./options";
 import { Chip, Section } from "./Section";
 import { SpeciesPicker } from "./SpeciesPicker";
 
-type SidebarProps = {
+const CAMERAS: readonly { readonly id: CameraPreset; readonly label: string }[] = [
+  { id: "glass", label: "Glass" },
+  { id: "surface", label: "Surface" },
+  { id: "orbit", label: "Orbit" },
+];
+
+type SettingsProps = {
   readonly draft: Settings;
   readonly dirty: boolean;
   readonly biome: Biome;
@@ -18,18 +23,16 @@ type SidebarProps = {
   readonly onDraft: (s: Settings) => void;
   readonly onApply: () => void;
   readonly onBiome: (b: Biome) => void;
-  readonly onFood: (k: FoodKind) => void;
   readonly onAutoFood: (on: boolean) => void;
-  readonly onPredator: (k: PredatorKind) => void;
-  readonly onClearPredators: () => void;
+  readonly onCamera: (p: CameraPreset) => void;
   readonly onCut: (cut: number) => void;
   readonly onTrails: (on: boolean) => void;
 };
 
-export function Sidebar(p: SidebarProps) {
+export function SettingsPanel(p: SettingsProps) {
   const { draft } = p;
   return (
-    <aside className="sidebar panel">
+    <aside className="settings panel">
       <SpeciesPicker picked={draft.species} onChange={(species) => p.onDraft({ ...draft, species })} />
       <Section title="Landscape">
         <div className="row">
@@ -56,23 +59,17 @@ export function Sidebar(p: SidebarProps) {
           ))}
         </div>
       </Section>
-      <Section title="Drop food">
-        <div className="row">
-          {FOOD_KINDS.map((k) => (
-            <Chip key={k} label={FOOD_LABELS[k]} onClick={() => p.onFood(k)} />
-          ))}
-        </div>
+      <Section title="Food">
         <label className="toggle">
           <input type="checkbox" checked={p.autoFood} onChange={(e) => p.onAutoFood(e.target.checked)} />
           Random food falls from above
         </label>
       </Section>
-      <Section title="Predators">
+      <Section title="Camera">
         <div className="row">
-          {PREDATOR_KINDS.map((k) => (
-            <Chip key={k} label={PREDATOR_LABELS[k]} onClick={() => p.onPredator(k)} />
+          {CAMERAS.map((c) => (
+            <Chip key={c.id} label={c.label} onClick={() => p.onCamera(c.id)} />
           ))}
-          <Chip label="Remove all" onClick={p.onClearPredators} />
         </div>
       </Section>
       <Section title="See inside" hint={p.cut === 0 ? "glass view" : `cut ${p.cut} rows`}>

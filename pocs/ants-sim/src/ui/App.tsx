@@ -4,12 +4,14 @@ import { MODEL_NAMES, loadModels } from "../render/models";
 import type { CameraPreset } from "../render/stage";
 import { Viewer } from "../render/viewer";
 import { Simulation, type Settings, type Snapshot } from "../sim/simulation";
+import type { ColonySnapshot } from "../sim/simulation";
 import type { Weather } from "../sim/types";
 import type { Biome } from "../sim/vegetation";
-import { EventLog } from "./EventLog";
+import { ColonyCard } from "./ColonyCard";
 import { DEFAULT_SETTINGS } from "./options";
-import { Sidebar } from "./Sidebar";
-import { StatsPanel } from "./StatsPanel";
+import { SettingsPanel } from "./SettingsPanel";
+import { SpawnPill } from "./SpawnPill";
+import { Ticker } from "./Ticker";
 import { TopBar } from "./TopBar";
 
 type Loading = { readonly done: number; readonly error: string };
@@ -33,6 +35,8 @@ export function App() {
   const [autoFood, setAutoFood] = useState(true);
   const [weather, setWeather] = useState<Weather>("clear");
   const [snap, setSnap] = useState<Snapshot | null>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [picked, setPicked] = useState<number | null>(null);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -107,6 +111,12 @@ export function App() {
     if (simRef.current) simRef.current.autoFood = on;
   };
   const camera = (p: CameraPreset) => viewerRef.current?.camera(p);
+  const pickColony = (c: ColonySnapshot) => {
+    const next = picked === c.id ? null : c.id;
+    setPicked(next);
+    if (next !== null) viewerRef.current?.camera("glass", next);
+  };
+  const pickedColony = snap?.colonies.find((c) => c.id === picked);
 
   return (
     <div className="app">
@@ -125,29 +135,38 @@ export function App() {
           )}
         </div>
       ) : null}
-      <TopBar time={snap?.time ?? 0} speed={speed} weather={weather} onSpeed={changeSpeed} onWeather={changeWeather} onCamera={camera} />
-      <Sidebar
-        draft={draft}
-        dirty={!sameSettings(draft, settings)}
-        biome={biome}
-        autoFood={autoFood}
-        cut={cut}
-        trails={trails}
-        onDraft={setDraft}
-        onApply={() => build(draft)}
-        onBiome={changeBiome}
+      <TopBar
+        speed={speed}
+        weather={weather}
+        settingsOpen={settingsOpen}
+        onSpeed={changeSpeed}
+        onWeather={changeWeather}
+        onSettings={() => setSettingsOpen((o) => !o)}
+      />
+      {settingsOpen ? (
+        <SettingsPanel
+          draft={draft}
+          dirty={!sameSettings(draft, settings)}
+          biome={biome}
+          autoFood={autoFood}
+          cut={cut}
+          trails={trails}
+          onDraft={setDraft}
+          onApply={() => build(draft)}
+          onBiome={changeBiome}
+          onAutoFood={changeAutoFood}
+          onCamera={camera}
+          onCut={changeCut}
+          onTrails={changeTrails}
+        />
+      ) : null}
+      <SpawnPill
         onFood={(k) => simRef.current?.dropFood(k)}
-        onAutoFood={changeAutoFood}
         onPredator={(k) => simRef.current?.spawnPredator(k)}
         onClearPredators={() => simRef.current?.clearPredators()}
-        onCut={changeCut}
-        onTrails={changeTrails}
       />
-      <StatsPanel colonies={snap?.colonies ?? []} onFocus={(id) => viewerRef.current?.camera("glass", id)} />
-      <EventLog events={snap?.events ?? []} />
-      <footer className="statusbar">
-        {snap ? `${snap.colonies.reduce((s, c) => s + c.workers, 0)} ants · ${snap.foods} food piles · ${snap.predators} predators · ${snap.water} water cells` : ""}
-      </footer>
+      {pickedColony ? <ColonyCard c={pickedColony} onClose={() => setPicked(null)} /> : null}
+      <Ticker snap={snap} picked={picked} onColony={pickColony} />
     </div>
   );
 }
