@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 import pytest
 
 from seatbook.errors import Conflict, Invalid, NotFound
@@ -30,3 +32,21 @@ def test_event_list_shows_seats_left_so_buyers_see_what_is_still_free() -> None:
     svc = service(FixedClock(START))
     svc.book("concert", "ana", ("A1", "A2"))
     assert [e.seats_left for e in svc.events()] == [7]
+
+
+def test_a_hold_lasts_ten_minutes_so_the_buyer_has_time_to_pay() -> None:
+    hold = service(FixedClock(START)).hold("concert", "ana", ("A1",))
+    assert hold.expires_at == START + timedelta(minutes=10)
+
+
+def test_a_sold_seat_cannot_be_held() -> None:
+    svc = service(FixedClock(START))
+    svc.book("concert", "ana", ("A1",))
+    with pytest.raises(Conflict):
+        svc.hold("concert", "bob", ("A1",))
+
+
+def test_the_holder_can_book_the_seats_they_hold() -> None:
+    svc = service(FixedClock(START))
+    svc.hold("concert", "ana", ("A1",))
+    assert svc.book("concert", "ana", ("A1",)).seat_ids == ("A1",)

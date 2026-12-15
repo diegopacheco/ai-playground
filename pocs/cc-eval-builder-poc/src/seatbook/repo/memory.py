@@ -1,4 +1,4 @@
-from seatbook.domain.models import Booking, Event
+from seatbook.domain.models import Booking, Event, Hold
 
 
 class InMemoryEvents:
@@ -24,3 +24,14 @@ class InMemoryBookings:
 
     def for_event(self, event_id: str) -> tuple[Booking, ...]:
         return tuple(b for b in self._bookings.values() if b.event_id == event_id)
+
+
+class InMemoryHolds:
+    def __init__(self) -> None:
+        self._holds: dict[str, Hold] = {}
+
+    def save(self, hold: Hold) -> None:
+        self._holds[hold.id] = hold
+
+    def for_event(self, event_id: str) -> tuple[Hold, ...]:
+        return tuple(h for h in self._holds.values() if h.event_id == event_id)

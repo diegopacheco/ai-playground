@@ -9,7 +9,7 @@ from seatbook.config import Settings
 from seatbook.domain.booking import BookingService
 from seatbook.domain.models import Event, Seat, Tier
 from seatbook.ids import UuidIds
-from seatbook.repo.memory import InMemoryBookings, InMemoryEvents
+from seatbook.repo.memory import InMemoryBookings, InMemoryEvents, InMemoryHolds
 
 
 def seed(now: datetime) -> tuple[Event, ...]:
@@ -25,5 +25,5 @@ def create_app() -> ASGIApp:
     settings = Settings.from_env(os.environ)
     log.setup(settings.service)
     clock = SystemClock()
-    service = BookingService(InMemoryEvents(seed(clock.now())), InMemoryBookings(), clock, UuidIds(), settings.service_fee_cents)
+    service = BookingService(InMemoryEvents(seed(clock.now())), InMemoryBookings(), InMemoryHolds(), clock, UuidIds(), settings.service_fee_cents)
     return log.correlation_middleware(Api(service))

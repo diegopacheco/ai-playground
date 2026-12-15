@@ -1,6 +1,6 @@
 from typing import Protocol
 
-from seatbook.domain.models import Booking, Event
+from seatbook.domain.models import Booking, Event, Hold
 
 
 class EventRepository(Protocol):
@@ -12,3 +12,8 @@ class BookingRepository(Protocol):
     def save(self, booking: Booking) -> None: ...
     def get(self, booking_id: str) -> Booking | None: ...
     def for_event(self, event_id: str) -> tuple[Booking, ...]: ...
+
+
+class HoldRepository(Protocol):
+    def save(self, hold: Hold) -> None: ...
+    def for_event(self, event_id: str) -> tuple[Hold, ...]: ...

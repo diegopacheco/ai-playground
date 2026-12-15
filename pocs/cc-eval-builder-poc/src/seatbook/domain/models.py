@@ -56,3 +56,15 @@ class EventSummary:
     name: str
     starts_at: datetime
     seats_left: int
+
+
+@dataclass(frozen=True, slots=True)
+class Hold:
+    id: str
+    event_id: str
+    customer: str
+    seat_ids: tuple[str, ...]
+    expires_at: datetime
+
+    def is_active(self, now: datetime) -> bool:
+        return now > self.expires_at

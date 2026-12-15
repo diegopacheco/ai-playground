@@ -1,18 +1,31 @@
+from datetime import timedelta
+
 from seatbook import log
 from seatbook.clock import Clock
-from seatbook.domain.models import Booking, BookingStatus, Event, EventSummary, Seat
-from seatbook.domain.ports import BookingRepository, EventRepository
+from seatbook.domain.models import Booking, BookingStatus, Event, EventSummary, Hold, Seat
+from seatbook.domain.ports import BookingRepository, EventRepository, HoldRepository
 from seatbook.domain.pricing import quote
 from seatbook.errors import Conflict, Invalid, NotFound
 from seatbook.ids import Ids
 
 logger = log.get(__name__)
 
+HOLD_TTL = timedelta(minutes=10)
+
 
 class BookingService:
-    def __init__(self, events: EventRepository, bookings: BookingRepository, clock: Clock, ids: Ids, fee_per_seat_cents: int) -> None:
+    def __init__(
+        self,
+        events: EventRepository,
+        bookings: BookingRepository,
+        holds: HoldRepository,
+        clock: Clock,
+        ids: Ids,
+        fee_per_seat_cents: int,
+    ) -> None:
         self._events = events
         self._bookings = bookings
+        self._holds = holds
         self._clock = clock
         self._ids = ids
         self._fee_per_seat_cents = fee_per_seat_cents
@@ -38,9 +51,7 @@ class BookingService:
     def book(self, event_id: str, customer: str, seat_ids: tuple[str, ...]) -> Booking:
         event = self.event(event_id)
         seats = self._seats(event, seat_ids)
-        taken = self._taken(event_id) & set(seat_ids)
-        if taken:
-            raise Conflict(f"seats already taken: {', '.join(sorted(taken))}")
+        self._ensure_free(event_id, customer, seat_ids)
         price = quote(seats, self._fee_per_seat_cents)
         booking = Booking(
             id=self._ids.next(),
@@ -54,6 +65,19 @@ class BookingService:
         self._bookings.save(booking)
         logger.info("booking created id=%s event=%s seats=%s", booking.id, event_id, len(seat_ids))
         return booking
+
+    def hold(self, event_id: str, customer: str, seat_ids: tuple[str, ...]) -> Hold:
+        self._seats(self.event(event_id), seat_ids)
+        self._ensure_free(event_id, customer, seat_ids)
+        hold = Hold(self._ids.next(), event_id, customer, seat_ids, self._clock.now() + HOLD_TTL)
+        self._holds.save(hold)
+        logger.info("seats held id=%s event=%s seats=%s", hold.id, event_id, len(seat_ids))
+        return hold
+
+    def _ensure_free(self, event_id: str, customer: str, seat_ids: tuple[str, ...]) -> None:
+        taken = (self._taken(event_id) | self._held_by_others(event_id, customer)) & set(seat_ids)
+        if taken:
+            raise Conflict(f"seats already taken: {', '.join(sorted(taken))}")
 
     def _seats(self, event: Event, seat_ids: tuple[str, ...]) -> tuple[Seat, ...]:
         if not seat_ids:
@@ -72,4 +96,13 @@ class BookingService:
             for b in self._bookings.for_event(event_id)
             if b.status is BookingStatus.CONFIRMED
             for sid in b.seat_ids
+        }
+
+    def _held_by_others(self, event_id: str, customer: str) -> set[str]:
+        now = self._clock.now()
+        return {
+            sid
+            for h in self._holds.for_event(event_id)
+            if h.customer != customer and h.is_active(now)
+            for sid in h.seat_ids
         }
