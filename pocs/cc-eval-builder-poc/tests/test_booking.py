@@ -50,3 +50,13 @@ def test_the_holder_can_book_the_seats_they_hold() -> None:
     svc = service(FixedClock(START))
     svc.hold("concert", "ana", ("A1",))
     assert svc.book("concert", "ana", ("A1",)).seat_ids == ("A1",)
+
+
+def test_a_customer_sees_only_their_own_bookings_oldest_first() -> None:
+    clock = FixedClock(START)
+    svc = service(clock)
+    first = svc.book("concert", "ana", ("A1",))
+    svc.book("concert", "bob", ("A2",))
+    clock.advance(timedelta(minutes=1))
+    second = svc.book("concert", "ana", ("A3",))
+    assert [b.id for b in svc.bookings_of("ana")] == [first.id, second.id]

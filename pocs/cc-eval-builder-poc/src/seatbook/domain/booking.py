@@ -48,6 +48,9 @@ class BookingService:
             raise NotFound(f"booking {booking_id} not found")
         return booking
 
+    def bookings_of(self, customer: str) -> tuple[Booking, ...]:
+        return self._bookings.for_customer(customer)
+
     def book(self, event_id: str, customer: str, seat_ids: tuple[str, ...]) -> Booking:
         event = self.event(event_id)
         seats = self._seats(event, seat_ids)

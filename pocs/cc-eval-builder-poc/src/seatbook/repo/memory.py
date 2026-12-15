@@ -25,6 +25,9 @@ class InMemoryBookings:
     def for_event(self, event_id: str) -> tuple[Booking, ...]:
         return tuple(b for b in self._bookings.values() if b.event_id == event_id)
 
+    def for_customer(self, customer: str) -> tuple[Booking, ...]:
+        return tuple(sorted((b for b in self._bookings.values() if b.customer == customer), key=lambda b: b.created_at))
+
 
 class InMemoryHolds:
     def __init__(self) -> None:
