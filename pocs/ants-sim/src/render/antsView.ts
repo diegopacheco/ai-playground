@@ -3,6 +3,7 @@ import { CELL, xOf, yOf, zOf } from "../sim/grid";
 import type { Simulation } from "../sim/simulation";
 import type { Ant } from "../sim/types";
 import { wx, wy, wz } from "./coords";
+import type { Interp } from "./interp";
 import { wiggleMaterial, type Wiggle } from "./materials";
 import type { Models } from "./models";
 import { FOOD_COLORS, SOIL_COLORS } from "./palette";
@@ -47,9 +48,9 @@ export class AntsView {
     });
   }
 
-  private place(a: Ant, length: number): void {
+  private place(a: Ant, length: number, x: number, y: number, z: number): void {
     const d = this.dummy;
-    d.position.set(wx(a.x), wy(a.y) + 0.005, wz(a.z));
+    d.position.set(wx(x), wy(y) + 0.005, wz(z));
     const flat = Math.hypot(a.hx, a.hz);
     const yaw = flat > 0 ? Math.atan2(a.hx, -a.hz) : d.rotation.y;
     const pitch = a.hy === 0 ? 0 : -Math.atan2(a.hy, Math.max(flat, 0.0001)) * 0.9;
@@ -58,7 +59,7 @@ export class AntsView {
     d.updateMatrix();
   }
 
-  update(sim: Simulation, cut: number, time: number): void {
+  update(sim: Simulation, cut: number, time: number, interp: Interp): void {
     this.wiggle.time.value = time;
     const counts = this.meshes.map(() => 0);
     let carried = 0;
@@ -70,13 +71,14 @@ export class AntsView {
       const n = counts[a.colony] ?? 0;
       if (n >= PER_COLONY) continue;
       const length = col.species.size * CELL;
-      this.place(a, length);
+      const at = interp.at(a);
+      this.place(a, length, at.x, at.y, at.z);
       mesh.setMatrixAt(n, this.dummy.matrix);
       counts[a.colony] = n + 1;
       if (a.carry.kind !== "none" && carried < CARRY_CAP) {
         const d = this.dummy;
         const fwd = length * 0.55;
-        d.position.set(wx(a.x) + Math.sin(d.rotation.y) * fwd, wy(a.y) + length * 0.32, wz(a.z) + Math.cos(d.rotation.y) * fwd);
+        d.position.set(wx(at.x) + Math.sin(d.rotation.y) * fwd, wy(at.y) + length * 0.32, wz(at.z) + Math.cos(d.rotation.y) * fwd);
         d.scale.setScalar(a.carry.kind === "soil" ? length * 0.22 : length * 0.26);
         d.updateMatrix();
         this.carry.setMatrixAt(carried, d.matrix);
@@ -109,7 +111,7 @@ export class AntsView {
       if (queen.alive && queen.z >= cut) {
         queen.hx = 1;
         queen.hz = 0;
-        this.place(queen, col.species.size * CELL * 1.7);
+        this.place(queen, col.species.size * CELL * 1.7, queen.x, queen.y, queen.z);
         this.queens.setMatrixAt(q, this.dummy.matrix);
         this.tint.set(col.species.color);
         this.queens.setColorAt(q, this.tint);

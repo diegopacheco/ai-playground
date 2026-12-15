@@ -3,6 +3,7 @@ import { CELL } from "../sim/grid";
 import { PREDATORS, PREDATOR_KINDS, type Predator, type PredatorKind } from "../sim/predators";
 import type { Simulation } from "../sim/simulation";
 import { wx, wy, wz } from "./coords";
+import type { Interp } from "./interp";
 import { wiggleMaterial, type Wiggle } from "./materials";
 import type { Models } from "./models";
 
@@ -34,18 +35,19 @@ export class PredatorsView {
     return mesh;
   }
 
-  update(sim: Simulation, time: number): void {
+  update(sim: Simulation, time: number, interp: Interp): void {
     const alive = new Set<number>();
     for (const w of this.mats.values()) w.time.value = time;
     for (const p of sim.predators) {
       alive.add(p.id);
       const mesh = this.meshFor(p);
-      const gx = Math.floor(p.x);
-      const gz = Math.floor(p.z);
+      const at = interp.at(p);
+      const gx = Math.floor(at.x);
+      const gz = Math.floor(at.z);
       const ground = wy(sim.soil.ground(gx, gz));
       const sink = p.kind === "antlion" ? PREDATORS.antlion.size * 0.2 : 0;
       const bob = p.moving ? Math.abs(Math.sin(time * 14)) * CELL * 0.15 : 0;
-      mesh.position.set(wx(p.x), ground - sink + bob, wz(p.z));
+      mesh.position.set(wx(at.x), ground - sink + bob, wz(at.z));
       mesh.rotation.y = Math.atan2(p.hx, -p.hz) + (p.kind === "lizard" && p.moving ? Math.sin(time * 10) * 0.12 : 0);
     }
     for (const [id, mesh] of this.meshes) {

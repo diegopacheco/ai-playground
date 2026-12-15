@@ -9,6 +9,7 @@ import { PredatorsView } from "./predatorsView";
 import { PropsView } from "./propsView";
 import { SoilView } from "./soilView";
 import { Stage, type CameraPreset } from "./stage";
+import { Interp } from "./interp";
 import { buildTank } from "./tank";
 import { TrailsView } from "./trailsView";
 import { WeatherView } from "./weatherView";
@@ -16,6 +17,7 @@ import { WeatherView } from "./weatherView";
 export type ViewOptions = { speed: number; cut: number; trails: boolean; biome: Biome };
 
 const MAX_STEPS_PER_FRAME = 24;
+const SIM_BUDGET_MS = 8;
 
 export class Viewer {
   readonly options: ViewOptions = { speed: 1, cut: 0, trails: false, biome: "meadow" };
@@ -26,6 +28,7 @@ export class Viewer {
   private readonly predators: PredatorsView;
   private readonly weather: WeatherView;
   private readonly trails: TrailsView;
+  private readonly interp = new Interp();
   private sim: Simulation | undefined;
   private frame = 0;
   private last = performance.now();
@@ -70,20 +73,24 @@ export class Viewer {
       return;
     }
     this.acc += dt * this.options.speed;
+    const deadline = performance.now() + SIM_BUDGET_MS;
     let steps = 0;
-    while (this.acc >= TICK && steps < MAX_STEPS_PER_FRAME) {
+    while (this.acc >= TICK && steps < MAX_STEPS_PER_FRAME && performance.now() < deadline) {
+      this.interp.capture(sim.ants);
+      this.interp.capture(sim.predators);
       sim.step(TICK);
       this.acc -= TICK;
       steps++;
     }
-    if (steps === MAX_STEPS_PER_FRAME) this.acc = 0;
+    if (this.acc >= TICK) this.acc = 0;
+    this.interp.alpha = Math.min(1, this.acc / TICK);
     const { cut, trails, biome } = this.options;
     this.stage.setWeather(sim.world.weather);
     this.soil.update(sim.soil, { cut, biome, snow: Math.round(sim.snow * 20) / 20 });
     const animTime = this.options.speed === 0 ? 0 : this.time * Math.min(2, this.options.speed);
-    this.ants.update(sim, cut, animTime);
+    this.ants.update(sim, cut, animTime, this.interp);
     this.props.update(sim, cut, biome);
-    this.predators.update(sim, animTime);
+    this.predators.update(sim, animTime, this.interp);
     this.weather.update(sim.world.weather, dt, this.time);
     this.trails.update(sim, trails, cut, dt);
     this.stage.render(dt);
