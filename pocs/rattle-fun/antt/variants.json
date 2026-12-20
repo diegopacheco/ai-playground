@@ -1,0 +1,52 @@
+[
+  {
+    "id": "moves-with-doors-open",
+    "title": "Moves with the doors open",
+    "bug": "When the doors are open the car still moves one floor up toward the call.",
+    "find": "decide f true t = (f, false, false)",
+    "replace": "decide f true t = cond (ltb f t) (suc f, true, false) (f, false, false)",
+    "mustBreak": [
+      "doors-closed-while-moving"
+    ]
+  },
+  {
+    "id": "skips-floors",
+    "title": "Jumps two floors at once",
+    "bug": "Going up, the car moves two floors in one step.",
+    "find": "(suc f, false, false)",
+    "replace": "(suc (suc f), false, false)",
+    "mustBreak": [
+      "one-floor-at-a-time"
+    ]
+  },
+  {
+    "id": "drifts-when-idle",
+    "title": "Drifts up when idle",
+    "bug": "With no calls, the car keeps climbing.",
+    "find": "step (st f o []) = st f false []",
+    "replace": "step (st f o []) = st (suc f) false []",
+    "mustBreak": [
+      "never-leaves-the-shaft"
+    ]
+  },
+  {
+    "id": "drops-calls",
+    "title": "Drops a call it did not serve",
+    "bug": "Going down, the car also removes the call from the queue.",
+    "find": "(f - 1, false, false)",
+    "replace": "(f - 1, false, true)",
+    "mustBreak": [
+      "never-drops-a-request"
+    ]
+  },
+  {
+    "id": "never-opens",
+    "title": "Never opens at the floor",
+    "bug": "At the called floor the car removes the call but keeps the doors shut.",
+    "find": "(f, true, true))",
+    "replace": "(f, false, true))",
+    "mustBreak": [
+      "serves-the-next-call"
+    ]
+  }
+]

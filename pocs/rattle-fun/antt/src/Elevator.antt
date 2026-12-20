@@ -1,0 +1,50 @@
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from native.Bool use ltb
+from std.Bool use Bool, cond, false, true
+from std.List use List, [], ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+abbrev pub TOP : ℕ
+TOP = 4
+
+pub data State : Type 0 where
+  st : ℕ → Bool → List ℕ → State
+
+abbrev pub floor : State → ℕ
+floor (st f _ _) = f
+
+abbrev pub doors : State → Bool
+doors (st _ o _) = o
+
+abbrev pub queue : State → List ℕ
+queue (st _ _ q) = q
+
+abbrev pub decide : ℕ → Bool → ℕ → ℕ × Bool × Bool
+decide f true t = (f, false, false)
+decide f false t = cond (ltb f t) (suc f, false, false) (cond (ltb t f) (f - 1, false, false) (f, true, true))
+
+abbrev pub after : ℕ × Bool × Bool → List ℕ → List ℕ → State
+after d q rest = st d.0 d.1 (cond d.2 rest q)
+
+abbrev pub step : State → State
+step (st f o []) = st f false []
+step (st f o (t ∷ rest)) = after (decide f o t) (t ∷ rest) rest
+
+abbrev pub run : ℕ → State → State
+run zero s = s
+run (suc n) s = run n (step s)
+
+abbrev pub trace : ℕ → State → List State
+trace zero s = s ∷ []
+trace (suc n) s = s ∷ trace n (step s)
+
+abbrev pub dist : ℕ → ℕ → ℕ
+dist a b = (a - b) + (b - a)
+
+abbrev pub inside : List ℕ → Type 0
+inside [] = Unit {0}
+inside (x ∷ rest) = (x ≤ TOP) × inside rest
+
+abbrev pub valid : State → Type 0
+valid s = (floor s ≤ TOP) × inside (queue s)

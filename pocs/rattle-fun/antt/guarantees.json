@@ -1,0 +1,44 @@
+[
+  {
+    "name": "doors-closed-while-moving",
+    "title": "Never moves with the doors open",
+    "plain": "If the doors are open, the next step keeps the car on the same floor.",
+    "why": "A car that moves with open doors can hurt a rider. This is the first safety rule of any lift."
+  },
+  {
+    "name": "opens-in-place",
+    "title": "Opens only where it stands",
+    "plain": "If a step opens the doors, the car did not move in that step.",
+    "why": "Doors must never open while the car is between floors."
+  },
+  {
+    "name": "one-floor-at-a-time",
+    "title": "Moves at most one floor per step",
+    "plain": "After any step the floor changed by 0 or 1.",
+    "why": "No jumps: the car passes every floor in order, so the display and the sensors always agree."
+  },
+  {
+    "name": "never-leaves-the-shaft",
+    "title": "Stays inside floors 0 to 4",
+    "plain": "If the car and every call are on floors 0 to 4, they still are after a step.",
+    "why": "The car never drives into the pit or the roof."
+  },
+  {
+    "name": "never-drops-a-request",
+    "title": "Never loses a call",
+    "plain": "A step either keeps the queue as it was, or removes only its first call, at that call's floor, with the doors open.",
+    "why": "A rider who pressed a button is never forgotten, and a call is only cleared when it was really served."
+  },
+  {
+    "name": "serves-the-next-call",
+    "title": "Serves the next call in distance + 1 steps",
+    "plain": "With the doors closed, after distance + 1 steps the car is at the called floor with the doors open.",
+    "why": "Liveness: the car does not wander or stall. It goes straight to the call."
+  },
+  {
+    "name": "serves-after-closing",
+    "title": "Serves it in distance + 2 steps if the doors start open",
+    "plain": "With the doors open, one extra step closes them, then the call is served the same way.",
+    "why": "Covers the other starting state, so the time bound holds from any state."
+  }
+]

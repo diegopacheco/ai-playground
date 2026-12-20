@@ -1,0 +1,9 @@
+FROM --platform=linux/amd64 docker.io/library/ubuntu:24.04
+ENV DEBIAN_FRONTEND=noninteractive RUSTUP_HOME=/opt/rustup CARGO_HOME=/opt/cargo PATH=/opt/cargo/bin:/usr/local/bin:$PATH
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential git curl ca-certificates python3 unzip zip musl-tools pkg-config && rm -rf /var/lib/apt/lists/*
+RUN curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
+RUN curl -fsSL -o /usr/local/bin/bazel https://github.com/bazelbuild/bazelisk/releases/latest/download/bazelisk-linux-amd64 && chmod +x /usr/local/bin/bazel
+ARG RATTLE_COMMIT=3237c1496bb7566637d2bacf51c67d8c984d4e56
+RUN git clone https://github.com/anthropics/rattle /src/rattle && cd /src/rattle && git checkout $RATTLE_COMMIT
+WORKDIR /src/rattle/rattle
+CMD ["sleep", "infinity"]

@@ -1,0 +1,10 @@
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, List, cond, false, ltb, refl, true, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≡◌, ◌≤◌, ◌⊎◌, inl, inr
+
+abbrev pub decide : ℕ → Bool → ℕ → ℕ × Bool × Bool
+decide f true t = (f, false, false)
+decide f false t = cond (ltb f t) (suc f, false, false) (cond (ltb t f) (f - 1, false, false) (f, true, true))
+
+abbrev pub dist : ℕ → ℕ → ℕ
+dist a b = (a - b) + (b - a)

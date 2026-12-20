@@ -1,0 +1,14 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.elevator.crate.given use travel-given
+from Rattle.elevator.specs use dist
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, List, cond, false, ltb, refl, true, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≡◌, ◌≤◌, ◌⊎◌, inl, inr
+
+abbrev pub travel {𝓁} : travel-given {𝓁, _}
+travel = record {
+  loop-open = λ now. (now.floor ≤ 4) × (now.target ≤ 4) × ((now.open ≡ true) → now.floor ≡ now.target);
+  loop-open-measure = λ now. cond now.open 0 (suc (dist now.floor now.target));
+}

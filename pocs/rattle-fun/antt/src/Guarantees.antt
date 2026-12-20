@@ -1,0 +1,86 @@
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from native.Bool use ltb
+from std.Bool use Bool, cond, false, true
+from std.List use List, [], ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+from elevator.Elevator use State, TOP, after, decide, dist, doors, floor, inside, queue, run, st, step, valid
+
+pub doors-closed-while-moving : (s : State) → doors s ≡ true → floor (step s) ≡ floor s
+doors-closed-while-moving (st f o []) h = refl
+doors-closed-while-moving (st f o (t ∷ rest)) h = rw h refl
+
+pub opens-in-place : (s : State) → doors (step s) ≡ true → floor (step s) ≡ floor s
+opens-in-place (st f o []) h = refl
+opens-in-place (st f true (t ∷ rest)) h = refl
+opens-in-place (st f false (t ∷ rest)) h = grind_qf
+
+pub one-floor-at-a-time : (s : State) → (floor (step s) ≤ suc (floor s)) × (floor s ≤ suc (floor (step s)))
+one-floor-at-a-time (st f o []) = (omega, omega)
+one-floor-at-a-time (st f true (t ∷ rest)) = (omega, omega)
+one-floor-at-a-time (st f false (t ∷ rest)) = grind
+
+decide-up : (f t : ℕ) → f < t → decide f false t ≡ (suc f, false, false)
+decide-up f t h = grind
+
+decide-down : (f t : ℕ) → t < f → decide f false t ≡ (f - 1, false, false)
+decide-down f t h = grind
+
+decide-here : (f t : ℕ) → f ≡ t → decide f false t ≡ (f, true, true)
+decide-here f t e = grind
+
+step-up : (f t : ℕ) (rest : List ℕ) → f < t → step (st f false (t ∷ rest)) ≡ st (suc f) false (t ∷ rest)
+step-up f t rest h = rw (decide-up f t h) refl
+
+step-down : (f t : ℕ) (rest : List ℕ) → t < f → step (st f false (t ∷ rest)) ≡ st (f - 1) false (t ∷ rest)
+step-down f t rest h = rw (decide-down f t h) refl
+
+step-here : (f t : ℕ) (rest : List ℕ) → f ≡ t → step (st f false (t ∷ rest)) ≡ st f true rest
+step-here f t rest e = rw (decide-here f t e) refl
+
+pub never-leaves-the-shaft : (s : State) → valid s → valid (step s)
+never-leaves-the-shaft (st f o []) h = h
+never-leaves-the-shaft (st f true (t ∷ rest)) h = h
+never-leaves-the-shaft (st f false (t ∷ rest)) h =
+  let top : t ≤ TOP = h.1.0 in
+  let cases : (f < t) ⊎ ((t < f) ⊎ (f ≡ t)) = omega in
+  elim cases [
+    inl up ↦ subst valid (sym (step-up f t rest up)) (omega, h.1)
+  | inr other ↦ elim other [
+      inl down ↦ subst valid (sym (step-down f t rest down)) (omega, h.1)
+    | inr same ↦ subst valid (sym (step-here f t rest same)) (h.0, h.1.1)
+    ]
+  ]
+
+pub never-drops-a-request : (s : State) → (queue (step s) ≡ queue s) ⊎ ((queue s ≡ floor (step s) ∷ queue (step s)) × (doors (step s) ≡ true))
+never-drops-a-request (st f o []) = inl refl
+never-drops-a-request (st f true (t ∷ rest)) = inl refl
+never-drops-a-request (st f false (t ∷ rest)) =
+  let cases : (f < t) ⊎ ((t < f) ⊎ (f ≡ t)) = omega in
+  elim cases [
+    inl up ↦ inl (ap queue (step-up f t rest up))
+  | inr other ↦ elim other [
+      inl down ↦ inl (ap queue (step-down f t rest down))
+    | inr same ↦ inr (ap (λ x. x ∷ rest) (sym same) ∙ sym (ap (λ x. floor x ∷ queue x) (step-here f t rest same)), ap doors (step-here f t rest same))
+    ]
+  ]
+
+arrives : (n f t : ℕ) (rest : List ℕ) → dist f t ≡ n → run (suc n) (st f false (t ∷ rest)) ≡ st t true rest
+arrives zero f t rest h =
+  let same : f ≡ t = omega in
+  step-here f t rest same ∙ ap (λ x. st x true rest) same
+arrives (suc m) f t rest h =
+  let cases : (f < t) ⊎ ((t < f) ⊎ (f ≡ t)) = omega in
+  elim cases [
+    inl up ↦ let d : dist (suc f) t ≡ m = omega in ap (run (suc m)) (step-up f t rest up) ∙ arrives m (suc f) t rest d
+  | inr other ↦ elim other [
+      inl down ↦ let d : dist (f - 1) t ≡ m = omega in ap (run (suc m)) (step-down f t rest down) ∙ arrives m (f - 1) t rest d
+    | inr same ↦ absurd omega
+    ]
+  ]
+
+pub serves-the-next-call : (f t : ℕ) (rest : List ℕ) → run (suc (dist f t)) (st f false (t ∷ rest)) ≡ st t true rest
+serves-the-next-call f t rest = arrives (dist f t) f t rest refl
+
+pub serves-after-closing : (f t : ℕ) (rest : List ℕ) → run (suc (suc (dist f t))) (st f true (t ∷ rest)) ≡ st t true rest
+serves-after-closing f t rest = serves-the-next-call f t rest
