@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" width="1200" height="660">
+  <defs>
+    <filter id="wobble" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="660">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="4" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#3b3024"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: Caveat, 'Bradley Hand', 'Chalkboard SE', cursive; fill: #2b2219; }
+    .t { font-size: 25px; font-weight: 700; }
+    .s { font-size: 18px; }
+    .box { stroke: #3b3024; stroke-width: 2.4; }
+    .line { stroke: #3b3024; stroke-width: 2.4; fill: none; }
+  </style>
+  <rect width="1200" height="660" fill="#fffdf7"/>
+  <text x="600" y="44" text-anchor="middle" style="font-size:34px;font-weight:700">Jigsaw 3D: how a picture becomes a puzzle</text>
+  <g filter="url(#wobble)">
+    <rect class="box" x="40" y="90" width="300" height="130" rx="14" fill="#ffe2c4"/>
+    <rect class="box" x="40" y="270" width="300" height="130" rx="14" fill="#fff1b8"/>
+    <rect class="box" x="450" y="90" width="300" height="150" rx="14" fill="#d8f0dd"/>
+    <rect class="box" x="450" y="300" width="300" height="160" rx="14" fill="#ffd6d6"/>
+    <rect class="box" x="860" y="90" width="300" height="190" rx="14" fill="#d9e6ff"/>
+    <rect class="box" x="860" y="340" width="300" height="160" rx="14" fill="#eadcff"/>
+    <rect class="box" x="40" y="460" width="300" height="140" rx="14" fill="#e6e6e6"/>
+    <line class="line" x1="190" y1="220" x2="190" y2="262" marker-end="url(#arrow)"/>
+    <line class="line" x1="340" y1="335" x2="442" y2="375" marker-end="url(#arrow)"/>
+    <line class="line" x1="600" y1="300" x2="600" y2="248" marker-end="url(#arrow)"/>
+    <line class="line" x1="750" y1="360" x2="852" y2="200" marker-end="url(#arrow)"/>
+    <line class="line" x1="750" y1="420" x2="852" y2="420" marker-end="url(#arrow)"/>
+    <line class="line" x1="852" y1="460" x2="758" y2="460" marker-end="url(#arrow)"/>
+    <polyline class="line" points="340,560 1185,560 1185,185 1168,185" stroke-dasharray="9 7" marker-end="url(#arrow)"/>
+  </g>
+  <text class="t" x="190" y="128" text-anchor="middle">Your picture</text>
+  <text class="s" x="190" y="160" text-anchor="middle">upload, drop on the table,</text>
+  <text class="s" x="190" y="184" text-anchor="middle">or a Blender rendered sample</text>
+  <text class="t" x="190" y="308" text-anchor="middle">image/picture.ts</text>
+  <text class="s" x="190" y="340" text-anchor="middle">check type, decode,</text>
+  <text class="s" x="190" y="364" text-anchor="middle">center crop to the grid shape</text>
+  <text class="t" x="600" y="128" text-anchor="middle">puzzle/ (pure domain)</text>
+  <text class="s" x="600" y="160" text-anchor="middle">grid, tab edges, outlines,</text>
+  <text class="s" x="600" y="184" text-anchor="middle">scatter, snap, fourfold turns,</text>
+  <text class="s" x="600" y="208" text-anchor="middle">solve order, progress</text>
+  <text class="t" x="600" y="338" text-anchor="middle">game/engine.ts</text>
+  <text class="s" x="600" y="370" text-anchor="middle">one session per cut,</text>
+  <text class="s" x="600" y="394" text-anchor="middle">drag, drop, snap, auto solve,</text>
+  <text class="s" x="600" y="418" text-anchor="middle">snapshot store for React</text>
+  <text class="t" x="1010" y="128" text-anchor="middle">render/ (three.js)</text>
+  <text class="s" x="1010" y="160" text-anchor="middle">stage: camera, lights, orbit</text>
+  <text class="s" x="1010" y="184" text-anchor="middle">pieces: extruded + picture UVs</text>
+  <text class="s" x="1010" y="208" text-anchor="middle">tray, ghost, room props</text>
+  <text class="s" x="1010" y="232" text-anchor="middle">tweens, sparkles, confetti</text>
+  <text class="t" x="1010" y="378" text-anchor="middle">ui/ (React 19)</text>
+  <text class="s" x="1010" y="410" text-anchor="middle">picture and piece pickers,</text>
+  <text class="s" x="1010" y="434" text-anchor="middle">progress dock, auto solve,</text>
+  <text class="s" x="1010" y="458" text-anchor="middle">finale card</text>
+  <text class="t" x="190" y="498" text-anchor="middle">Blender (art/*.py)</text>
+  <text class="s" x="190" y="530" text-anchor="middle">lamp, mug, plant, puzzle box GLBs,</text>
+  <text class="s" x="190" y="554" text-anchor="middle">baked wood and felt textures,</text>
+  <text class="s" x="190" y="578" text-anchor="middle">sample pictures</text>
+  <text class="s" x="800" y="408" text-anchor="middle">snapshot</text>
+  <text class="s" x="800" y="486" text-anchor="middle">commands</text>
+  <text class="s" x="760" y="590" text-anchor="middle">public/ assets: models, textures, samples</text>
+</svg>
