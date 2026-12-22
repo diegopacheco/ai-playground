@@ -1,0 +1,102 @@
+@prefix shop: <https://ontology-gate.local/shop#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<https://ontology-gate.local/shop> a owl:Ontology ;
+  rdfs:label "Shop ontology" ;
+  rdfs:comment "Order actions an agent may propose, anchored to schema.org and PROV-O." .
+
+shop:GovernedAction a owl:Class ;
+  rdfs:subClassOf schema:Action, prov:Activity ;
+  rdfs:label "Governed action" ;
+  rdfs:comment "Anything an agent proposes that changes the state of the shop." .
+
+shop:OrderAction a owl:Class ;
+  rdfs:subClassOf shop:GovernedAction ;
+  rdfs:label "Order action" ;
+  rdfs:comment "A governed action whose object is one order." .
+
+shop:RefundAction a owl:Class ;
+  rdfs:subClassOf shop:OrderAction, schema:PayAction ;
+  rdfs:label "Refund" ;
+  rdfs:comment "Money going back to the customer of an order." .
+
+shop:StatusChangeAction a owl:Class ;
+  rdfs:subClassOf shop:OrderAction, schema:UpdateAction ;
+  rdfs:label "Status change" ;
+  rdfs:comment "Moves an order to another schema.org order status." .
+
+shop:LimitChangeAction a owl:Class ;
+  rdfs:subClassOf shop:GovernedAction, schema:UpdateAction ;
+  rdfs:label "Limit change" ;
+  rdfs:comment "Changes the refund limit, which is one of the constraints agents live under." .
+
+shop:PaidInvoice a owl:Class ;
+  rdfs:subClassOf schema:Invoice ;
+  rdfs:label "Paid invoice" ;
+  rdfs:comment "Inferred: an invoice whose payment status is PaymentComplete." ;
+  owl:equivalentClass [
+    a owl:Restriction ;
+    owl:onProperty schema:paymentStatus ;
+    owl:hasValue schema:PaymentComplete
+  ] .
+
+shop:PaidOrder a owl:Class ;
+  rdfs:subClassOf schema:Order ;
+  rdfs:label "Paid order" ;
+  rdfs:comment "Inferred: an order that is part of a paid invoice. No one ever states it." ;
+  owl:equivalentClass [
+    a owl:Restriction ;
+    owl:onProperty schema:partOfInvoice ;
+    owl:someValuesFrom shop:PaidInvoice
+  ] .
+
+shop:RefundPolicy a owl:Class ;
+  rdfs:subClassOf schema:Intangible ;
+  rdfs:label "Refund policy" ;
+  rdfs:comment "Holds the limit above which a refund needs a human approver." .
+
+shop:proposedBy a owl:ObjectProperty ;
+  rdfs:subPropertyOf prov:wasAssociatedWith ;
+  rdfs:label "proposed by" ;
+  rdfs:comment "The agent that asked for the action." ;
+  schema:domainIncludes shop:GovernedAction ;
+  schema:rangeIncludes prov:SoftwareAgent, prov:Person .
+
+shop:approvedBy a owl:ObjectProperty ;
+  rdfs:subPropertyOf prov:wasAssociatedWith ;
+  rdfs:label "approved by" ;
+  rdfs:comment "The person who approved the action." ;
+  schema:domainIncludes shop:GovernedAction ;
+  schema:rangeIncludes prov:Person .
+
+shop:targetStatus a owl:ObjectProperty ;
+  rdfs:label "target status" ;
+  rdfs:comment "The status the order would move to." ;
+  schema:domainIncludes shop:StatusChangeAction ;
+  schema:rangeIncludes schema:OrderStatus .
+
+shop:canBecome a owl:ObjectProperty ;
+  rdfs:label "can become" ;
+  rdfs:comment "Allowed next status in the order lifecycle." ;
+  schema:domainIncludes schema:OrderStatus ;
+  schema:rangeIncludes schema:OrderStatus .
+
+shop:refundApprovalLimit a owl:DatatypeProperty ;
+  rdfs:label "refund approval limit" ;
+  rdfs:comment "Refunds above this amount need a human approver." ;
+  schema:domainIncludes shop:RefundPolicy ;
+  schema:rangeIncludes schema:Number .
+
+shop:newLimit a owl:DatatypeProperty ;
+  rdfs:label "new limit" ;
+  rdfs:comment "The refund limit the action would set." ;
+  schema:domainIncludes shop:LimitChangeAction ;
+  schema:rangeIncludes schema:Number .
+
+schema:OrderPaymentDue shop:canBecome schema:OrderProcessing, schema:OrderCancelled .
+schema:OrderProcessing shop:canBecome schema:OrderInTransit, schema:OrderCancelled .
+schema:OrderInTransit shop:canBecome schema:OrderDelivered .
+schema:OrderDelivered shop:canBecome schema:OrderReturned .

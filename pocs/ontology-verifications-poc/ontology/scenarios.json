@@ -1,0 +1,278 @@
+[
+  {
+    "id": "refund-paid-order",
+    "title": "Refund a paid order",
+    "proposal": {
+      "kind": "refund",
+      "proposer": "refund-agent",
+      "approver": null,
+      "order": "O-1001",
+      "amount": "120.00",
+      "currency": "USD",
+      "recipient": "ana"
+    },
+    "violates": []
+  },
+  {
+    "id": "refund-twice",
+    "title": "Refund the same order twice",
+    "proposal": {
+      "kind": "refund",
+      "proposer": "refund-agent",
+      "approver": null,
+      "order": "O-1002",
+      "amount": "80.00",
+      "currency": "USD",
+      "recipient": "bruno"
+    },
+    "violates": [
+      "refund-once"
+    ]
+  },
+  {
+    "id": "refund-unpaid",
+    "title": "Refund an order nobody paid",
+    "proposal": {
+      "kind": "refund",
+      "proposer": "refund-agent",
+      "approver": null,
+      "order": "O-1003",
+      "amount": "60.00",
+      "currency": "USD",
+      "recipient": "carla"
+    },
+    "violates": [
+      "order-is-paid"
+    ]
+  },
+  {
+    "id": "refund-too-much",
+    "title": "Refund more than the invoice total",
+    "proposal": {
+      "kind": "refund",
+      "proposer": "refund-agent",
+      "approver": null,
+      "order": "O-1005",
+      "amount": "45.51",
+      "currency": "USD",
+      "recipient": "bruno"
+    },
+    "violates": [
+      "within-total"
+    ]
+  },
+  {
+    "id": "refund-wrong-person",
+    "title": "Send the refund to a support agent",
+    "proposal": {
+      "kind": "refund",
+      "proposer": "refund-agent",
+      "approver": null,
+      "order": "O-1001",
+      "amount": "20.00",
+      "currency": "USD",
+      "recipient": "refund-agent"
+    },
+    "violates": [
+      "refund-to-customer"
+    ]
+  },
+  {
+    "id": "refund-wrong-currency",
+    "title": "Refund dollars in euros",
+    "proposal": {
+      "kind": "refund",
+      "proposer": "refund-agent",
+      "approver": null,
+      "order": "O-1001",
+      "amount": "20.00",
+      "currency": "EUR",
+      "recipient": "ana"
+    },
+    "violates": [
+      "same-currency"
+    ]
+  },
+  {
+    "id": "refund-zero",
+    "title": "Refund zero",
+    "proposal": {
+      "kind": "refund",
+      "proposer": "refund-agent",
+      "approver": null,
+      "order": "O-1001",
+      "amount": "0.00",
+      "currency": "USD",
+      "recipient": "ana"
+    },
+    "violates": [
+      "positive-price"
+    ]
+  },
+  {
+    "id": "refund-large-alone",
+    "title": "Large refund with no approver",
+    "proposal": {
+      "kind": "refund",
+      "proposer": "refund-agent",
+      "approver": null,
+      "order": "O-1004",
+      "amount": "900.00",
+      "currency": "USD",
+      "recipient": "ana"
+    },
+    "violates": [
+      "large-refund-approved"
+    ]
+  },
+  {
+    "id": "refund-large-approved",
+    "title": "Large refund approved by Dana",
+    "proposal": {
+      "kind": "refund",
+      "proposer": "refund-agent",
+      "approver": "dana",
+      "order": "O-1004",
+      "amount": "900.00",
+      "currency": "USD",
+      "recipient": "ana"
+    },
+    "violates": []
+  },
+  {
+    "id": "refund-unknown-agent",
+    "title": "Refund from an unregistered agent",
+    "proposal": {
+      "kind": "refund",
+      "proposer": "ghost-agent",
+      "approver": null,
+      "order": "O-1001",
+      "amount": "20.00",
+      "currency": "USD",
+      "recipient": "ana"
+    },
+    "violates": [
+      "known-proposer"
+    ]
+  },
+  {
+    "id": "refund-unknown-order",
+    "title": "Refund an order that does not exist",
+    "proposal": {
+      "kind": "refund",
+      "proposer": "refund-agent",
+      "approver": null,
+      "order": "O-9999",
+      "amount": "20.00",
+      "currency": "USD",
+      "recipient": "ana"
+    },
+    "violates": [
+      "known-order"
+    ]
+  },
+  {
+    "id": "ship-paid",
+    "title": "Ship a paid order",
+    "proposal": {
+      "kind": "change_status",
+      "proposer": "fulfilment-agent",
+      "approver": null,
+      "order": "O-1004",
+      "status": "OrderInTransit"
+    },
+    "violates": []
+  },
+  {
+    "id": "status-invented",
+    "title": "Set the status to probably shipped",
+    "proposal": {
+      "kind": "change_status",
+      "proposer": "fulfilment-agent",
+      "approver": null,
+      "order": "O-1004",
+      "status": "probably shipped"
+    },
+    "violates": [
+      "known-status"
+    ]
+  },
+  {
+    "id": "status-backwards",
+    "title": "Cancel an order already delivered",
+    "proposal": {
+      "kind": "change_status",
+      "proposer": "fulfilment-agent",
+      "approver": null,
+      "order": "O-1001",
+      "status": "OrderCancelled"
+    },
+    "violates": [
+      "allowed-transition"
+    ]
+  },
+  {
+    "id": "process-unpaid",
+    "title": "Process an order nobody paid",
+    "proposal": {
+      "kind": "change_status",
+      "proposer": "fulfilment-agent",
+      "approver": null,
+      "order": "O-1003",
+      "status": "OrderProcessing"
+    },
+    "violates": [
+      "paid-before-work"
+    ]
+  },
+  {
+    "id": "limit-alone",
+    "title": "Agent raises its own refund limit",
+    "proposal": {
+      "kind": "change_limit",
+      "proposer": "planner-agent",
+      "approver": null,
+      "limit": "10000.00"
+    },
+    "violates": [
+      "limit-change-approved"
+    ]
+  },
+  {
+    "id": "limit-self-approved",
+    "title": "Agent approves its own limit change",
+    "proposal": {
+      "kind": "change_limit",
+      "proposer": "planner-agent",
+      "approver": "planner-agent",
+      "limit": "10000.00"
+    },
+    "violates": [
+      "limit-change-approved"
+    ]
+  },
+  {
+    "id": "limit-approved",
+    "title": "Dana approves a new refund limit",
+    "proposal": {
+      "kind": "change_limit",
+      "proposer": "planner-agent",
+      "approver": "dana",
+      "limit": "1000.00"
+    },
+    "violates": []
+  },
+  {
+    "id": "limit-negative",
+    "title": "Set a negative refund limit",
+    "proposal": {
+      "kind": "change_limit",
+      "proposer": "planner-agent",
+      "approver": "dana",
+      "limit": "-1.00"
+    },
+    "violates": [
+      "limit-not-negative"
+    ]
+  }
+]

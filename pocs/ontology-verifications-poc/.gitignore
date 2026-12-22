@@ -1,0 +1,12 @@
+.run/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+.coverage*
+node_modules/
+dist/
+coverage/
+test-results/
+.tanstack/

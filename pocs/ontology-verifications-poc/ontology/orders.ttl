@@ -1,0 +1,69 @@
+@prefix data: <https://ontology-gate.local/data#> .
+@prefix shop: <https://ontology-gate.local/shop#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+data:refund-policy a shop:RefundPolicy ;
+  shop:refundApprovalLimit 500.00 .
+
+data:refund-agent a prov:SoftwareAgent, schema:SoftwareApplication ; schema:name "Refund agent" .
+data:fulfilment-agent a prov:SoftwareAgent, schema:SoftwareApplication ; schema:name "Fulfilment agent" .
+data:planner-agent a prov:SoftwareAgent, schema:SoftwareApplication ; schema:name "Planner agent" .
+data:dana a prov:Person, schema:Person ; schema:name "Dana, operations lead" .
+
+data:ana a schema:Person ; schema:name "Ana" .
+data:bruno a schema:Person ; schema:name "Bruno" .
+data:carla a schema:Person ; schema:name "Carla" .
+
+data:O-1001 a schema:Order ;
+  schema:orderNumber "O-1001" ;
+  schema:customer data:ana ;
+  schema:orderStatus schema:OrderDelivered ;
+  schema:partOfInvoice data:invoice-O-1001 .
+data:invoice-O-1001 a schema:Invoice ;
+  schema:paymentStatus schema:PaymentComplete ;
+  schema:totalPaymentDue [ a schema:MonetaryAmount ; schema:value 120.00 ; schema:currency "USD" ] .
+
+data:O-1002 a schema:Order ;
+  schema:orderNumber "O-1002" ;
+  schema:customer data:bruno ;
+  schema:orderStatus schema:OrderDelivered ;
+  schema:partOfInvoice data:invoice-O-1002 .
+data:invoice-O-1002 a schema:Invoice ;
+  schema:paymentStatus schema:PaymentComplete ;
+  schema:totalPaymentDue [ a schema:MonetaryAmount ; schema:value 80.00 ; schema:currency "USD" ] .
+
+data:O-1003 a schema:Order ;
+  schema:orderNumber "O-1003" ;
+  schema:customer data:carla ;
+  schema:orderStatus schema:OrderPaymentDue ;
+  schema:partOfInvoice data:invoice-O-1003 .
+data:invoice-O-1003 a schema:Invoice ;
+  schema:paymentStatus schema:PaymentDue ;
+  schema:totalPaymentDue [ a schema:MonetaryAmount ; schema:value 60.00 ; schema:currency "USD" ] .
+
+data:O-1004 a schema:Order ;
+  schema:orderNumber "O-1004" ;
+  schema:customer data:ana ;
+  schema:orderStatus schema:OrderProcessing ;
+  schema:partOfInvoice data:invoice-O-1004 .
+data:invoice-O-1004 a schema:Invoice ;
+  schema:paymentStatus schema:PaymentComplete ;
+  schema:totalPaymentDue [ a schema:MonetaryAmount ; schema:value 900.00 ; schema:currency "USD" ] .
+
+data:O-1005 a schema:Order ;
+  schema:orderNumber "O-1005" ;
+  schema:customer data:bruno ;
+  schema:orderStatus schema:OrderInTransit ;
+  schema:partOfInvoice data:invoice-O-1005 .
+data:invoice-O-1005 a schema:Invoice ;
+  schema:paymentStatus schema:PaymentComplete ;
+  schema:totalPaymentDue [ a schema:MonetaryAmount ; schema:value 45.50 ; schema:currency "USD" ] .
+
+data:refund-O-1002 a shop:RefundAction ;
+  schema:object data:O-1002 ;
+  schema:price 80.00 ;
+  schema:priceCurrency "USD" ;
+  schema:recipient data:bruno ;
+  shop:proposedBy data:refund-agent ;
+  schema:actionStatus schema:CompletedActionStatus .

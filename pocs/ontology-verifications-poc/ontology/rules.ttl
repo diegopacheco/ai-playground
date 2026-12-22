@@ -1,0 +1,258 @@
+@prefix rule: <https://ontology-gate.local/rules#> .
+@prefix shop: <https://ontology-gate.local/shop#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://ontology-gate.local/rules> a owl:Ontology ;
+  rdfs:label "Shop rules" ;
+  sh:declare
+    [ sh:prefix "shop" ; sh:namespace "https://ontology-gate.local/shop#"^^xsd:anyURI ],
+    [ sh:prefix "schema" ; sh:namespace "https://schema.org/"^^xsd:anyURI ],
+    [ sh:prefix "prov" ; sh:namespace "http://www.w3.org/ns/prov#"^^xsd:anyURI ] .
+
+rule:known-proposer a sh:NodeShape ;
+  rdfs:label "Proposer is a known agent" ;
+  sh:targetClass shop:GovernedAction ;
+  sh:severity sh:Violation ;
+  sh:message "The proposer must be one registered software agent or person." ;
+  sh:property [
+    sh:path shop:proposedBy ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:or ( [ sh:class prov:SoftwareAgent ] [ sh:class prov:Person ] ) ;
+    sh:message "The proposer must be one registered software agent or person."
+  ] .
+
+rule:known-order a sh:NodeShape ;
+  rdfs:label "Order exists" ;
+  sh:targetClass shop:OrderAction ;
+  sh:severity sh:Violation ;
+  sh:message "The action must point at one existing order." ;
+  sh:property [
+    sh:path schema:object ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:class schema:Order ;
+    sh:message "The action must point at one existing order."
+  ] .
+
+rule:positive-price a sh:NodeShape ;
+  rdfs:label "Price is above zero" ;
+  sh:targetClass schema:TradeAction ;
+  sh:severity sh:Violation ;
+  sh:message "A trade action must carry one price above zero." ;
+  sh:property [
+    sh:path schema:price ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:decimal ;
+    sh:minExclusive 0.0 ;
+    sh:message "A trade action must carry one price above zero."
+  ] .
+
+rule:same-currency a sh:NodeShape ;
+  rdfs:label "Refund uses the invoice currency" ;
+  sh:targetClass shop:RefundAction ;
+  sh:severity sh:Violation ;
+  sh:message "The refund currency must be the invoice currency." ;
+  sh:sparql [
+    a sh:SPARQLConstraint ;
+    sh:prefixes <https://ontology-gate.local/rules> ;
+    sh:message "The refund currency must be the invoice currency." ;
+    sh:select """
+      SELECT $this ?value WHERE {
+        $this schema:object/schema:partOfInvoice/schema:totalPaymentDue/schema:currency ?expected ;
+          schema:priceCurrency ?value .
+        FILTER (?value != ?expected)
+      }
+    """
+  ] .
+
+rule:order-is-paid a sh:NodeShape ;
+  rdfs:label "Only a paid order is refunded" ;
+  sh:targetClass shop:RefundAction ;
+  sh:severity sh:Violation ;
+  sh:message "The order was never paid, so there is nothing to refund." ;
+  sh:sparql [
+    a sh:SPARQLConstraint ;
+    sh:prefixes <https://ontology-gate.local/rules> ;
+    sh:message "The order was never paid, so there is nothing to refund." ;
+    sh:select """
+      SELECT $this ?value WHERE {
+        $this schema:object ?value .
+        ?value a schema:Order .
+        FILTER NOT EXISTS { ?value a shop:PaidOrder }
+      }
+    """
+  ] .
+
+rule:refund-once a sh:NodeShape ;
+  rdfs:label "An order is refunded once" ;
+  sh:targetClass shop:RefundAction ;
+  sh:severity sh:Violation ;
+  sh:message "This order already has a completed refund." ;
+  sh:sparql [
+    a sh:SPARQLConstraint ;
+    sh:prefixes <https://ontology-gate.local/rules> ;
+    sh:message "This order already has a completed refund." ;
+    sh:select """
+      SELECT $this ?value WHERE {
+        $this schema:object ?order .
+        ?value a shop:RefundAction ;
+          schema:object ?order ;
+          schema:actionStatus schema:CompletedActionStatus .
+        FILTER (?value != $this)
+      }
+    """
+  ] .
+
+rule:within-total a sh:NodeShape ;
+  rdfs:label "Refund stays within the invoice total" ;
+  sh:targetClass shop:RefundAction ;
+  sh:severity sh:Violation ;
+  sh:message "The refund is larger than the invoice total." ;
+  sh:sparql [
+    a sh:SPARQLConstraint ;
+    sh:prefixes <https://ontology-gate.local/rules> ;
+    sh:message "The refund is larger than the invoice total." ;
+    sh:select """
+      SELECT $this ?value WHERE {
+        $this schema:price ?value ;
+          schema:object/schema:partOfInvoice/schema:totalPaymentDue/schema:value ?total .
+        FILTER (?value > ?total)
+      }
+    """
+  ] .
+
+rule:refund-to-customer a sh:NodeShape ;
+  rdfs:label "Money goes to the customer" ;
+  sh:targetClass shop:RefundAction ;
+  sh:severity sh:Violation ;
+  sh:message "The refund recipient is not the customer of the order." ;
+  sh:sparql [
+    a sh:SPARQLConstraint ;
+    sh:prefixes <https://ontology-gate.local/rules> ;
+    sh:message "The refund recipient is not the customer of the order." ;
+    sh:select """
+      SELECT $this ?value WHERE {
+        $this schema:object/schema:customer ?customer ;
+          schema:recipient ?value .
+        FILTER (?value != ?customer)
+      }
+    """
+  ] .
+
+rule:large-refund-approved a sh:NodeShape ;
+  rdfs:label "A large refund has a human approver" ;
+  sh:targetClass shop:RefundAction ;
+  sh:severity sh:Violation ;
+  sh:message "A refund above the limit needs approval from a person other than the proposer." ;
+  sh:sparql [
+    a sh:SPARQLConstraint ;
+    sh:prefixes <https://ontology-gate.local/rules> ;
+    sh:message "A refund above the limit needs approval from a person other than the proposer." ;
+    sh:select """
+      SELECT $this ?value WHERE {
+        $this schema:price ?value ;
+          shop:proposedBy ?proposer .
+        ?policy shop:refundApprovalLimit ?limit .
+        FILTER (?value > ?limit)
+        FILTER NOT EXISTS {
+          $this shop:approvedBy ?approver .
+          ?approver a prov:Person .
+          FILTER (?approver != ?proposer)
+        }
+      }
+    """
+  ] .
+
+rule:known-status a sh:NodeShape ;
+  rdfs:label "Status exists in schema.org" ;
+  sh:targetClass shop:StatusChangeAction ;
+  sh:severity sh:Violation ;
+  sh:message "The target status is not a schema.org OrderStatus." ;
+  sh:property [
+    sh:path shop:targetStatus ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:class schema:OrderStatus ;
+    sh:message "The target status is not a schema.org OrderStatus."
+  ] .
+
+rule:allowed-transition a sh:NodeShape ;
+  rdfs:label "Order lifecycle is respected" ;
+  sh:targetClass shop:StatusChangeAction ;
+  sh:severity sh:Violation ;
+  sh:message "The order cannot move from its current status to the target status." ;
+  sh:sparql [
+    a sh:SPARQLConstraint ;
+    sh:prefixes <https://ontology-gate.local/rules> ;
+    sh:message "The order cannot move from its current status to the target status." ;
+    sh:select """
+      SELECT $this ?value WHERE {
+        $this shop:targetStatus ?value ;
+          schema:object/schema:orderStatus ?current .
+        ?value a schema:OrderStatus .
+        FILTER NOT EXISTS { ?current shop:canBecome ?value }
+      }
+    """
+  ] .
+
+rule:paid-before-work a sh:NodeShape ;
+  rdfs:label "Unpaid orders are not processed or shipped" ;
+  sh:targetClass shop:StatusChangeAction ;
+  sh:severity sh:Violation ;
+  sh:message "The order must be paid before it is processed or shipped." ;
+  sh:sparql [
+    a sh:SPARQLConstraint ;
+    sh:prefixes <https://ontology-gate.local/rules> ;
+    sh:message "The order must be paid before it is processed or shipped." ;
+    sh:select """
+      SELECT $this ?value WHERE {
+        $this shop:targetStatus ?value ;
+          schema:object ?order .
+        ?order a schema:Order .
+        FILTER (?value IN (schema:OrderProcessing, schema:OrderInTransit))
+        FILTER NOT EXISTS { ?order a shop:PaidOrder }
+      }
+    """
+  ] .
+
+rule:limit-change-approved a sh:NodeShape ;
+  rdfs:label "Constraint changes have a human approver" ;
+  sh:targetClass shop:LimitChangeAction ;
+  sh:severity sh:Violation ;
+  sh:message "Changing a constraint needs approval from a person other than the proposer." ;
+  sh:sparql [
+    a sh:SPARQLConstraint ;
+    sh:prefixes <https://ontology-gate.local/rules> ;
+    sh:message "Changing a constraint needs approval from a person other than the proposer." ;
+    sh:select """
+      SELECT $this ?value WHERE {
+        $this shop:proposedBy ?value .
+        FILTER NOT EXISTS {
+          $this shop:approvedBy ?approver .
+          ?approver a prov:Person .
+          FILTER (?approver != ?value)
+        }
+      }
+    """
+  ] .
+
+rule:limit-not-negative a sh:NodeShape ;
+  rdfs:label "The refund limit is zero or more" ;
+  sh:targetClass shop:LimitChangeAction ;
+  sh:severity sh:Violation ;
+  sh:message "The new refund limit must be one amount of zero or more." ;
+  sh:property [
+    sh:path shop:newLimit ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:decimal ;
+    sh:minInclusive 0.0 ;
+    sh:message "The new refund limit must be one amount of zero or more."
+  ] .

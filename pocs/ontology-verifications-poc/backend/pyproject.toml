@@ -1,0 +1,49 @@
+[project]
+name = "ontology-gate"
+version = "0.1.0"
+description = "Checks agent actions against an ontology before they run"
+requires-python = ">=3.15"
+dependencies = [
+    "granian>=2.8.10",
+    "owlrl>=7.6.2",
+    "pyshacl>=0.40.2",
+    "rdflib>=7.6.0",
+]
+
+[project.scripts]
+ontology-gate = "ontology_gate.__main__:main"
+
+[build-system]
+requires = ["uv_build>=0.10.4,<0.11.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.177.1",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.8",
+    "ty>=1.5.0",
+]
+
+[tool.pytest]
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers", "--import-mode=importlib"]
+xfail_strict = true
+
+[tool.coverage.run]
+branch = true
+parallel = true
+sigterm = true
+patch = ["subprocess"]
+source = ["src/ontology_gate"]
+omit = ["src/ontology_gate/__main__.py"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+extend-select = ["C901", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 15
