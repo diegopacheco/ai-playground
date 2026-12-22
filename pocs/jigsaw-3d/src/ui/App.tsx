@@ -106,7 +106,7 @@ export function App() {
       <div className="vignette" aria-hidden="true" />
 
       <header className="brand">
-        <img src="/logo.svg" alt="" className="brand-logo" />
+        <img src="logo.svg" alt="" className="brand-logo" />
         <div>
           <h1>Jigsaw</h1>
           <p>any picture, cut into a 3D puzzle</p>

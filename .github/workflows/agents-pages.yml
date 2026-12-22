@@ -62,6 +62,7 @@ jobs:
           cp -R games/mochi-ronin _site/games/mochi-ronin
           cp -R games/afterburn _site/games/afterburn
           cp -R games/crownfall _site/games/crownfall
+          cp -R games/jigsaw-3d _site/games/jigsaw-3d
           grep -oE '\.\./pocs/[^"]+\.(png|jpg|jpeg|gif|svg|mp4|webm)' games/index.html | sort -u | sed 's#^\.\./##' | while read -r f; do
             mkdir -p "_site/$(dirname "$f")"
             cp "$f" "_site/$f"

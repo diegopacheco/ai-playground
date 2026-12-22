@@ -45,6 +45,7 @@ The `diegopacheco/agent-skills` repository is also a separate site. It has no wo
 | `diegopacheco/ai-playground` | `games/mochi-ronin/index.html`, `games/mochi-ronin/css/`, `games/mochi-ronin/js/`, `games/mochi-ronin/vendor/` and `games/mochi-ronin/assets/` | `https://diegopacheco.github.io/ai-playground/games/mochi-ronin/` |
 | `diegopacheco/ai-playground` | `games/afterburn/` | `https://diegopacheco.github.io/ai-playground/games/afterburn/` |
 | `diegopacheco/ai-playground` | `games/crownfall/` | `https://diegopacheco.github.io/ai-playground/games/crownfall/` |
+| `diegopacheco/ai-playground` | `games/jigsaw-3d/` | `https://diegopacheco.github.io/ai-playground/games/jigsaw-3d/` |
 | `diegopacheco/ai-playground` | `mcp/index.html` | `https://diegopacheco.github.io/ai-playground/mcp/` |
 | `diegopacheco/ai-playground` | `macos-chrome-apps/index.html` | `https://diegopacheco.github.io/ai-playground/macos-chrome-apps/` |
 | `diegopacheco/ai-playground` | `pocs/agentsfile/landing/index.html`, `pocs/agentsfile/logo.svg`, `pocs/agentsfile/spec/SPEC.md` and `pocs/agentsfile/printscreens/` | `https://diegopacheco.github.io/ai-playground/pocs/agentsfile/landing/` |
@@ -80,6 +81,7 @@ The aggregate workflow currently creates these entry points:
 | `games/mochi-ronin/` | `_site/games/mochi-ronin/` |
 | `games/afterburn/` | `_site/games/afterburn/` |
 | `games/crownfall/` | `_site/games/crownfall/` |
+| `games/jigsaw-3d/` | `_site/games/jigsaw-3d/` |
 | `mcp/index.html` | `_site/mcp/index.html` |
 | `macos-chrome-apps/index.html` | `_site/macos-chrome-apps/index.html` |
 | `pocs/agentsfile/landing/` | `_site/pocs/agentsfile/landing/` |
@@ -97,6 +99,8 @@ The `games/mochi-ronin` route is a plain copy of `index.html`, `css/`, `js/`, `v
 The `games/afterburn/` route uses the tracked Vite build from `pocs/astra-6.3-flight-game-poc/`. Run `./scripts/build-all.sh` there and replace the contents of `games/afterburn/` with the contents of `dist/`. Keep the relative asset paths so the aircraft, terrain and fonts load under the game URL.
 
 The `games/crownfall/` route uses the tracked Vite build from `pocs/astra-6.3-heroes-game/`. Run `./scripts/build-all.sh` there and sync the contents of `dist/` into `games/crownfall/`. Keep the relative asset paths for the map, sprites and font.
+
+The `games/jigsaw-3d/` route uses the tracked Vite build from `pocs/jigsaw-3d/`. Run `./scripts/build-frontend.sh` there and replace the contents of `games/jigsaw-3d/` with the contents of `dist/`. Keep the relative asset paths so the samples, models and textures load under the game URL.
 
 The workflow also copies every media file required by these pages. Source files used by the workflow must be tracked by Git. Ignored build output must not be used as a published asset.
 
@@ -163,6 +167,7 @@ Spotlight counts use the exact number with `+`. Page stats use the exact number.
 - `_site/games/mochi-ronin/index.html` exists.
 - `_site/games/afterburn/index.html` exists.
 - `_site/games/crownfall/index.html` exists.
+- `_site/games/jigsaw-3d/index.html` exists.
 - `_site/mcp/index.html` exists.
 - `_site/macos-chrome-apps/index.html` exists.
 - `_site/pocs/agentsfile/landing/index.html` exists.
@@ -198,6 +203,7 @@ Spotlight counts use the exact number with `+`. Page stats use the exact number.
 - `https://diegopacheco.github.io/ai-playground/games/mochi-ronin/` returns HTTP 200.
 - `https://diegopacheco.github.io/ai-playground/games/afterburn/` returns HTTP 200.
 - `https://diegopacheco.github.io/ai-playground/games/crownfall/` returns HTTP 200.
+- `https://diegopacheco.github.io/ai-playground/games/jigsaw-3d/` returns HTTP 200.
 - `https://diegopacheco.github.io/ai-playground/mcp/` returns HTTP 200.
 - `https://diegopacheco.github.io/ai-playground/macos-chrome-apps/` returns HTTP 200.
 - `https://diegopacheco.github.io/ai-playground/pocs/agentsfile/landing/` returns HTTP 200.

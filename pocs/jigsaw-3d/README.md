@@ -2,6 +2,8 @@
 
 # Jigsaw 3D
 
+[Play Jigsaw 3D](https://diegopacheco.github.io/ai-playground/games/jigsaw-3d/) · [Games catalog](https://diegopacheco.github.io/ai-playground/games/#puzzle)
+
 Upload any picture and it is cut into a real 3D jigsaw puzzle on a cozy wooden table: 8, 24, 52, 100 or 1000 thick, beveled pieces with true tab and blank cuts. Drag each piece onto its spot, watch the progress bar fill as every piece snaps home, or press **Auto solve** and watch the whole puzzle fly into place. Turn on **Fourfold turns** and pieces arrive rotated in any of four directions, so you must turn them upright too. Share a link and everyone who opens it solves the same puzzle together, on a computer or a phone, with no backend.
 
 ## How it works
@@ -95,7 +97,7 @@ Browser storage:
 ./scripts/ui.sh
 ```
 
-To play with people on other devices, host `dist/` at the root of any static site with https. Browsers only allow the camera and the player connections on https or localhost.
+To play with people on other devices, use the [published game](https://diegopacheco.github.io/ai-playground/games/jigsaw-3d/), or host `dist/` in any folder of a static site with https. Browsers only allow the camera and the player connections on https or localhost.
 
 Tests:
 
