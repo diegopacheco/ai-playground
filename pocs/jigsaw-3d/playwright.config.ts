@@ -10,6 +10,6 @@ export default defineConfig({
     channel: "chrome",
     headless: true,
     viewport: { width: 1600, height: 1000 },
-    launchOptions: { args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] },
+    launchOptions: { args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] },
   },
 });

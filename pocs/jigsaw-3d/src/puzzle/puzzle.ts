@@ -17,7 +17,9 @@ export type Piece = {
 
 export type Turns = 0 | 1 | 2 | 3;
 
-export type Rules = { readonly rotation: boolean };
+export type Rules = { readonly rotation: boolean; readonly tall?: boolean };
+
+export type PieceState = readonly [x: number, z: number, turns: Turns, placed: 0 | 1];
 
 export type Puzzle = {
   readonly board: Board;
@@ -58,7 +60,7 @@ export function createPuzzle(grid: Grid, rng: Rng, rules: Rules = { rotation: fa
   const board = makeBoard(grid);
   const edges = generateEdges(grid.cols, grid.rows, rng);
   const total = grid.cols * grid.rows;
-  const spots = scatter(board, total, rng);
+  const spots = scatter(board, total, rng, rules.tall);
   const pieces: Piece[] = [];
   for (let row = 0; row < grid.rows; row++) {
     for (let col = 0; col < grid.cols; col++) {
@@ -93,6 +95,26 @@ export function rotatePiece(puzzle: Puzzle, id: number): Puzzle {
   if (!piece) throw new Error(`unknown piece ${id}`);
   if (piece.placed || !puzzle.rules.rotation) return puzzle;
   return bringToFront(update(puzzle, id, (p) => ({ ...p, turns: nextTurn(p.turns) })), id);
+}
+
+export function turnPiece(puzzle: Puzzle, id: number, turns: Turns): Puzzle {
+  return bringToFront(update(puzzle, id, (p) => (p.placed ? p : { ...p, turns })), id);
+}
+
+export function pieceStates(puzzle: Puzzle): readonly PieceState[] {
+  return puzzle.pieces.map((p) => [p.pos.x, p.pos.z, p.turns, p.placed ? 1 : 0]);
+}
+
+export function restorePieces(puzzle: Puzzle, states: readonly PieceState[]): Puzzle {
+  if (states.length !== puzzle.pieces.length) throw new Error(`saved puzzle has ${states.length} pieces, expected ${puzzle.pieces.length}`);
+  const pieces = puzzle.pieces.map((p, i) => {
+    const state = states[i];
+    if (!state) return p;
+    const [x, z, turns, placed] = state;
+    return placed ? { ...p, pos: p.home, yaw: 0, turns: 0 as const, placed: true } : { ...p, pos: { x, z }, turns };
+  });
+  const loose = puzzle.order.filter((id) => !pieces[id]?.placed);
+  return { ...puzzle, pieces, order: [...puzzle.order.filter((id) => pieces[id]?.placed), ...loose] };
 }
 
 export type DropResult = { readonly puzzle: Puzzle; readonly snapped: boolean };

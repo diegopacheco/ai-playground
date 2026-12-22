@@ -34,7 +34,7 @@ export function createStage(host: HTMLElement): Stage {
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.35;
 
-  const camera = new PerspectiveCamera(38, 1, 0.1, 400);
+  const camera = new PerspectiveCamera(38, 1, 1, 400);
   camera.position.set(0, 18, 16);
 
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -51,7 +51,8 @@ export function createStage(host: HTMLElement): Stage {
   const key = new DirectionalLight(0xffe2bd, 2.4);
   key.position.set(-14, 26, 10);
   key.castShadow = true;
-  key.shadow.mapSize.set(4096, 4096);
+  const shadowSize = window.matchMedia("(pointer: coarse)").matches ? 2048 : 4096;
+  key.shadow.mapSize.set(shadowSize, shadowSize);
   key.shadow.bias = -0.0004;
   key.shadow.normalBias = 0.02;
   key.shadow.radius = 4;
@@ -63,11 +64,15 @@ export function createStage(host: HTMLElement): Stage {
   scene.add(lamp);
 
   const goal = { pos: new Vector3(), target: new Vector3(), active: false };
+  let framed: { readonly halfWidth: number; readonly halfDepth: number } | undefined;
   const frameTo = (halfWidth: number, halfDepth: number, instant: boolean): void => {
-    const span = Math.max(halfWidth * 1.08, halfDepth * 1.55);
+    framed = { halfWidth, halfDepth };
+    const upright = camera.aspect < 1;
+    const span = Math.max((halfWidth * 1.08) / Math.min(1, camera.aspect), halfDepth * (upright ? 1.2 : 1.55));
+    const shift = halfDepth * (upright ? 0.16 : 0.06);
     const dist = span / Math.tan((camera.fov * Math.PI) / 360) * 1.02;
-    goal.target.set(0, 0, halfDepth * 0.06);
-    goal.pos.set(0, dist * 0.8, dist * 0.6 + halfDepth * 0.06);
+    goal.target.set(0, 0, shift);
+    goal.pos.set(0, dist * 0.8, dist * 0.6 + shift);
     const shadowSpan = Math.max(halfWidth, halfDepth) * 1.3;
     key.shadow.camera.left = -shadowSpan;
     key.shadow.camera.right = shadowSpan;
@@ -95,8 +100,10 @@ export function createStage(host: HTMLElement): Stage {
     const w = host.clientWidth || 1;
     const h = host.clientHeight || 1;
     renderer.setSize(w, h, false);
+    const turned = camera.aspect < 1 !== w / h < 1;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    if (framed && turned) frameTo(framed.halfWidth, framed.halfDepth, false);
   };
   const observer = new ResizeObserver(resize);
   observer.observe(host);

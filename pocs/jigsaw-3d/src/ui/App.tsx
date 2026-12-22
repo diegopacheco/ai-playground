@@ -1,58 +1,66 @@
 import { useCallback, useEffect, useState } from "react";
 import { config } from "../config";
-import { loadPictureFile, loadPictureUrl, PictureError, type Picture } from "../image/picture";
+import { loadPictureFile, loadSample, PictureError, type Picture } from "../image/picture";
 import { logger } from "../logger";
 import { countLabel, type PieceCount } from "../puzzle/counts";
+import { CameraDialog } from "./CameraDialog";
 import { Finale } from "./Finale";
+import { NameDialog } from "./NameDialog";
 import { PicturePicker } from "./PicturePicker";
 import { PiecePicker } from "./PiecePicker";
 import { ProgressDock } from "./ProgressDock";
 import { Switch } from "./Switch";
+import { Together } from "./Together";
 import { useClock } from "./useClock";
 import { useEngine } from "./useEngine";
+import { isTall, useParty } from "./useParty";
 
-type Settings = { readonly count: PieceCount; readonly rotation: boolean; readonly ghost: boolean; readonly muted: boolean };
+type Cut = { readonly count: PieceCount; readonly rotation: boolean };
+type Asking = "no" | "share" | "rename";
 
 export function App() {
   const { hostRef, engine, snapshot } = useEngine();
-  const [picture, setPicture] = useState<Picture | undefined>(undefined);
-  const [settings, setSettings] = useState<Settings>({ count: config.defaultCount, rotation: false, ghost: true, muted: false });
   const [error, setError] = useState("");
+  const { party, view, room, name, savedRoom, rename, share, leave } = useParty(engine, setError);
+  const [ghost, setGhost] = useState(true);
+  const [muted, setMuted] = useState(false);
+  const [asking, setAsking] = useState<Asking>("no");
+  const [camera, setCamera] = useState(false);
+  const [options, setOptions] = useState(false);
   const [dropping, setDropping] = useState(false);
   const [finaleClosed, setFinaleClosed] = useState(false);
   const now = useClock(snapshot.phase === "playing" || snapshot.phase === "solving");
 
   const cut = useCallback(
-    (next: Picture, s: Settings) => {
-      if (!engine) return;
-      setFinaleClosed(false);
+    (next: Picture, s: Cut) => {
+      if (!party) return;
       setError("");
-      engine.start({ picture: next, count: s.count, rotation: s.rotation, ghost: s.ghost }).catch((e: unknown) => {
+      setOptions(false);
+      party.play(next, s.count, s.rotation, isTall()).catch((e: unknown) => {
         const message = e instanceof Error ? e.message : String(e);
         logger.error("cut failed", { message });
         setError(message);
       });
     },
-    [engine],
+    [party],
   );
+
+  const settings: Cut = { count: view.count ?? config.defaultCount, rotation: view.rotation };
+  const { count, rotation } = settings;
 
   const openPicture = useCallback(
     (load: Promise<Picture>) => {
       load.then(
-        (p) => {
-          setPicture(p);
-          cut(p, settings);
-        },
+        (p) => cut(p, { count, rotation }),
         (e: unknown) => setError(e instanceof PictureError ? e.message : "That picture could not be opened"),
       );
     },
-    [cut, settings],
+    [cut, count, rotation],
   );
 
   useEffect(() => {
-    const first = config.samples[0];
-    if (engine && first) openPicture(loadPictureUrl(first.url, first.title));
-  }, [engine]);
+    if (snapshot.phase === "cutting") setFinaleClosed(false);
+  }, [snapshot.phase]);
 
   useEffect(() => {
     const over = (e: DragEvent) => {
@@ -79,13 +87,11 @@ export function App() {
     };
   }, [openPicture]);
 
-  const change = (patch: Partial<Settings>, recut: boolean) => {
-    const next = { ...settings, ...patch };
-    setSettings(next);
-    if (patch.ghost !== undefined) engine?.setGhost(patch.ghost);
-    if (patch.muted !== undefined) engine?.setMuted(patch.muted);
-    if (recut && picture) cut(picture, next);
+  const recut = (patch: Partial<Cut>) => {
+    if (view.picture) cut(view.picture, { ...settings, ...patch });
   };
+
+  const invited = room !== "" && name === "";
 
   const busy = snapshot.phase === "cutting" || snapshot.phase === "solving";
   const showFinale = snapshot.phase === "solved" && !finaleClosed;
@@ -103,14 +109,31 @@ export function App() {
         </div>
       </header>
 
-      <aside className="panel">
+      <button type="button" className="menu-button" aria-expanded={options} onClick={() => setOptions(!options)} data-testid="options">
+        {options ? "Close" : view.players.length > 0 ? `Options · ${view.players.length + 1} players` : "Options"}
+      </button>
+
+      <aside className={options ? "panel panel-open" : "panel"}>
         <section>
           <h3>Picture</h3>
-          <PicturePicker current={snapshot.pictureName} disabled={busy} onFile={(f) => openPicture(loadPictureFile(f))} onSample={(url, title) => openPicture(loadPictureUrl(url, title))} />
+          <PicturePicker current={snapshot.pictureName} disabled={busy} onFile={(f) => openPicture(loadPictureFile(f))} onSample={(s) => openPicture(loadSample(s))} onCamera={() => setCamera(true)} />
+        </section>
+        <section>
+          <h3>Together</h3>
+          <Together
+            room={room}
+            connected={view.connected}
+            name={name}
+            players={view.players}
+            savedRoom={savedRoom}
+            onShare={() => (name ? share() : setAsking("share"))}
+            onRename={() => setAsking("rename")}
+            onLeave={leave}
+          />
         </section>
         <section>
           <h3>Pieces</h3>
-          <PiecePicker value={settings.count} disabled={busy} onPick={(count) => change({ count }, true)} />
+          <PiecePicker value={settings.count} disabled={busy} onPick={(n) => recut({ count: n })} />
           {snapshot.total > 0 && snapshot.total !== settings.count && (
             <p className="note">
               Cut as {snapshot.cols} × {snapshot.rows} = {snapshot.total} to keep the pieces square on this picture.
@@ -118,13 +141,19 @@ export function App() {
           )}
         </section>
         <section className="toggles">
-          <Switch testId="toggle-fourfold" label="Fourfold turns" hint="Pieces arrive turned four ways. Click one to turn it." checked={settings.rotation} onChange={(rotation) => change({ rotation }, true)} />
-          <Switch testId="toggle-ghost" label="Ghost image" hint="A faint guide printed on the board." checked={settings.ghost} onChange={(ghost) => change({ ghost }, false)} />
-          <Switch testId="toggle-sound" label="Sound" hint="A soft click on every fit." checked={!settings.muted} onChange={(on) => change({ muted: !on }, false)} />
+          <Switch testId="toggle-fourfold" label="Fourfold turns" hint="Pieces arrive turned four ways. Click one to turn it." checked={settings.rotation} onChange={(on) => recut({ rotation: on })} />
+          <Switch testId="toggle-ghost" label="Ghost image" hint="A faint guide printed on the board." checked={ghost} onChange={(on) => {
+              setGhost(on);
+              engine?.setGhost(on);
+            }} />
+          <Switch testId="toggle-sound" label="Sound" hint="A soft click on every fit." checked={!muted} onChange={(on) => {
+              setMuted(!on);
+              engine?.setMuted(!on);
+            }} />
         </section>
       </aside>
 
-      <ProgressDock snapshot={snapshot} now={now} onSolve={() => engine?.autoSolve()} onReshuffle={() => picture && cut(picture, settings)} />
+      <ProgressDock snapshot={snapshot} now={now} onSolve={() => engine?.autoSolve()} onReshuffle={() => recut({})} />
 
       <p className="help">
         Drag a piece onto its spot · Right drag to orbit · Scroll to zoom{snapshot.rotation ? " · Click a piece to turn it" : ""}
@@ -151,7 +180,33 @@ export function App() {
         </div>
       )}
 
-      {showFinale && <Finale snapshot={snapshot} onAgain={() => picture && cut(picture, settings)} onClose={() => setFinaleClosed(true)} />}
+      {showFinale && <Finale snapshot={snapshot} onAgain={() => recut({})} onClose={() => setFinaleClosed(true)} />}
+
+      {camera && (
+        <CameraDialog
+          onClose={() => setCamera(false)}
+          onUse={(file) => {
+            setCamera(false);
+            openPicture(loadPictureFile(file));
+          }}
+        />
+      )}
+
+      {(invited || asking !== "no") && (
+        <NameDialog
+          name={name}
+          invited={invited}
+          onCancel={() => {
+            if (invited) leave();
+            setAsking("no");
+          }}
+          onSave={(next) => {
+            rename(next);
+            if (asking === "share") share();
+            setAsking("no");
+          }}
+        />
+      )}
     </div>
   );
 }

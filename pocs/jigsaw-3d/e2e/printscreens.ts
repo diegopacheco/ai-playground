@@ -1,5 +1,5 @@
 import { chromium, type Page } from "@playwright/test";
-import { dragPiece, waitPhase } from "./helpers";
+import { dragPiece, FakeRelay, waitPhase } from "./helpers";
 
 const base = process.env.JIGSAW_URL ?? "http://localhost:5293";
 const dir = process.argv[2] ?? "printscreens";
@@ -20,7 +20,7 @@ async function placeSome(page: Page, count: number): Promise<void> {
   }
 }
 
-const browser = await chromium.launch({ channel: "chrome", headless: true, args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] });
+const browser = await chromium.launch({ channel: "chrome", headless: true, args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] });
 const page = await browser.newPage({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 1 });
 await page.goto(base);
 await waitPhase(page, "playing");
@@ -79,5 +79,38 @@ await shot(page, "06-auto-solve");
 await waitPhase(page, "solved");
 await page.waitForTimeout(2600);
 await shot(page, "07-solved");
+
+const relay = new FakeRelay();
+const host = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
+const guest = await browser.newContext({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+await relay.serve(host);
+await relay.serve(guest);
+const ana = await host.newPage();
+await ana.goto(base);
+await waitPhase(ana, "playing");
+await ana.getByText("Golden Gate Bridge").click();
+await waitPhase(ana, "playing");
+await ana.getByTestId("share").click();
+await ana.getByTestId("name-input").fill("Ana");
+await ana.getByTestId("name-save").click();
+const bob = await guest.newPage();
+await bob.goto(await ana.getByTestId("room-link").inputValue());
+await waitPhase(bob, "playing");
+await bob.getByTestId("name-input").fill("Bob");
+await shot(bob, "09-phone-invite");
+await bob.getByTestId("name-save").click();
+await ana.getByTestId("players").getByText("Bob").waitFor();
+await bob.waitForFunction(() => window.jigsawProbe?.().snapshot.pictureName === "Golden Gate Bridge");
+await waitPhase(bob, "playing");
+await placeSome(ana, 5);
+await ana.getByTestId("leave").scrollIntoViewIfNeeded();
+await ana.waitForTimeout(1500);
+await shot(ana, "08-together");
+await shot(bob, "10-phone-together");
+await bob.getByTestId("options").tap();
+await bob.getByTestId("camera").tap();
+await bob.getByTestId("camera-take").waitFor();
+await bob.waitForTimeout(600);
+await shot(bob, "11-phone-camera");
 
 await browser.close();

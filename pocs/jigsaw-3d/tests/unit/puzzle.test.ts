@@ -27,6 +27,17 @@ describe("createPuzzle", () => {
   });
 });
 
+describe("tall tables", () => {
+  test("on an upright phone the pieces stay above and below the board so they are big enough to touch", () => {
+    for (const n of [8, 24, 52, 100, 1000]) {
+      const p = createPuzzle(chooseGrid(n, 1.5), seeded(3), { rotation: false, tall: true });
+      const widest = Math.max(...p.pieces.map((x) => Math.abs(x.pos.x)));
+      expect(widest).toBeLessThan(p.board.width / 2 + p.board.cell);
+      expect(p.pieces.every((x) => Math.abs(x.pos.z) > p.board.height / 2)).toBe(true);
+    }
+  });
+});
+
 describe("dropPiece", () => {
   test("snaps a piece dropped near its home and counts it", () => {
     const p = make(8);

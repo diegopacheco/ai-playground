@@ -1,6 +1,15 @@
+import { config, type Sample } from "../config";
+
 export class PictureError extends Error {}
 
-export type Picture = { readonly image: HTMLImageElement; readonly name: string; readonly aspect: number };
+export type PhotoRef = { readonly kind: "photo"; readonly key: string; readonly name: string; readonly data: string };
+export type PictureRef = { readonly kind: "sample"; readonly id: string } | PhotoRef;
+
+type Decoded = { readonly image: HTMLImageElement; readonly name: string; readonly aspect: number };
+export type Picture = Decoded & { readonly ref: PictureRef };
+
+const PHOTO_SIDE = 2400;
+export const PHOTO_PREFIX = "data:image/jpeg;base64,";
 
 const ACCEPTED = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif", "image/bmp"] as const;
 
@@ -8,7 +17,7 @@ export function isPictureFile(file: File): boolean {
   return ACCEPTED.some((t) => t === file.type);
 }
 
-function decode(url: string, name: string): Promise<Picture> {
+function decode(url: string, name: string): Promise<Decoded> {
   return new Promise((resolve, reject) => {
     const image = new Image();
     image.decoding = "async";
@@ -21,13 +30,40 @@ function decode(url: string, name: string): Promise<Picture> {
   });
 }
 
-export function loadPictureFile(file: File): Promise<Picture> {
-  if (!isPictureFile(file)) return Promise.reject(new PictureError(`${file.name} is not a picture (jpg, png, webp, gif, avif)`));
-  return decode(URL.createObjectURL(file), file.name);
+function toJpeg(image: HTMLImageElement): string {
+  const scale = Math.min(1, PHOTO_SIDE / Math.max(image.naturalWidth, image.naturalHeight));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(image.naturalWidth * scale);
+  canvas.height = Math.round(image.naturalHeight * scale);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new PictureError("this browser cannot draw pictures");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL("image/jpeg", 0.86);
 }
 
-export function loadPictureUrl(url: string, name: string): Promise<Picture> {
-  return decode(url, name);
+export async function loadPictureFile(file: File): Promise<Picture> {
+  if (!isPictureFile(file)) throw new PictureError(`${file.name} is not a picture (jpg, png, webp, gif, avif)`);
+  const url = URL.createObjectURL(file);
+  try {
+    const { image } = await decode(url, file.name);
+    return await loadPicture({ kind: "photo", key: crypto.randomUUID(), name: file.name, data: toJpeg(image) });
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+export async function loadSample(sample: Sample): Promise<Picture> {
+  return { ...(await decode(sample.url, sample.title)), ref: { kind: "sample", id: sample.id } };
+}
+
+export async function loadPicture(ref: PictureRef): Promise<Picture> {
+  if (ref.kind === "photo") return { ...(await decode(ref.data, ref.name)), ref };
+  const sample = config.samples.find((s) => s.id === ref.id);
+  if (!sample) throw new PictureError(`unknown sample ${ref.id}`);
+  return loadSample(sample);
 }
 
 export type Crop = { readonly sx: number; readonly sy: number; readonly sw: number; readonly sh: number };

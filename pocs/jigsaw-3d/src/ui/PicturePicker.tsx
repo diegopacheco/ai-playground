@@ -1,20 +1,25 @@
 import { useRef } from "react";
-import { config } from "../config";
+import { config, thumbnail, type Sample } from "../config";
 
 type PicturePickerProps = {
   readonly current: string;
   readonly disabled: boolean;
   readonly onFile: (file: File) => void;
-  readonly onSample: (url: string, title: string) => void;
+  readonly onSample: (sample: Sample) => void;
+  readonly onCamera: () => void;
 };
 
-export function PicturePicker({ current, disabled, onFile, onSample }: PicturePickerProps) {
+export function PicturePicker({ current, disabled, onFile, onSample, onCamera }: PicturePickerProps) {
   const input = useRef<HTMLInputElement | null>(null);
   return (
     <div className="picture-picker">
       <button type="button" className="upload" disabled={disabled} onClick={() => input.current?.click()} data-testid="upload">
         <span className="upload-title">Upload your picture</span>
         <span className="upload-hint">or drop it anywhere on the table</span>
+      </button>
+      <button type="button" className="upload" disabled={disabled} onClick={onCamera} data-testid="camera">
+        <span className="upload-title">Take a photo</span>
+        <span className="upload-hint">open the camera and cut what you see</span>
       </button>
       <input
         ref={input}
@@ -36,9 +41,9 @@ export function PicturePicker({ current, disabled, onFile, onSample }: PicturePi
             className={current === s.title ? "sample sample-on" : "sample"}
             disabled={disabled}
             title={`Cut ${s.title}`}
-            onClick={() => onSample(s.url, s.title)}
+            onClick={() => onSample(s)}
           >
-            <img src={s.url} alt={s.title} />
+            <img src={thumbnail(s)} alt={s.title} />
             <span>{s.title}</span>
           </button>
         ))}

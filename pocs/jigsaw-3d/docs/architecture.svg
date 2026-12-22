@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" width="1200" height="660">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
   <defs>
-    <filter id="wobble" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="660">
+    <filter id="wobble" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="800">
       <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="4" result="n"/>
       <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5"/>
     </filter>
@@ -15,7 +15,7 @@
     .box { stroke: #3b3024; stroke-width: 2.4; }
     .line { stroke: #3b3024; stroke-width: 2.4; fill: none; }
   </style>
-  <rect width="1200" height="660" fill="#fffdf7"/>
+  <rect width="1200" height="800" fill="#fffdf7"/>
   <text x="600" y="44" text-anchor="middle" style="font-size:34px;font-weight:700">Jigsaw 3D: how a picture becomes a puzzle</text>
   <g filter="url(#wobble)">
     <rect class="box" x="40" y="90" width="300" height="130" rx="14" fill="#ffe2c4"/>
@@ -32,10 +32,16 @@
     <line class="line" x1="750" y1="420" x2="852" y2="420" marker-end="url(#arrow)"/>
     <line class="line" x1="852" y1="460" x2="758" y2="460" marker-end="url(#arrow)"/>
     <polyline class="line" points="340,560 1185,560 1185,185 1168,185" stroke-dasharray="9 7" marker-end="url(#arrow)"/>
+    <rect class="box" x="450" y="630" width="300" height="140" rx="14" fill="#cdeef2"/>
+    <rect class="box" x="860" y="630" width="300" height="140" rx="14" fill="#ffe2c4"/>
+    <rect class="box" x="40" y="640" width="300" height="120" rx="14" fill="#fff1b8"/>
+    <path class="line" d="M590 622 Q586 545 590 468" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <path class="line" d="M758 700 Q805 694 852 700" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <path class="line" d="M442 700 Q395 694 348 700" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
   </g>
   <text class="t" x="190" y="128" text-anchor="middle">Your picture</text>
   <text class="s" x="190" y="160" text-anchor="middle">upload, drop on the table,</text>
-  <text class="s" x="190" y="184" text-anchor="middle">or a Blender rendered sample</text>
+  <text class="s" x="190" y="184" text-anchor="middle">camera, or a sample</text>
   <text class="t" x="190" y="308" text-anchor="middle">image/picture.ts</text>
   <text class="s" x="190" y="340" text-anchor="middle">check type, decode,</text>
   <text class="s" x="190" y="364" text-anchor="middle">center crop to the grid shape</text>
@@ -63,4 +69,16 @@
   <text class="s" x="800" y="408" text-anchor="middle">snapshot</text>
   <text class="s" x="800" y="486" text-anchor="middle">commands</text>
   <text class="s" x="760" y="590" text-anchor="middle">public/ assets: models, textures, samples</text>
+  <text class="t" x="600" y="666" text-anchor="middle">net/ (shared table)</text>
+  <text class="s" x="600" y="696" text-anchor="middle">party: who has the newest puzzle</text>
+  <text class="s" x="600" y="720" text-anchor="middle">messages: checks what arrives</text>
+  <text class="s" x="600" y="744" text-anchor="middle">room: WebRTC with Trystero</text>
+  <text class="t" x="1010" y="666" text-anchor="middle">Other players</text>
+  <text class="s" x="1010" y="696" text-anchor="middle">same link, browser to browser,</text>
+  <text class="s" x="1010" y="720" text-anchor="middle">public relays only for</text>
+  <text class="s" x="1010" y="744" text-anchor="middle">the first handshake</text>
+  <text class="t" x="190" y="676" text-anchor="middle">localStorage</text>
+  <text class="s" x="190" y="706" text-anchor="middle">your name, and the table</text>
+  <text class="s" x="190" y="730" text-anchor="middle">if you shared the link</text>
+  <text class="s" x="640" y="545">moves</text>
 </svg>

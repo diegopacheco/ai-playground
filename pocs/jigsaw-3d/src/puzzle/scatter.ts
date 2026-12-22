@@ -15,18 +15,20 @@ function slotsAround(board: Board, spacing: number, marginX: number, marginZ: nu
   return out;
 }
 
-export function scatterArea(board: Board, count: number): { readonly spacing: number; readonly marginX: number; readonly marginZ: number } {
+export function scatterArea(board: Board, count: number, tall: boolean): { readonly spacing: number; readonly marginX: number; readonly marginZ: number } {
   const spacing = board.cell * 1.5;
+  const tallSide = (Math.ceil(board.width / spacing) * spacing - board.width) / 2;
+  const side = (m: number): number => (tall ? tallSide : m * 1.35);
   let margin = spacing * 1.2;
   for (let i = 0; i < 400; i++) {
-    if (slotsAround(board, spacing, margin * 1.35, margin).length >= count) break;
+    if (slotsAround(board, spacing, side(margin), margin).length >= count) break;
     margin += spacing * 0.25;
   }
-  return { spacing, marginX: margin * 1.35, marginZ: margin };
+  return { spacing, marginX: side(margin), marginZ: margin };
 }
 
-export function scatter(board: Board, count: number, rng: Rng): readonly Vec2[] {
-  const area = scatterArea(board, count);
+export function scatter(board: Board, count: number, rng: Rng, tall = false): readonly Vec2[] {
+  const area = scatterArea(board, count, tall);
   const slots = shuffled(slotsAround(board, area.spacing, area.marginX, area.marginZ), rng).slice(0, count);
   if (slots.length < count) throw new Error(`scatter found ${slots.length} slots for ${count} pieces`);
   const jitter = area.spacing * 0.12;
