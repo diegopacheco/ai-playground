@@ -18,7 +18,7 @@ export type SavedGame = { readonly spec: Spec; readonly state: GameState };
 export type Rank = { readonly epoch: number; readonly id: string; readonly placed: number; readonly live: boolean };
 
 export type Message =
-  | { readonly type: "hello"; readonly name: string; readonly rank: Rank }
+  | { readonly type: "hello"; readonly name: string; readonly seat: number; readonly since: number; readonly rank: Rank }
   | { readonly type: "ask"; readonly photo: string }
   | { readonly type: "game"; readonly game: SavedGame }
   | { readonly type: "act"; readonly game: string; readonly action: Action };
@@ -31,6 +31,7 @@ const MAX_PIECES = 1200;
 const isJson = (v: unknown): v is Json => typeof v === "object" && v !== null && !Array.isArray(v);
 const isNumber = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 const isText = (v: unknown, max = 100): v is string => typeof v === "string" && v.length <= max;
+const isSeat = (v: unknown): v is number => isNumber(v) && Number.isInteger(v) && v >= 0 && v < 1000;
 const isTurns = (v: unknown): v is Turns => v === 0 || v === 1 || v === 2 || v === 3;
 
 export function cleanName(name: string): string {
@@ -92,8 +93,9 @@ export function parseMessage(v: unknown): Message | undefined {
   switch (v.type) {
     case "hello": {
       const r = v.rank;
+      if (!isSeat(v.seat) || !isNumber(v.since)) return undefined;
       if (typeof v.name !== "string" || !isJson(r) || !isNumber(r.epoch) || !isText(r.id) || !isNumber(r.placed)) return undefined;
-      return { type: "hello", name: cleanName(v.name) || "Player", rank: { epoch: r.epoch, id: r.id, placed: r.placed, live: r.live === true } };
+      return { type: "hello", name: cleanName(v.name) || "Player", seat: v.seat, since: v.since, rank: { epoch: r.epoch, id: r.id, placed: r.placed, live: r.live === true } };
     }
     case "ask":
       return isText(v.photo) ? { type: "ask", photo: v.photo } : undefined;

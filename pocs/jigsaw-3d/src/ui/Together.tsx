@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { playerColor } from "../config";
 import type { Player } from "../net/party";
 import { roomLink } from "../net/room";
 
@@ -6,6 +7,7 @@ type TogetherProps = {
   readonly room: string;
   readonly connected: boolean;
   readonly name: string;
+  readonly seat: number;
   readonly players: readonly Player[];
   readonly savedRoom: string;
   readonly onShare: () => void;
@@ -15,7 +17,7 @@ type TogetherProps = {
 
 const LOCAL_HOSTS = ["localhost", "127.0.0.1"];
 
-export function Together({ room, connected, name, players, savedRoom, onShare, onRename, onLeave }: TogetherProps) {
+export function Together({ room, connected, name, seat, players, savedRoom, onShare, onRename, onLeave }: TogetherProps) {
   const field = useRef<HTMLInputElement | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -62,13 +64,17 @@ export function Together({ room, connected, name, players, savedRoom, onShare, o
       {LOCAL_HOSTS.includes(window.location.hostname) && <p className="note">This link only opens on this computer. Put the app on a website to play with people elsewhere.</p>}
       <ul className="players" data-testid="players">
         <li>
-          {name} (you)
+          <span className="player-color" style={{ background: playerColor(seat) }} />
+          <span className="player-name">{name} (you)</span>
           <button type="button" className="text-button" onClick={onRename}>
             Change
           </button>
         </li>
         {players.map((p) => (
-          <li key={p.id}>{p.name}</li>
+          <li key={p.id}>
+            <span className="player-color" style={{ background: playerColor(p.seat) }} />
+            <span className="player-name">{p.name}</span>
+          </li>
         ))}
       </ul>
       <p className="note" role="status">

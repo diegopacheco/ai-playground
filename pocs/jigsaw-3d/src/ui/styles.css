@@ -676,9 +676,20 @@ button:disabled {
   font-size: 14px;
 }
 
+.player-color {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
+
+.player-name {
+  flex: 1;
+}
+
 .players li {
   display: flex;
-  justify-content: space-between;
+  gap: 9px;
   align-items: center;
   min-height: 30px;
   overflow-wrap: anywhere;

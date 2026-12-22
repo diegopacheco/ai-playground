@@ -6,6 +6,10 @@ export function thumbnail(sample: Sample): string {
   return `/samples/small/${sample.id}.jpg`;
 }
 
+export function playerColor(seat: number): string {
+  return config.playerColors[seat % config.playerColors.length] ?? "#ffffff";
+}
+
 export const config = {
   appName: "jigsaw-3d",
   defaultCount: 24 satisfies PieceCount,
@@ -23,5 +27,6 @@ export const config = {
     plant: "/models/plant.glb",
     box: "/models/puzzle_box.glb",
   },
+  playerColors: ["#ffb000", "#2f9bff", "#ff4f9a", "#b6f04a", "#a06bff", "#ff5a1f", "#22e0d0", "#ffffff"],
   textures: { wood: "/textures/wood.jpg", felt: "/textures/felt.jpg" },
 } as const;

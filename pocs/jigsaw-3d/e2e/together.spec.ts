@@ -57,7 +57,7 @@ test("two people on the same link see each other's names, pieces and new puzzles
   await bob.context().close();
 });
 
-test("a piece held by one player moves live for the other and cannot be taken", async ({ browser }) => {
+test("a piece held by one player shows that player's color, moves live for the other and cannot be taken", async ({ browser }) => {
   const relay = new FakeRelay();
   const ana = await newPlayer(browser, relay);
   const bob = await newPlayer(browser, relay);
@@ -77,9 +77,22 @@ test("a piece held by one player moves live for the other and cannot be taken", 
     await ana.waitForTimeout(30);
   }
   await expect.poll(async () => Math.abs(((await at(bob))?.x ?? 0) - seen.x)).toBeGreaterThan(25);
+  const color = (p: Page, i: number) => p.evaluate((n) => window.jigsawProbe?.().borderColor(n), i);
+  expect(await color(ana, id)).toBe("#ffb000");
+  expect(await color(bob, id)).toBe("#ffb000");
   await dragPiece(bob, id, "home");
   expect((await snapshot(bob)).placed).toBe(0);
+  const other = await bob.evaluate((n) => window.jigsawProbe?.().unplaced.find((i) => i !== n), id);
+  const spot = await bob.evaluate((n) => window.jigsawProbe?.().pieceScreen(n ?? -1), other);
+  if (other === undefined || !spot) throw new Error("piece off screen");
+  await bob.mouse.move(spot.x, spot.y);
+  await bob.mouse.down();
+  await expect.poll(() => color(ana, other)).toBe("#2f9bff");
+  expect(await color(ana, id)).toBe("#ffb000");
+  await bob.mouse.up();
   await ana.mouse.up();
+  await expect.poll(() => color(bob, id)).toBeUndefined();
+  await expect.poll(() => color(ana, other)).toBeUndefined();
   await ana.context().close();
   await bob.context().close();
 });
@@ -92,8 +105,10 @@ test("the person who shared can close the tab and come back to the same table", 
   await openApp(ana);
   expect((await snapshot(ana)).placed).toBe(0);
   await ana.getByTestId("saved-table").click();
+  await expect(ana.getByTestId("name-dialog")).toBeVisible();
+  await expect(ana.getByTestId("name-input")).toHaveValue("Ana");
+  await ana.getByTestId("name-save").click();
   await expect(ana.getByTestId("room-link")).toHaveValue(link);
   await expect(ana.getByTestId("progress-text")).toContainText("1 of 24");
-  await expect(ana.getByTestId("name-dialog")).toHaveCount(0);
   await ana.context().close();
 });

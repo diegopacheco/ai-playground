@@ -104,9 +104,23 @@ await bob.waitForFunction(() => window.jigsawProbe?.().snapshot.pictureName === 
 await waitPhase(bob, "playing");
 await placeSome(ana, 5);
 await ana.getByTestId("leave").scrollIntoViewIfNeeded();
+const hold = async (page: Page, index: number, x: number, y: number) => {
+  const at = await page.evaluate((i) => {
+    const p = window.jigsawProbe?.();
+    return p?.pieceScreen(p.unplaced[i] ?? -1);
+  }, index);
+  if (!at) throw new Error("piece off screen");
+  await page.mouse.move(at.x, at.y);
+  await page.mouse.down();
+  await page.mouse.move(x, y, { steps: 12 });
+};
+await hold(ana, 2, 700, 520);
+await hold(bob, 9, 230, 380);
 await ana.waitForTimeout(1500);
 await shot(ana, "08-together");
 await shot(bob, "10-phone-together");
+await ana.mouse.up();
+await bob.mouse.up();
 await bob.getByTestId("options").tap();
 await bob.getByTestId("camera").tap();
 await bob.getByTestId("camera-take").waitFor();

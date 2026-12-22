@@ -23,7 +23,8 @@ Upload any picture and it is cut into a real 3D jigsaw puzzle on a cozy wooden t
 
 * **Any picture**: upload, drop a file anywhere on the table, or pick one of 6 samples: sunset lake, golden valley, Yosemite, Golden Gate Bridge, Lake Tahoe and Los Angeles.
 * **Camera**: take a photo in the page, retake it if you want, and cut it. The camera is switched off as soon as the window closes.
-* **Play together**: share a link, each player types a name, and all see the same pieces move live. A piece held by one player cannot be taken by another.
+* **Play together**: share a link, each player is asked for a name every time they join, and all see the same pieces move live. A piece held by one player cannot be taken by another.
+* **Player colors**: each player gets a color on joining. The piece a player holds has a border in that color for everyone, until it is dropped or snaps in. The same color is next to the name in the panel.
 * **Your table stays**: the person who shares the link keeps the table in `localStorage`, so closing the tab does not lose it.
 * **Phone layout**: taller table with bigger pieces, one finger to drag, two fingers to zoom and turn, options in a sheet.
 * **5 sizes: 8, 24, 52, 100, 1k**: from a quick warm up to a real 1000 piece session; 1000 pieces cut in under a second and run at 60 fps.
@@ -61,7 +62,7 @@ Players send each other these messages, all checked by `src/net/messages.ts` bef
 
 | Message | What it carries |
 |---|---|
-| `hello` | Player name and which puzzle they have |
+| `hello` | Player name, seat (which gives the color) and which puzzle they have |
 | `ask` | Request for the newer puzzle of another player |
 | `game` | Seed, piece count, picture and the state of every piece |
 | `act` | One move: `move`, `drop`, `turn`, `place` or `solve` |
@@ -70,7 +71,7 @@ Browser storage:
 
 | Key | What it holds |
 |---|---|
-| `jigsaw-3d.name` | Your name |
+| `jigsaw-3d.name` | Your last name used, filled in when you are asked again |
 | `jigsaw-3d.table` | The room id and puzzle state, only for the person who shared the link |
 | `jigsaw-3d.photo` | The uploaded or camera photo of that table |
 
@@ -138,7 +139,7 @@ Rebuild the Blender assets (needs Blender installed):
 
 ![Solved](printscreens/07-solved.png)
 
-**Playing together.** Ana shared the link; Bob joined from a phone. The panel has the link and the names.
+**Playing together.** Ana shared the link; Bob joined from a phone. The panel has the link and the names. Each held piece has the color of the player who holds it.
 
 ![Together](printscreens/08-together.png)
 

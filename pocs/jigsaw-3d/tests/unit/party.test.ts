@@ -195,6 +195,28 @@ describe("playing together", () => {
     expect(guest.table.puzzle).toEqual(host.table.puzzle);
   });
 
+  test("every player gets a color of their own, all agree on it, and nobody already seated changes", async () => {
+    const { host, guest } = await sharedTable();
+    await settle();
+    await guest.party.connect("room", "Bob");
+    await settle();
+    const third = seat("b-third", true);
+    await third.party.play(await sample("sunset-lake"), 24, false, false);
+    await third.party.connect("room", "Cleo");
+    await settle();
+    expect([host, guest, third].map((p) => p.party.getView().seat)).toEqual([0, 1, 2]);
+    for (const p of [host, guest, third]) {
+      const v = p.party.getView();
+      expect([v.seat, ...v.players.map((x) => x.seat)].sort()).toEqual([0, 1, 2]);
+    }
+    guest.party.leave();
+    const fourth = seat("a-fourth", true);
+    await fourth.party.play(await sample("sunset-lake"), 24, false, false);
+    await fourth.party.connect("room", "Dan");
+    await settle();
+    expect([host, third, fourth].map((p) => p.party.getView().seat)).toEqual([0, 2, 1]);
+  });
+
   test("broken messages are ignored", async () => {
     const { host } = await sharedTable();
     const before = host.table.puzzle;

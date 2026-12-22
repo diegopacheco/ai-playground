@@ -7,7 +7,7 @@ import { Party, type PartyView } from "../net/party";
 import { newRoomId, openRoom, roomFromHash } from "../net/room";
 import { readName, readTable, saveName, saveTable, type SavedTable } from "../net/storage";
 
-const EMPTY: PartyView = { room: "", connected: false, players: [], count: undefined, rotation: false, picture: undefined };
+const EMPTY: PartyView = { room: "", connected: false, seat: 0, players: [], count: undefined, rotation: false, picture: undefined };
 const noop = (): (() => void) => () => undefined;
 
 export const isTall = (): boolean => window.innerHeight > window.innerWidth;
@@ -16,6 +16,7 @@ export function useParty(engine: Engine | undefined, onTrouble: (text: string) =
   const [party, setParty] = useState<Party | undefined>(undefined);
   const [room, setRoom] = useState(() => roomFromHash(window.location.hash));
   const [name, setName] = useState(readName);
+  const [named, setNamed] = useState(false);
   const [savedRoom, setSavedRoom] = useState("");
   const view = useSyncExternalStore(party?.subscribe ?? noop, party?.getView ?? (() => EMPTY));
 
@@ -76,7 +77,6 @@ export function useParty(engine: Engine | undefined, onTrouble: (text: string) =
     };
   }, [engine]);
 
-  const named = name !== "";
   useEffect(() => {
     if (party && room && named) party.connect(room, name).catch(report);
   }, [party, room, named]);
@@ -86,10 +86,12 @@ export function useParty(engine: Engine | undefined, onTrouble: (text: string) =
     view,
     room,
     name,
+    named,
     savedRoom,
     rename: (next: string) => {
       saveName(next);
       setName(next);
+      setNamed(true);
       party?.rename(next);
     },
     share: () => {
@@ -103,6 +105,7 @@ export function useParty(engine: Engine | undefined, onTrouble: (text: string) =
       party?.leave();
       window.history.replaceState(null, "", window.location.pathname);
       setRoom("");
+      setNamed(false);
     },
   };
 }

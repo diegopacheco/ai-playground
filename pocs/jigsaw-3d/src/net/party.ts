@@ -15,11 +15,12 @@ export type Table = {
   exportState(): GameState;
 };
 
-export type Player = { readonly id: string; readonly name: string };
+export type Player = { readonly id: string; readonly name: string; readonly seat: number };
 
 export type PartyView = {
   readonly room: string;
   readonly connected: boolean;
+  readonly seat: number;
   readonly players: readonly Player[];
   readonly count: PieceCount | undefined;
   readonly rotation: boolean;
@@ -40,7 +41,7 @@ const SAVE_EVERY = 800;
 const MAX_WAITING = 3000;
 
 export class Party {
-  private view: PartyView = { room: "", connected: false, players: [], count: undefined, rotation: false, picture: undefined };
+  private view: PartyView = { room: "", connected: false, seat: 0, players: [], count: undefined, rotation: false, picture: undefined };
   private readonly listeners = new Set<() => void>();
   private spec: Spec | undefined;
   private ready = false;
@@ -49,6 +50,7 @@ export class Party {
   private loads = 0;
   private link: RoomLink | undefined;
   private name = "";
+  private since = 0;
   private wanted: { readonly from: string; readonly rank: Rank } | undefined;
   private waiting: Waiting[] = [];
   private asks: { readonly peer: string; readonly photo: string }[] = [];
@@ -106,7 +108,8 @@ export class Party {
 
   async connect(room: string, name: string): Promise<void> {
     this.name = name;
-    this.show({ room, connected: false, players: [] });
+    this.since = Date.now();
+    this.show({ room, connected: false, seat: 0, players: [] });
     const link = await this.tools.open(room, {
       onJoin: (peer) => this.greet(peer),
       onLeave: (peer) => this.forget(peer),
@@ -170,7 +173,7 @@ export class Party {
   }
 
   private greet(peer?: string): void {
-    this.send({ type: "hello", name: this.name, rank: this.rank() }, peer);
+    this.send({ type: "hello", name: this.name, seat: this.view.seat, since: this.since, rank: this.rank() }, peer);
   }
 
   private async load(spec: Spec, picture: Picture, state?: GameState): Promise<boolean> {
@@ -200,7 +203,8 @@ export class Party {
   private receive(message: Message, from: string): void {
     switch (message.type) {
       case "hello":
-        this.meet(from, message.name, message.rank);
+        this.meet({ id: from, name: message.name, seat: message.seat }, message.rank);
+        this.keepOwnSeat(from, message.seat, message.since);
         return;
       case "ask":
         if (this.ready) this.answer(from, message.photo);
@@ -218,8 +222,20 @@ export class Party {
     }
   }
 
-  private meet(peer: string, name: string, rank: Rank): void {
-    this.show({ players: [...this.view.players.filter((p) => p.id !== peer), { id: peer, name }].sort((a, b) => (a.id < b.id ? -1 : 1)) });
+  private keepOwnSeat(peer: string, seat: number, since: number): void {
+    if (seat !== this.view.seat) return;
+    const theyWereFirst = since === this.since ? peer < this.table.me : since < this.since;
+    if (!theyWereFirst) return;
+    const taken = new Set(this.view.players.map((p) => p.seat));
+    let free = 0;
+    while (taken.has(free)) free++;
+    this.show({ seat: free });
+    this.greet();
+  }
+
+  private meet(player: Player, rank: Rank): void {
+    const peer = player.id;
+    this.show({ players: [...this.view.players.filter((p) => p.id !== peer), player].sort((a, b) => a.seat - b.seat) });
     const mine = this.rank();
     if (outranks(rank, mine)) {
       if (this.wanted && !outranks(rank, this.wanted.rank)) return;

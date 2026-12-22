@@ -8,7 +8,7 @@ import { chooseGrid } from "../puzzle/grid";
 import { bringToFront, createPuzzle, distance, dropPiece, isSolved, pickPiece, pieceStates, placePiece, progress, restorePieces, rotatePiece, snaps, solveOrder, turnPiece, type Puzzle } from "../puzzle/puzzle";
 import { seeded } from "../puzzle/rng";
 import { createEffects, type Effects } from "../render/effects";
-import { buildPieceMesh, createLook, disposeLook, type PieceLook } from "../render/pieces";
+import { buildPieceMesh, createLook, disposeLook, paintBorder, type PieceLook } from "../render/pieces";
 import { createRoom, type Room } from "../render/room";
 import { createStage, type Stage } from "../render/stage";
 import { createTray, type Tray } from "../render/tray";
@@ -41,6 +41,10 @@ export type StartRequest = {
 };
 
 type Drag = { readonly id: number; readonly pointerId: number; readonly offset: Vec2; readonly x: number; readonly y: number; moved: boolean; sentAt: number };
+
+type Painted = { readonly color: string; readonly clean: () => void };
+
+export type PlayerColors = { readonly mine: string | undefined; readonly others: ReadonlyMap<string, string> };
 
 type Held = { readonly peer: string; readonly x: number; readonly z: number };
 
@@ -85,6 +89,8 @@ export class Engine {
   private generation = 0;
   private framed = false;
   private ghost = true;
+  private colors: PlayerColors = { mine: undefined, others: new Map() };
+  private readonly painted = new Map<number, Painted>();
   private handingOver = false;
   private readonly held = new Map<number, Held>();
   me = "";
@@ -101,6 +107,7 @@ export class Engine {
       this.tweens.tick(now);
       this.effects.tick(now);
       this.followHeld();
+      this.paintHeld();
     });
     host.addEventListener("pointerdown", this.onDown, { capture: true });
     host.addEventListener("pointermove", this.onHover);
@@ -288,6 +295,8 @@ export class Engine {
     const s = this.session;
     if (!s) return;
     this.stage.scene.remove(s.group);
+    for (const p of this.painted.values()) p.clean();
+    this.painted.clear();
     for (const m of s.meshes) m.geometry.dispose();
     s.tray.dispose();
     disposeLook(s.look);
@@ -298,6 +307,31 @@ export class Engine {
   setGhost(visible: boolean): void {
     this.ghost = visible;
     this.session?.tray.setGhost(visible);
+  }
+
+  setColors(colors: PlayerColors): void {
+    this.colors = colors;
+  }
+
+  private holderColor(id: number): string | undefined {
+    if (this.drag?.id === id) return this.colors.mine;
+    const held = this.held.get(id);
+    return held && this.colors.others.get(held.peer);
+  }
+
+  private paintHeld(): void {
+    const s = this.session;
+    if (!s) return;
+    for (const [id, p] of [...this.painted]) {
+      if (this.holderColor(id) === p.color) continue;
+      p.clean();
+      this.painted.delete(id);
+    }
+    for (const id of this.drag ? [this.drag.id, ...this.held.keys()] : this.held.keys()) {
+      const mesh = s.meshes[id];
+      const color = this.holderColor(id);
+      if (mesh && color && !this.painted.has(id)) this.painted.set(id, { color, clean: paintBorder(mesh, s.look, color) });
+    }
   }
 
   setMuted(muted: boolean): void {
@@ -538,6 +572,7 @@ export class Engine {
     };
     return {
       snapshot: this.snapshot,
+      borderColor: (id) => this.painted.get(id)?.color,
       unplaced: s ? s.puzzle.pieces.filter((p) => !p.placed).map((p) => p.id) : [],
       pieceScreen: (id) => {
         const m = s?.meshes[id];
@@ -568,6 +603,7 @@ export type ScreenPoint = { readonly x: number; readonly y: number };
 
 export type EngineProbe = {
   readonly snapshot: Snapshot;
+  readonly borderColor: (id: number) => string | undefined;
   readonly unplaced: readonly number[];
   readonly pieceScreen: (id: number) => ScreenPoint | undefined;
   readonly homeScreen: (id: number) => ScreenPoint | undefined;

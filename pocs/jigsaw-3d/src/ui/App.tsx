@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { config } from "../config";
+import { config, playerColor } from "../config";
 import { loadPictureFile, loadSample, PictureError, type Picture } from "../image/picture";
 import { logger } from "../logger";
 import { countLabel, type PieceCount } from "../puzzle/counts";
@@ -21,7 +21,7 @@ type Asking = "no" | "share" | "rename";
 export function App() {
   const { hostRef, engine, snapshot } = useEngine();
   const [error, setError] = useState("");
-  const { party, view, room, name, savedRoom, rename, share, leave } = useParty(engine, setError);
+  const { party, view, room, name, named, savedRoom, rename, share, leave } = useParty(engine, setError);
   const [ghost, setGhost] = useState(true);
   const [muted, setMuted] = useState(false);
   const [asking, setAsking] = useState<Asking>("no");
@@ -91,7 +91,11 @@ export function App() {
     if (view.picture) cut(view.picture, { ...settings, ...patch });
   };
 
-  const invited = room !== "" && name === "";
+  const invited = room !== "" && !named;
+
+  useEffect(() => {
+    engine?.setColors({ mine: view.connected ? playerColor(view.seat) : undefined, others: new Map(view.players.map((p) => [p.id, playerColor(p.seat)])) });
+  }, [engine, view.connected, view.seat, view.players]);
 
   const busy = snapshot.phase === "cutting" || snapshot.phase === "solving";
   const showFinale = snapshot.phase === "solved" && !finaleClosed;
@@ -124,9 +128,10 @@ export function App() {
             room={room}
             connected={view.connected}
             name={name}
+            seat={view.seat}
             players={view.players}
             savedRoom={savedRoom}
-            onShare={() => (name ? share() : setAsking("share"))}
+            onShare={() => setAsking("share")}
             onRename={() => setAsking("rename")}
             onLeave={leave}
           />

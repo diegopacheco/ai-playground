@@ -1,4 +1,4 @@
-import { type BufferGeometry, type CanvasTexture, ExtrudeGeometry, Mesh, MeshStandardMaterial, Shape, Vector2 } from "three";
+import { type BufferGeometry, type CanvasTexture, ExtrudeGeometry, Mesh, MeshBasicMaterial, MeshStandardMaterial, Shape, Vector2 } from "three";
 import { pieceOutline, samplesFor } from "../puzzle/outline";
 import type { Piece, Puzzle } from "../puzzle/puzzle";
 
@@ -56,6 +56,19 @@ export function buildPieceMesh(puzzle: Puzzle, piece: Piece, look: PieceLook): M
   mesh.receiveShadow = true;
   mesh.userData = { pieceId: piece.id };
   return mesh;
+}
+
+export function paintBorder(mesh: Mesh, look: PieceLook, color: string): () => void {
+  const paint = new MeshBasicMaterial({ color, toneMapped: false });
+  const outline = new Mesh(mesh.geometry, paint);
+  outline.scale.set(1.09, 0.8, 1.09);
+  mesh.material = [look.face, paint];
+  mesh.add(outline);
+  return () => {
+    mesh.material = [look.face, look.side];
+    mesh.remove(outline);
+    paint.dispose();
+  };
 }
 
 export function disposeLook(look: PieceLook): void {
