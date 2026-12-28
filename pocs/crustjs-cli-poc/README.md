@@ -81,6 +81,12 @@ It needs Bun 1.4 or newer and Node.js 24 or newer.
 
 ```bash
 ./scripts/setup.sh
+./scripts/run.sh
+```
+
+`run.sh` walks through every feature with temporary data. To use it yourself:
+
+```bash
 ./scripts/cli.sh add restart 'kubectl rollout restart deploy/{{app}} -n {{ns}}' -t k8s -d 'Restart a deployment'
 ./scripts/cli.sh list
 ./scripts/cli.sh fill restart --set app=api --set ns=prod
@@ -121,6 +127,7 @@ All scripts live in `scripts/` and run from any directory of the repository.
 | Script | What it does |
 |---|---|
 | `./scripts/setup.sh` | Installs dependencies |
+| `./scripts/run.sh` | Shows every feature in action, including an MCP call, with temporary data |
 | `./scripts/build-all.sh` | Builds the binary for this machine into `.crust/` |
 | `./scripts/cli.sh` | Builds when the source changed, then runs snip with your arguments |
 | `./scripts/test-all.sh` | Type check, then every test kind |
