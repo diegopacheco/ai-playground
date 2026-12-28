@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" width="1200" height="680">
+  <defs>
+    <filter id="wobble" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="680">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="4" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#3b3024"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: Caveat, 'Bradley Hand', 'Chalkboard SE', cursive; fill: #2b2219; text-anchor: middle; }
+    .t { font-size: 27px; font-weight: 700; }
+    .s { font-size: 20px; }
+    .box { stroke: #3b3024; stroke-width: 2.4; }
+    .line { stroke: #3b3024; stroke-width: 2.4; fill: none; }
+  </style>
+  <rect width="1200" height="680" fill="#fffdf7"/>
+  <text x="600" y="50" style="font-size:36px;font-weight:700">snip: one command definition, three ways in</text>
+  <g filter="url(#wobble)">
+    <rect class="box" x="40" y="100" width="270" height="120" rx="14" fill="#ffe2c4"/>
+    <rect class="box" x="40" y="270" width="270" height="120" rx="14" fill="#fff1b8"/>
+    <rect class="box" x="40" y="440" width="270" height="120" rx="14" fill="#eadcff"/>
+    <rect class="box" x="465" y="220" width="270" height="220" rx="14" fill="#d8f0dd"/>
+    <rect class="box" x="890" y="100" width="270" height="120" rx="14" fill="#ffd6d6"/>
+    <rect class="box" x="890" y="300" width="270" height="120" rx="14" fill="#d9e6ff"/>
+    <rect class="box" x="890" y="500" width="270" height="120" rx="14" fill="#cdeef2"/>
+    <path class="line" d="M310 160 Q390 180 457 262" marker-end="url(#arrow)"/>
+    <path class="line" d="M310 330 Q384 326 457 330" marker-end="url(#arrow)"/>
+    <path class="line" d="M310 500 Q390 480 457 398" marker-end="url(#arrow)"/>
+    <path class="line" d="M735 290 Q820 270 882 170" marker-end="url(#arrow)"/>
+    <path class="line" d="M1025 220 Q1021 256 1025 292" marker-end="url(#arrow)"/>
+    <path class="line" d="M1025 420 Q1021 456 1025 492" marker-end="url(#arrow)"/>
+  </g>
+  <text class="t" x="175" y="138">You in a terminal</text>
+  <text class="s" x="175" y="170">snip fill restart</text>
+  <text class="s" x="175" y="198">--set app=api</text>
+  <text class="t" x="175" y="308">Script</text>
+  <text class="s" x="175" y="340">same commands</text>
+  <text class="s" x="175" y="368">with --json</text>
+  <text class="t" x="175" y="478">AI agent</text>
+  <text class="s" x="175" y="510">MCP tools over stdio:</text>
+  <text class="s" x="175" y="538">add, list, fill</text>
+  <text class="t" x="600" y="258">app.ts (Crust)</text>
+  <text class="s" x="600" y="290">parses and checks input,</text>
+  <text class="s" x="600" y="318">picks the command,</text>
+  <text class="s" x="600" y="346">prints text, JSON or MCP</text>
+  <text class="s" x="600" y="374">extensions: help, json,</text>
+  <text class="s" x="600" y="402">confirmation, mcp, ...</text>
+  <text class="t" x="1025" y="138">commands/</text>
+  <text class="s" x="1025" y="170">add, list, fill, rm</text>
+  <text class="s" x="1025" y="198">one file per command</text>
+  <text class="t" x="1025" y="338">domain/ (no Crust)</text>
+  <text class="s" x="1025" y="370">SnippetLibrary, fill,</text>
+  <text class="s" x="1025" y="398">matches, errors</text>
+  <text class="t" x="1025" y="538">storage/</text>
+  <text class="s" x="1025" y="570">snippets.json</text>
+  <text class="s" x="1025" y="598">with a file lock</text>
+  <text class="s" x="600" y="490">rm asks first, and agents never see it</text>
+</svg>

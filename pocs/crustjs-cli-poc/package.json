@@ -1,0 +1,30 @@
+{
+  "name": "snip",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "snip": "src/cli.ts"
+  },
+  "scripts": {
+    "build": "crust build --target host",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@crustjs/format": "^0.1.1",
+    "@crustjs/mcp": "^0.6.0",
+    "@crustjs/store": "^0.8.3",
+    "crustjs": "^0.15.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@crustjs/cli": "^0.15.0",
+    "@types/bun": "^1.5.0",
+    "typescript": "7"
+  },
+  "crust": {
+    "runtime": "bun",
+    "artifact": "binary"
+  }
+}
