@@ -93,7 +93,7 @@ mark { background: var(--amber); color: inherit; border-radius: 2px; }
 .toast-error { background: var(--red); }
 
 @media (max-width: 760px) {
-  .layout { grid-template-columns: 1fr; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
   .layout main, .layout-note .sidebar { display: none; }
   .layout-note main { display: block; }
   .sidebar { border-right: 0; }
