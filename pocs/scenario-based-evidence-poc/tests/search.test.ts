@@ -29,4 +29,8 @@ describe("search", () => {
     expect(searchNotes(notes, "2 * 3").map(({ id }) => id)).toEqual(["math"]);
     expect(searchNotes(notes, "unbelievable").map(({ id }) => id)).toEqual(["bold"]);
   });
+
+  test("task marks are not part of the text people read in the list", () => {
+    expect(snippetOf("- [x] tent\n- [ ] stove", "")).toBe("tent stove");
+  });
 });
