@@ -76,6 +76,7 @@ mark { background: var(--amber); color: inherit; border-radius: 2px; }
 .preview img { max-width: 100%; border-radius: 8px; }
 .preview ul, .preview ol { padding-left: 24px; }
 .preview .task { list-style: none; margin-left: -22px; }
+.preview .task > :is(ul, ol) { padding-left: 46px; }
 .preview pre { background: var(--ground); padding: 14px; border-radius: 8px; overflow: auto; }
 .preview blockquote { padding-left: 16px; border-left: 3px solid var(--green); }
 

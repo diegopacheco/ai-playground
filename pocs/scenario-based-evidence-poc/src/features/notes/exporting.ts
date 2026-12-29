@@ -5,7 +5,7 @@ import type { Note } from "./types.ts";
 export type ExportFile = { readonly name: string; readonly type: string; readonly content: string };
 
 const HTML_STYLE =
-  "body{font:17px/1.65 system-ui,sans-serif;max-width:720px;margin:48px auto;padding:0 20px;color:#17211c;overflow-wrap:anywhere}img{max-width:100%;border-radius:8px}pre{background:#eef2ee;padding:14px;border-radius:8px;overflow:auto}blockquote{margin:0;padding-left:16px;border-left:3px solid #1f5c46}.task{list-style:none;margin-left:-22px}";
+  "body{font:17px/1.65 system-ui,sans-serif;max-width:720px;margin:48px auto;padding:0 20px;color:#17211c;overflow-wrap:anywhere}img{max-width:100%;border-radius:8px}pre{background:#eef2ee;padding:14px;border-radius:8px;overflow:auto}blockquote{margin:0;padding-left:16px;border-left:3px solid #1f5c46}.task{list-style:none;margin-left:-22px}.task>:is(ul,ol){padding-left:62px}";
 
 export function fileName(title: string, extension: string): string {
   const safe = title.replace(/[\\/:*?"<>|\p{Cc}]+/gu, "-").replace(/^[\s.-]+|[\s.-]+$/g, "");
