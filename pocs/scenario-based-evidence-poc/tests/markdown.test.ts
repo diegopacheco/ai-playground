@@ -30,4 +30,8 @@ describe("markdown", () => {
   test("math keeps its asterisks because they have spaces around them", () => {
     expect(renderMarkdown("2 * 3 * 4 = 24", [])).toBe("<p>2 * 3 * 4 = 24</p>");
   });
+
+  test("an address with parentheses is kept whole so encyclopedia links open the right page", () => {
+    expect(renderMarkdown("[rust](https://a.org/Rust_(fungus))", [])).toBe('<p><a href="https://a.org/Rust_(fungus)" target="_blank" rel="noreferrer">rust</a></p>');
+  });
 });

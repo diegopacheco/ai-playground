@@ -27,7 +27,7 @@ function termsOf(query: string): string[] {
 export function plainText(body: string): string {
   return body
     .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/\[([^\]]+)\]\((?:[^()]|\([^()]*\))*\)/g, "$1")
     .replace(/^\s*(#{1,6}|>|[-*]|\d+\.)\s+(\[[ xX]\]\s+)?/gm, "")
     .replace(/(\*\*|~~|`)(.+?)\1/g, "$2")
     .replace(/\*(\S(?:.*?\S)?)\*/g, "$1")
