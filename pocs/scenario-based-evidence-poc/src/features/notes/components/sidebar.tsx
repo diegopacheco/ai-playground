@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { type ChangeEvent, useState } from "react";
+import { type ChangeEvent, type MouseEvent, useState } from "react";
 import { useToast } from "../../../components/toast.tsx";
 import { exportBackup, parseBackup } from "../backup.ts";
 import { download } from "../files.ts";
@@ -46,7 +46,8 @@ export function Sidebar() {
   const all = notes ?? [];
   const found = searchNotes(all, query);
 
-  const createNote = async () => {
+  const createNote = async (event: MouseEvent) => {
+    if (event.detail > 1) return;
     const note = await create.mutateAsync(undefined);
     await navigate({ to: "/notes/$noteId", params: { noteId: note.id } });
   };
