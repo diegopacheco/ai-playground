@@ -26,6 +26,7 @@
     "src",
     "tests",
     "e2e",
+    "scenarios",
     "evidence"
   ]
 }
