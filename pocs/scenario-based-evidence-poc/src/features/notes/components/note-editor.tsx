@@ -54,12 +54,11 @@ export function NoteEditor({ note }: NoteEditorProps) {
   const addImages = async (files: readonly File[]) => {
     if (files.length === 0) return;
     const at = caretRef.current ?? form.state.values.body.length;
-    try {
-      const images = await Promise.all(files.map(readImage));
-      update(insertImages(form.state.values, images, at));
-    } catch (error) {
-      toast({ message: error instanceof Error ? error.message : "The image could not be added.", tone: "error" });
-    }
+    const results = await Promise.allSettled(files.map(readImage));
+    const images = results.flatMap((result) => (result.status === "fulfilled" ? [result.value] : []));
+    const problems = results.flatMap((result) => (result.status === "rejected" ? [String(result.reason?.message ?? result.reason)] : []));
+    if (images.length > 0) update(insertImages(form.state.values, images, at));
+    if (problems.length > 0) toast({ message: problems.join(" "), tone: "error" });
   };
 
   const pickImages = async (event: ChangeEvent<HTMLInputElement>) => {
