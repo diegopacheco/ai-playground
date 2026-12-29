@@ -38,11 +38,25 @@ function renderInline(text: string, images: readonly NoteImage[]): string {
   return html + escapeHtml(text.slice(last));
 }
 
-function renderListItem(text: string, images: readonly NoteImage[]): string {
+function indentOf(line: string): number {
+  return line.length - line.trimStart().length;
+}
+
+function listTag(line: string): "ul" | "ol" | undefined {
+  const item = LIST_ITEM.exec(line);
+  if (!item) return undefined;
+  return item[1] === undefined ? "ol" : "ul";
+}
+
+function renderListItem(rows: readonly string[], images: readonly NoteImage[]): string {
+  const [first = "", ...deeper] = rows;
+  const text = LIST_ITEM.exec(first)?.[3] ?? "";
+  const indent = Math.min(...deeper.map(indentOf));
+  const nested = deeper.length > 0 ? renderMarkdown(deeper.map((row) => row.slice(indent)).join("\n"), images) : "";
   const task = /^\[([ xX])\]\s+(.*)$/.exec(text);
-  if (!task) return `<li>${renderInline(text, images)}</li>`;
+  if (!task) return `<li>${renderInline(text, images)}${nested}</li>`;
   const checked = task[1] === " " ? "" : " checked";
-  return `<li class="task"><input type="checkbox" disabled${checked}> ${renderInline(task[2] ?? "", images)}</li>`;
+  return `<li class="task"><input type="checkbox" disabled${checked}> ${renderInline(task[2] ?? "", images)}${nested}</li>`;
 }
 
 function takeWhile(lines: readonly string[], from: number, keep: (line: string) => boolean): string[] {
@@ -51,6 +65,17 @@ function takeWhile(lines: readonly string[], from: number, keep: (line: string) 
 }
 
 type Block = { readonly html: string; readonly next: number };
+
+function renderList(lines: readonly string[], at: number, tag: "ul" | "ol", images: readonly NoteImage[]): Block {
+  const line = lines[at] ?? "";
+  const base = indentOf(line);
+  const rows = takeWhile(lines, at, (row) => row.trim() !== "" && (indentOf(row) > base || listTag(row) === tag));
+  const starts = rows.flatMap((row, index) => (indentOf(row) <= base ? [index] : []));
+  const html = starts.map((from, index) => renderListItem(rows.slice(from, starts[index + 1]), images)).join("");
+  const first = Number(LIST_ITEM.exec(line)?.[2] ?? 1);
+  const start = first === 1 ? "" : ` start="${first}"`;
+  return { html: `<${tag}${start}>${html}</${tag}>`, next: at + rows.length };
+}
 
 function renderBlock(lines: readonly string[], at: number, images: readonly NoteImage[]): Block {
   const line = lines[at] ?? "";
@@ -69,18 +94,8 @@ function renderBlock(lines: readonly string[], at: number, images: readonly Note
     const inner = quoted.map((l) => l.replace(/^>\s?/, "")).join("\n");
     return { html: `<blockquote>${renderMarkdown(inner, images)}</blockquote>`, next: at + quoted.length };
   }
-  const item = LIST_ITEM.exec(line);
-  if (item) {
-    const bulleted = item[1] !== undefined;
-    const items = takeWhile(lines, at, (l) => {
-      const other = LIST_ITEM.exec(l);
-      return other !== null && (other[1] !== undefined) === bulleted;
-    });
-    const tag = bulleted ? "ul" : "ol";
-    const html = items.map((l) => renderListItem(LIST_ITEM.exec(l)?.[3] ?? "", images)).join("");
-    const start = bulleted || Number(item[2]) === 1 ? "" : ` start="${Number(item[2])}"`;
-    return { html: `<${tag}${start}>${html}</${tag}>`, next: at + items.length };
-  }
+  const tag = listTag(line);
+  if (tag) return renderList(lines, at, tag, images);
   const rest = takeWhile(lines, at + 1, (l) => l.trim() !== "" && !BLOCK_START.test(l));
   const paragraph = [line, ...rest].map((l) => renderInline(l, images)).join("<br>");
   return { html: `<p>${paragraph}</p>`, next: at + 1 + rest.length };

@@ -38,4 +38,8 @@ describe("markdown", () => {
   test("a numbered list goes on after a paragraph so recipe steps keep their numbers", () => {
     expect(renderMarkdown("1. mix\n\nwait\n\n2. bake", [])).toBe('<ol><li>mix</li></ol>\n<p>wait</p>\n<ol start="2"><li>bake</li></ol>');
   });
+
+  test("a list inside a list keeps its level and the outer list goes on after it", () => {
+    expect(renderMarkdown("- fruit\n  1. apple\n  2. pear\n- bread", [])).toBe("<ul><li>fruit<ol><li>apple</li><li>pear</li></ol></li><li>bread</li></ul>");
+  });
 });
