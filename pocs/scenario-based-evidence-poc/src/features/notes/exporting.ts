@@ -8,8 +8,8 @@ const HTML_STYLE =
   "body{font:17px/1.65 system-ui,sans-serif;max-width:720px;margin:48px auto;padding:0 20px;color:#17211c}img{max-width:100%;border-radius:8px}pre{background:#eef2ee;padding:14px;border-radius:8px;overflow:auto}blockquote{margin:0;padding-left:16px;border-left:3px solid #1f5c46}.task{list-style:none;margin-left:-22px}";
 
 export function fileName(title: string, extension: string): string {
-  const safe = title.replace(/[\\/:*?"<>|\p{Cc}]+/gu, "-").replace(/^[\s.-]+|[\s.-]+$/g, "").slice(0, 80);
-  return `${safe || "note"}.${extension}`;
+  const safe = title.replace(/[\\/:*?"<>|\p{Cc}]+/gu, "-").replace(/^[\s.-]+|[\s.-]+$/g, "");
+  return `${[...safe].slice(0, 80).join("") || "note"}.${extension}`;
 }
 
 export function exportMarkdown(note: Note): ExportFile {

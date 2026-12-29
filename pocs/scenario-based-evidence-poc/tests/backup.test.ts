@@ -30,4 +30,8 @@ describe("export and import", () => {
     expect(exportMarkdown(note).content).toBe("# Groceries\n\n![lake](data:image/png;base64,AAAA)\n");
     expect(exportHtml(note).content).toContain('<img src="data:image/png;base64,AAAA" alt="lake">');
   });
+
+  test("a long title is cut between characters, never inside an emoji", () => {
+    expect(fileName(`${"b".repeat(79)}🚤🚤`, "md")).toBe(`${"b".repeat(79)}🚤.md`);
+  });
 });
