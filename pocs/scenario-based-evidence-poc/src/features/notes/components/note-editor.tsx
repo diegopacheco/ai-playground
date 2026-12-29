@@ -69,7 +69,7 @@ export function NoteEditor({ note }: NoteEditorProps) {
 
   const pasteImages = (event: ClipboardEvent) => {
     const files = [...event.clipboardData.files];
-    if (files.length === 0) return;
+    if (files.length === 0 || event.clipboardData.types.includes("text/plain")) return;
     event.preventDefault();
     void addImages(files);
   };
