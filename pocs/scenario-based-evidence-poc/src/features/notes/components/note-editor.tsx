@@ -1,6 +1,6 @@
 import { useForm } from "@tanstack/react-form";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { type ChangeEvent, type ClipboardEvent, type DragEvent, useRef, useState } from "react";
+import { type ChangeEvent, type ClipboardEvent, type DragEvent, useEffect, useRef, useState } from "react";
 import { useToast } from "../../../components/toast.tsx";
 import { type ExportFile, exportHtml, exportMarkdown } from "../exporting.ts";
 import { download, readImage } from "../files.ts";
@@ -44,11 +44,20 @@ export function NoteEditor({ note }: NoteEditorProps) {
   const navigate = useNavigate();
   const toast = useToast();
 
+  const lastKnownRef = useRef(note.updatedAt);
+  useEffect(() => {
+    if (note.updatedAt <= lastKnownRef.current) return;
+    lastKnownRef.current = note.updatedAt;
+    form.reset(draftOf(note), { keepDefaultValues: true });
+  }, [note, form]);
+
   const update = (draft: NoteDraft) => {
+    const now = Math.max(Date.now(), lastKnownRef.current);
+    lastKnownRef.current = now;
     form.setFieldValue("title", draft.title);
     form.setFieldValue("body", draft.body);
     form.setFieldValue("images", draft.images);
-    save.mutate(draft);
+    save.mutate({ draft, now });
   };
 
   const addImages = async (files: readonly File[]) => {

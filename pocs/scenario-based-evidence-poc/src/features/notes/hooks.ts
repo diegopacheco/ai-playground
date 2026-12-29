@@ -23,5 +23,5 @@ export const useCreateNote = () => useNoteMutation(notesApi.create);
 export const useDeleteNote = () => useNoteMutation(notesApi.remove);
 export const useRestoreNote = () => useNoteMutation(notesApi.put);
 export const useImportNotes = () => useNoteMutation(notesApi.importAll);
-export const useSaveDraft = (id: string) => useNoteMutation((draft: NoteDraft) => notesApi.saveDraft(id, draft));
+export const useSaveDraft = (id: string) => useNoteMutation(({ draft, now }: { readonly draft: NoteDraft; readonly now: number }) => notesApi.saveDraft(id, draft, now));
 export const useSetPinned = (id: string) => useNoteMutation((pinned: boolean) => notesApi.setPinned(id, pinned));

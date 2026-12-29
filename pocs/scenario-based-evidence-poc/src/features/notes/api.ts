@@ -61,8 +61,7 @@ async function recoverUnsaved(): Promise<void> {
   }
 }
 
-async function saveDraft(id: string, draft: NoteDraft): Promise<void> {
-  const now = Date.now();
+async function saveDraft(id: string, draft: NoteDraft, now: number): Promise<void> {
   keepUnsaved(id, { title: draft.title, body: draft.body, at: now });
   await change(id, (note) => applyDraft(note, draft, now));
   dropUnsaved(id, now);
