@@ -26,6 +26,8 @@ import { s25ImportWrongFile } from "./s25-import-wrong-file.ts";
 import { s26ImportUpdatesOpenNote } from "./s26-import-updates-open-note.ts";
 import { s27TwoTabs } from "./s27-two-tabs.ts";
 import { s28Phone } from "./s28-phone.ts";
+import { s29PhoneListFits } from "./s29-phone-list-fits.ts";
+import { s30ListUnderTask } from "./s30-list-under-task.ts";
 import type { Scenario } from "./scenario.ts";
 
 export const scenarios: readonly Scenario[] = [
@@ -57,4 +59,6 @@ export const scenarios: readonly Scenario[] = [
   s26ImportUpdatesOpenNote,
   s27TwoTabs,
   s28Phone,
+  s29PhoneListFits,
+  s30ListUnderTask,
 ];
