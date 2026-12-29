@@ -33,9 +33,13 @@ export function parseNote(raw: unknown): Note {
   throw new BackupError("The backup has a note that cannot be read.");
 }
 
+function localDate(date: Date): string {
+  return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((part) => String(part).padStart(2, "0")).join("-");
+}
+
 export function exportBackup(notes: readonly Note[], now: Date): ExportFile {
   return {
-    name: `personal-notes-${now.toISOString().slice(0, 10)}.json`,
+    name: `personal-notes-${localDate(now)}.json`,
     type: "application/json",
     content: JSON.stringify({ format: FORMAT, version: 1, notes }, null, 2),
   };

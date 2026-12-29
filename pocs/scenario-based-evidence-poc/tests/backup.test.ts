@@ -34,4 +34,8 @@ describe("export and import", () => {
   test("a long title is cut between characters, never inside an emoji", () => {
     expect(fileName(`${"b".repeat(79)}🚤🚤`, "md")).toBe(`${"b".repeat(79)}🚤.md`);
   });
+
+  test("the backup is named after the local day, also late in the evening", () => {
+    expect(exportBackup([], new Date(2026, 0, 5, 23, 59)).name).toBe("personal-notes-2026-01-05.json");
+  });
 });
