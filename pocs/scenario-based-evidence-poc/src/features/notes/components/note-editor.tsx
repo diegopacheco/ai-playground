@@ -33,6 +33,7 @@ function ImageStrip({ images, onRemove }: { readonly images: readonly NoteImage[
 
 export function NoteEditor({ note }: NoteEditorProps) {
   const [initial] = useState(() => draftOf(note));
+  const isEmpty = !initial.title && !initial.body && initial.images.length === 0;
   const [preview, setPreview] = useState(false);
   const bodyRef = useRef<HTMLTextAreaElement>(null);
   const form = useForm({ defaultValues: initial });
@@ -123,7 +124,7 @@ export function NoteEditor({ note }: NoteEditorProps) {
       <form.Subscribe selector={(state) => state.values}>
         {(draft) => (
           <>
-            <input className="title" aria-label="Title" placeholder="Untitled note" value={draft.title} onChange={(event) => update({ ...draft, title: event.target.value })} />
+            <input autoFocus={isEmpty} className="title" aria-label="Title" placeholder="Untitled note" value={draft.title} onChange={(event) => update({ ...draft, title: event.target.value })} />
             {preview ? (
               <div className="preview" dangerouslySetInnerHTML={{ __html: renderMarkdown(draft.body, draft.images) || "<p>Nothing to preview yet.</p>" }} />
             ) : (
