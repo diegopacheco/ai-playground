@@ -1,9 +1,14 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { type QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { notesApi } from "./api.ts";
 import { sortNotes } from "./note.ts";
+import { announceChange, onOtherTabChange } from "./tabs.ts";
 import type { NoteDraft } from "./types.ts";
 
 const noteKeys = { all: ["notes"] as const };
+
+export function syncTabs(queryClient: QueryClient): void {
+  onOtherTabChange(() => void queryClient.invalidateQueries({ queryKey: noteKeys.all }));
+}
 
 export function useNotes() {
   return useQuery({ queryKey: noteKeys.all, queryFn: notesApi.list, select: sortNotes });
@@ -14,6 +19,7 @@ function useNoteMutation<Input, Output>(mutationFn: (input: Input) => Promise<Ou
   return useMutation({
     mutationFn,
     onSuccess: () => {
+      announceChange();
       void queryClient.invalidateQueries({ queryKey: noteKeys.all });
     },
   });

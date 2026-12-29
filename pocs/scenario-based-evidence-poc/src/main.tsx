@@ -2,6 +2,7 @@ import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@ta
 import { createRouter, RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { syncTabs } from "./features/notes/hooks.ts";
 import { logger } from "./logger.ts";
 import { routeTree } from "./routeTree.gen.ts";
 import "./styles.css";
@@ -13,6 +14,8 @@ const queryClient = new QueryClient({
   mutationCache: new MutationCache({ onError: logFailure("write failed") }),
   defaultOptions: { queries: { networkMode: "always" }, mutations: { networkMode: "always" } },
 });
+
+syncTabs(queryClient);
 
 const router = createRouter({ routeTree });
 
