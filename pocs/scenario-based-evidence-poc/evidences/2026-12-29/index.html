@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Personal Notes evidence, 2026-12-29</title>
 <style>:root {
-  --ground: #0d1117;
-  --card: #0d1117;
-  --bar: #111d2e;
-  --edge: #2b4a75;
-  --line: #30363d;
-  --text: #e6edf3;
-  --muted: #9aa6b2;
-  --code: #262c36;
-  --blue: #7ab0ff;
-  --red: #ff7b86;
-  --green: #7ee08a;
-  color-scheme: dark;
+  --ground: #f6f8fa;
+  --card: #ffffff;
+  --bar: #e8f1fc;
+  --edge: #a9c7ea;
+  --line: #d5dbe1;
+  --text: #1c2329;
+  --muted: #55606b;
+  --code: #e9edf1;
+  --blue: #0b57b7;
+  --red: #b3261e;
+  --green: #19692f;
+  color-scheme: light;
   color: var(--text);
   background: var(--ground);
   font: 17px/1.6 system-ui, sans-serif;
@@ -43,7 +43,7 @@ main { max-width: 1480px; margin: 0 auto; padding: 12px 28px 80px; }
 .card > header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 18px; background: var(--bar); border-bottom: 1px solid var(--edge); font-size: 15px; color: var(--muted); }
 .card > header strong { color: var(--text); }
 .chip { padding: 1px 11px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; white-space: nowrap; }
-.chip.fixed { color: var(--green); border-color: #2f6b3a; }
+.chip.fixed { color: var(--green); border-color: #8cc79b; }
 .card-body { padding: 20px 24px 24px; }
 .card-body h2 { margin: 26px 0 16px; padding-bottom: 10px; border-bottom: 1px solid var(--line); font-size: 28px; line-height: 1.2; }
 .card-body h2:first-child { margin-top: 0; }
@@ -55,7 +55,7 @@ code { padding: 2px 7px; border-radius: 6px; background: var(--code); font: 0.88
 .compare { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
 .compare figure { margin: 0; min-width: 0; display: flex; flex-direction: column; }
 .compare figure + figure { border-left: 1px solid var(--line); }
-figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; padding: 9px 12px; background: #161b22; font-size: 15px; font-weight: 600; }
+figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; padding: 9px 12px; background: #f6f8fa; font-size: 15px; font-weight: 600; }
 figcaption .link { font: 14px ui-monospace, Menlo, monospace; }
 .verdict { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap; }
 .verdict svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
@@ -63,14 +63,14 @@ figcaption .link { font: 14px ui-monospace, Menlo, monospace; }
 .pass { color: var(--green); }
 .shot { cursor: zoom-in; }
 .shot img { width: 100%; display: block; }
-.observed { flex: 1; margin: 0; padding: 10px 12px; border-top: 1px solid var(--line); background: #161b22; color: var(--muted); font: 13px/1.5 ui-monospace, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.observed { flex: 1; margin: 0; padding: 10px 12px; border-top: 1px solid var(--line); background: #f6f8fa; color: var(--muted); font: 13px/1.5 ui-monospace, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 .links { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 18px 0 0 !important; }
 .table { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 16px; }
 th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; }
 th { color: var(--muted); font-size: 14px; }
-dialog { width: min(1100px, 94vw); max-height: 90vh; padding: 0; border: 1px solid var(--edge); border-radius: 10px; background: var(--ground); color: var(--text); }
-dialog::backdrop { background: rgb(0 0 0 / 0.7); }
+dialog { width: min(1100px, 94vw); max-height: 90vh; padding: 0; border: 1px solid var(--edge); border-radius: 10px; background: var(--card); color: var(--text); }
+dialog::backdrop { background: rgb(28 35 41 / 0.45); }
 dialog > header { position: sticky; top: 0; display: flex; justify-content: space-between; gap: 12px; padding: 12px 18px; background: var(--bar); border-bottom: 1px solid var(--edge); }
 dialog > header button { color: var(--blue); }
 dialog video, dialog img { display: block; max-width: 100%; max-height: calc(90vh - 56px); margin: 0 auto; background: #fff; }
