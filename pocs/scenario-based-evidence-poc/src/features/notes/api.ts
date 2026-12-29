@@ -2,6 +2,7 @@ import { config } from "../../config.ts";
 import { notesToImport, parseNote } from "./backup.ts";
 import { applyDraft, newNote } from "./note.ts";
 import type { Note, NoteDraft } from "./types.ts";
+import { dropUnsaved, keepUnsaved, listUnsaved } from "./unsaved.ts";
 
 const STORE = "notes";
 
@@ -46,8 +47,33 @@ function change(id: string, update: (note: Note) => Note): Promise<void> {
   });
 }
 
+let recovering: Promise<void> | undefined;
+
+async function recoverUnsaved(): Promise<void> {
+  for (const { id, title, body, at } of listUnsaved()) {
+    await transact("readwrite", async (store) => {
+      const raw: unknown = await settle(store.get(id));
+      if (raw === undefined) return;
+      const note = parseNote(raw);
+      if (at >= note.updatedAt) await settle(store.put(applyDraft(note, { title, body, images: note.images }, at)));
+    });
+    dropUnsaved(id, at);
+  }
+}
+
+async function saveDraft(id: string, draft: NoteDraft): Promise<void> {
+  const now = Date.now();
+  keepUnsaved(id, { title: draft.title, body: draft.body, at: now });
+  await change(id, (note) => applyDraft(note, draft, now));
+  dropUnsaved(id, now);
+}
+
 export const notesApi = {
-  list: () => transact("readonly", readAll),
+  list: async (): Promise<Note[]> => {
+    recovering ??= recoverUnsaved();
+    await recovering;
+    return transact("readonly", readAll);
+  },
   create: async (): Promise<Note> => {
     const note = newNote(crypto.randomUUID(), Date.now());
     await notesApi.put(note);
@@ -57,7 +83,7 @@ export const notesApi = {
     transact("readwrite", async (store) => {
       await settle(store.put(note));
     }),
-  saveDraft: (id: string, draft: NoteDraft) => change(id, (note) => applyDraft(note, draft, Date.now())),
+  saveDraft,
   setPinned: (id: string, pinned: boolean) => change(id, (note) => ({ ...note, pinned })),
   remove: (id: string) => transact("readwrite", (store) => settle(store.delete(id))),
   importAll: (imported: readonly Note[]) =>

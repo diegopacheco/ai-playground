@@ -4,7 +4,6 @@ import { sortNotes } from "./note.ts";
 import type { NoteDraft } from "./types.ts";
 
 const noteKeys = { all: ["notes"] as const };
-const WRITE_ORDER = { id: "notes" };
 
 export function useNotes() {
   return useQuery({ queryKey: noteKeys.all, queryFn: notesApi.list, select: sortNotes });
@@ -14,8 +13,9 @@ function useNoteMutation<Input, Output>(mutationFn: (input: Input) => Promise<Ou
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn,
-    scope: WRITE_ORDER,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: noteKeys.all }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: noteKeys.all });
+    },
   });
 }
 
