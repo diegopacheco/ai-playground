@@ -8,5 +8,6 @@ export type Scenario = {
   readonly viewport?: { readonly width: number; readonly height: number };
   readonly timezoneId?: string;
   readonly permissions?: readonly string[];
+  readonly fullSpeed?: boolean;
   readonly run: (page: Page) => Promise<void>;
 };

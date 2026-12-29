@@ -7,6 +7,7 @@ export const s04DoubleClickNewNote: Scenario = {
   title: "A double click on New note makes one note",
   steps: "Double click `New note`. The list must have **1 note**.",
   focus: ".sidebar",
+  fullSpeed: true,
   run: async (page) => {
     await button(page, "New note").dblclick();
     await expect(titleField(page)).toBeVisible();
