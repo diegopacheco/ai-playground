@@ -183,4 +183,23 @@ export const bugs: readonly Bug[] = [
     ],
     fix: "dd2cde85c677",
   },
+  {
+    scenario: "S29",
+    kind: "Friction",
+    summary: "On a phone, a note with a long line makes the list wider than the screen. The `New note` button is cut off.",
+    changes: [
+      "Let the only column shrink to the screen width, so long text ends in dots.",
+    ],
+    fix: "08568bd672f0",
+  },
+  {
+    scenario: "S30",
+    kind: "Friction",
+    summary: "Items under a task sit under the checkbox, as if they were at the same level.",
+    changes: [
+      "Indent a list that sits inside a task.",
+      "Use the same rule in exported HTML.",
+    ],
+    fix: "0aa0c7928ffe",
+  },
 ];
