@@ -3,7 +3,7 @@ import type { NoteImage } from "./types.ts";
 const ENTITIES: Readonly<Record<string, string>> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 const INLINE = /`([^`]+)`|!\[([^\]]*)\]\(([^)\s]+)\)|\[([^\]]+)\]\(((?:[^()\s]|\([^()\s]*\))+)\)|\*\*(\S(?:.*?\S)?)\*\*|\*(\S(?:.*?\S)?)\*|~~(.+?)~~/g;
 const SAFE_LINK = /^(https?:|mailto:)/i;
-const LIST_ITEM = /^\s*(?:([-*])|\d+\.)\s+(.*)$/;
+const LIST_ITEM = /^\s*(?:([-*])|(\d+)\.)\s+(.*)$/;
 const BLOCK_START = /^(```|#{1,6}\s|>\s?|\s*(?:[-*]|\d+\.)\s+|(?:---|\*\*\*)\s*$)/;
 
 export function escapeHtml(text: string): string {
@@ -77,8 +77,9 @@ function renderBlock(lines: readonly string[], at: number, images: readonly Note
       return other !== null && (other[1] !== undefined) === bulleted;
     });
     const tag = bulleted ? "ul" : "ol";
-    const html = items.map((l) => renderListItem(LIST_ITEM.exec(l)?.[2] ?? "", images)).join("");
-    return { html: `<${tag}>${html}</${tag}>`, next: at + items.length };
+    const html = items.map((l) => renderListItem(LIST_ITEM.exec(l)?.[3] ?? "", images)).join("");
+    const start = bulleted || Number(item[2]) === 1 ? "" : ` start="${Number(item[2])}"`;
+    return { html: `<${tag}${start}>${html}</${tag}>`, next: at + items.length };
   }
   const rest = takeWhile(lines, at + 1, (l) => l.trim() !== "" && !BLOCK_START.test(l));
   const paragraph = [line, ...rest].map((l) => renderInline(l, images)).join("<br>");

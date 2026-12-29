@@ -34,4 +34,8 @@ describe("markdown", () => {
   test("an address with parentheses is kept whole so encyclopedia links open the right page", () => {
     expect(renderMarkdown("[rust](https://a.org/Rust_(fungus))", [])).toBe('<p><a href="https://a.org/Rust_(fungus)" target="_blank" rel="noreferrer">rust</a></p>');
   });
+
+  test("a numbered list goes on after a paragraph so recipe steps keep their numbers", () => {
+    expect(renderMarkdown("1. mix\n\nwait\n\n2. bake", [])).toBe('<ol><li>mix</li></ol>\n<p>wait</p>\n<ol start="2"><li>bake</li></ol>');
+  });
 });
