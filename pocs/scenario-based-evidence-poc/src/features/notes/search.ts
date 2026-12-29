@@ -29,7 +29,8 @@ export function plainText(body: string): string {
     .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
     .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
     .replace(/^\s*(#{1,6}|>|[-*]|\d+\.)\s+/gm, "")
-    .replace(/[*`~]/g, "")
+    .replace(/(\*\*|~~|`)(.+?)\1/g, "$2")
+    .replace(/\*(\S(?:.*?\S)?)\*/g, "$1")
     .replace(/\s+/g, " ")
     .trim();
 }
