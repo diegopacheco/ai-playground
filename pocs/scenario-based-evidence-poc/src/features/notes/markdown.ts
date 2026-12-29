@@ -1,7 +1,7 @@
 import type { NoteImage } from "./types.ts";
 
 const ENTITIES: Readonly<Record<string, string>> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
-const INLINE = /`([^`]+)`|!\[([^\]]*)\]\(([^)\s]+)\)|\[([^\]]+)\]\(([^)\s]+)\)|\*\*(.+?)\*\*|\*(.+?)\*|~~(.+?)~~/g;
+const INLINE = /`([^`]+)`|!\[([^\]]*)\]\(([^)\s]+)\)|\[([^\]]+)\]\(([^)\s]+)\)|\*\*(\S(?:.*?\S)?)\*\*|\*(\S(?:.*?\S)?)\*|~~(.+?)~~/g;
 const SAFE_LINK = /^(https?:|mailto:)/i;
 const LIST_ITEM = /^\s*(?:([-*])|\d+\.)\s+(.*)$/;
 const BLOCK_START = /^(```|#{1,6}\s|>\s?|\s*(?:[-*]|\d+\.)\s+|(?:---|\*\*\*)\s*$)/;

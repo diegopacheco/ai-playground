@@ -26,4 +26,8 @@ describe("markdown", () => {
   test("bold and italic nest", () => {
     expect(renderMarkdown("**very *big* deal**", [])).toBe("<p><strong>very <em>big</em> deal</strong></p>");
   });
+
+  test("math keeps its asterisks because they have spaces around them", () => {
+    expect(renderMarkdown("2 * 3 * 4 = 24", [])).toBe("<p>2 * 3 * 4 = 24</p>");
+  });
 });
