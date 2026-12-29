@@ -48,6 +48,7 @@ export function Sidebar() {
 
   const createNote = async (event: MouseEvent) => {
     if (event.detail > 1) return;
+    setQuery("");
     const note = await create.mutateAsync(undefined);
     await navigate({ to: "/notes/$noteId", params: { noteId: note.id } });
   };
