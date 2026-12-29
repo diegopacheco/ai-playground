@@ -35,7 +35,7 @@ export function NoteEditor({ note }: NoteEditorProps) {
   const [initial] = useState(() => draftOf(note));
   const isEmpty = !initial.title && !initial.body && initial.images.length === 0;
   const [preview, setPreview] = useState(false);
-  const bodyRef = useRef<HTMLTextAreaElement>(null);
+  const caretRef = useRef<number>(undefined);
   const form = useForm({ defaultValues: initial });
   const save = useSaveDraft(note.id);
   const pin = useSetPinned(note.id);
@@ -53,7 +53,7 @@ export function NoteEditor({ note }: NoteEditorProps) {
 
   const addImages = async (files: readonly File[]) => {
     if (files.length === 0) return;
-    const at = bodyRef.current?.selectionStart ?? form.state.values.body.length;
+    const at = caretRef.current ?? form.state.values.body.length;
     try {
       const images = await Promise.all(files.map(readImage));
       update(insertImages(form.state.values, images, at));
@@ -129,12 +129,14 @@ export function NoteEditor({ note }: NoteEditorProps) {
               <div className="preview" dangerouslySetInnerHTML={{ __html: renderMarkdown(draft.body, draft.images) || "<p>Nothing to preview yet.</p>" }} />
             ) : (
               <textarea
-                ref={bodyRef}
                 className="body"
                 aria-label="Note"
                 placeholder="Write in Markdown. Paste or drop images here."
                 value={draft.body}
                 onPaste={pasteImages}
+                onSelect={(event) => {
+                  caretRef.current = event.currentTarget.selectionStart;
+                }}
                 onChange={(event) => update({ ...draft, body: event.target.value })}
               />
             )}
